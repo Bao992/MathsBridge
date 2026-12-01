@@ -46,7 +46,7 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 export async function signUp(email: string, password: string, fullName: string) {
   const result = await authRequest("signup", { email, password, data: { full_name: fullName } });
   if (result.access_token && result.refresh_token) {
-    saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
+    saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at ?? Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600), user: result.user });
     return { signedIn: true };
   }
   return { signedIn: false };
@@ -66,7 +66,7 @@ async function freshSession() {
     const refreshed: AuthSession = {
       access_token: result.access_token,
       refresh_token: result.refresh_token,
-      expires_at: result.expires_at,
+      expires_at: result.expires_at ?? Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600),
       user: result.user,
       consent_accepted: session.consent_accepted,
     };
