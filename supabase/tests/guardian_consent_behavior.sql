@@ -151,6 +151,98 @@ begin
     raise exception 'Guardian-approved learner and pairing were not persisted consistently';
   end if;
 
+  -- Wrong pairing attempts are counted against the stable pairing identity.
+  perform * from public.mb_redeem_pairing_session(
+    v_pairing_id, repeat('d', 64), '$argon2id$test-pin-hash', repeat('c', 64)
+  );
+  select pairing_failed_attempts into v_attempt
+  from public.caregiver_learners where id = v_pairing_id;
+  if v_attempt <> 1 then
+    raise exception 'Incorrect pairing code did not increment the failure counter';
+  end if;
+
+  -- Correct redemption is one-time, installs a PIN hash and issues a scoped session.
+  select count(*) into v_result_count
+  from public.mb_redeem_pairing_session(
+    v_pairing_id, repeat('b', 64), '$argon2id$test-pin-hash', repeat('c', 64)
+  );
+  if v_result_count <> 1 then
+    raise exception 'Valid pairing code did not redeem successfully';
+  end if;
+
+  if not exists (
+    select 1 from public.learners
+    where id = v_learner_id
+      and pin_hash = '$argon2id$test-pin-hash'
+      and learner_session_token_hash = repeat('c', 64)
+      and learner_session_expires_at > now()
+  ) then
+    raise exception 'Pairing redemption did not establish PIN and learner session';
+  end if;
+
+  if exists (
+    select 1 from public.caregiver_learners
+    where id = v_pairing_id and pairing_code_digest is not null
+  ) then
+    raise exception 'Redeemed pairing code was not consumed';
+  end if;
+
+  if (select count(*) from public.mb_validate_learner_session(repeat('c', 64))) <> 1 then
+    raise exception 'Newly issued learner session could not be validated';
+  end if;
+
+  -- A caregiver PIN reset must invalidate every existing learner session.
+  if not public.mb_caregiver_reset_learner_pin(
+    v_caregiver, v_learner_id, '$argon2id$reset-pin-hash'
+  ) then
+    raise exception 'Caregiver PIN reset did not update the linked learner';
+  end if;
+  if exists (
+    select 1 from public.learners
+    where id = v_learner_id and learner_session_token_hash is not null
+  ) then
+    raise exception 'Caregiver PIN reset did not revoke the old learner session';
+  end if;
+
+  begin
+    perform * from public.mb_validate_learner_session(repeat('c', 64));
+    raise exception 'Old learner session remained valid after PIN reset';
+  exception
+    when raise_exception then
+      if sqlerrm = 'Old learner session remained valid after PIN reset' then raise; end if;
+      if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
+  end;
+
+  -- Session revocation is also enforced when the caregiver unlinks the learner.
+  perform public.mb_issue_learner_session(v_learner_id, repeat('e', 64));
+  if not public.mb_caregiver_unlink_learner(v_caregiver, v_learner_id) then
+    raise exception 'Caregiver could not unlink their own learner';
+  end if;
+  if exists (
+    select 1 from public.learners
+    where id = v_learner_id and learner_session_token_hash is not null
+  ) or exists (
+    select 1 from public.caregiver_learners
+    where id = v_pairing_id and status <> 'Unlinked'
+  ) then
+    raise exception 'Unlinking did not revoke the learner session and link';
+  end if;
+
+  begin
+    perform * from public.mb_validate_learner_session(repeat('e', 64));
+    raise exception 'Unlinked learner session remained valid';
+  exception
+    when raise_exception then
+      if sqlerrm = 'Unlinked learner session remained valid' then raise; end if;
+      if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
+  end;
+
+  -- An unrelated caregiver must not be able to unlink another caregiver's learner.
+  v_other_caregiver := gen_random_uuid();
+  if public.mb_caregiver_unlink_learner(v_other_caregiver, v_learner_id) then
+    raise exception 'Unrelated caregiver unlinked another caregiver learner';
+  end if;
+
   execute 'reset role';
 end;
 $$;
