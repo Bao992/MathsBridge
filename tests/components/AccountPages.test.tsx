@@ -56,7 +56,11 @@ describe("Caregiver learner management", () => {
         ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4 }] }
         : payload.action === "caregiver.progress"
           ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4, total_attempts: 5, correct_attempts: 4, accuracy_percent: 80, last_activity: null }] }
-          : { success: true };
+          : payload.action === "caregiver.topicProgress"
+            ? { topics: [] }
+            : payload.action === "caregiver.homeActivities"
+              ? { activities: [] }
+              : { success: true };
       return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
     }));
 
