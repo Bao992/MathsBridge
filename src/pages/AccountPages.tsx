@@ -252,7 +252,12 @@ export function LearnerAccessPage() {
   }
   async function answer(questionId:string,option:string) {
     setError(""); setAnswerResult("");
-    try { const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option}); setAnswerResult(`${result.result.is_correct?"Correct!":"Not quite."} ${result.result.explanation}`); }
+    try {
+      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option});
+      setAnswerResult(`${result.result.is_correct?"Correct!":"Not quite."} ${result.result.explanation}`);
+      const updated=await learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"});
+      setLearnerProgress(updated.topics);
+    }
     catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
   }
   async function submitFeedback() {
