@@ -59,6 +59,12 @@ jobs:
           --file supabase/tests/phase2_final_security_invariants.sql
           --file supabase/tests/pairing_atomicity_assertions.sql
 
+      - name: Verify concurrent idempotent answer submissions
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/concurrent_attempt_submission.sh
+
       - name: Stop isolated Supabase database
         if: always()
         run: npx supabase stop --no-backup
