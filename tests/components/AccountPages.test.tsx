@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
-import { CaregiverPage, LearnerAccessPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
 
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
@@ -129,5 +129,38 @@ describe("Learner practice flow", () => {
     expect(await screen.findByText("Question 2 of 2")).toBeTruthy();
     expect(screen.getByText("What is one quarter?")).toBeTruthy();
     expect(screen.queryByText("What is one half?")).toBeNull();
+  });
+});
+
+
+describe("Caregiver settings", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("requests a verified email change and explains privacy controls", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+    }));
+    let request: { url?: string; method?: string; body?: string } = {};
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      request = { url: String(url), method: init?.method, body: String(init?.body ?? "") };
+      return new Response(JSON.stringify({}), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+    render(<BrowserRouter><CaregiverSettingsPage /></BrowserRouter>);
+    expect(screen.getByText("mathsbridge-privacy-notice-v1")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("New email address"), { target: { value: "new-caregiver@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Request email change" }));
+    await waitFor(() => expect(request.method).toBe("PUT"));
+    expect(request.url).toContain("/auth/v1/user");
+    expect(request.body).toContain("new-caregiver@example.test");
+    expect(await screen.findByRole("status")).toBeTruthy();
   });
 });
