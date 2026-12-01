@@ -1,0 +1,154 @@
+import { useState, type FormEvent } from "react";
+import { Link, useLocation } from "../app/Router";
+import { acceptPrivacyNotice, getSession, learnerApi, signIn, signOut, signUp } from "../app/auth";
+import "./AccountPages.css";
+
+const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
+
+function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+  return <main className="account-page">
+    <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
+    <section className="account-card">
+      <p className="account-eyebrow">MATHSBRIDGE CAREGIVER</p>
+      <h1>{title}</h1><p className="account-subtitle">{subtitle}</p>
+      {children}
+    </section>
+    <footer className="account-footer">Your family’s learning journey starts one step at a time.</footer>
+  </main>;
+}
+
+function ErrorMessage({ message }: { message: string }) {
+  return message ? <p className="account-error" role="alert">{message}</p> : null;
+}
+
+export function SignUpPage() {
+  const { navigate } = useLocation();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [noticeRead, setNoticeRead] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [pendingConfirmation, setPendingConfirmation] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError("");
+    if (!noticeRead || !accepted) { setError("Please read the Privacy Notice and explicitly accept it to continue."); return; }
+    setBusy(true);
+    try {
+      const result = await signUp(email.trim(), password, name.trim());
+      if (result.signedIn) {
+        await acceptPrivacyNotice();
+        navigate("/caregiver");
+      } else {
+        setPendingConfirmation(true);
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Account creation failed."); }
+    finally { setBusy(false); }
+  }
+
+  return <Shell title="Create your caregiver account" subtitle="Set up a safe space to support your learner in Mathematics.">
+    {pendingConfirmation ? <div className="account-success"><h2>Check your email</h2><p>Your account was created. Confirm your email, then log in to record your Privacy Notice acceptance and add a learner.</p><Link to="/login" className="account-button">Continue to log in</Link></div> :
+    <form className="account-form" onSubmit={submit}>
+      <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={80} /></label>
+      <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+      <label>Password<input type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} /></label>
+      <section className="notice-panel">
+        <h2>Privacy Notice</h2>
+        <p><strong>Version:</strong> {NOTICE_VERSION}</p>
+        <p>MathsBridge uses the information you provide to create and manage your caregiver account, link learner profiles, and support Mathematics learning for Grades 4–7. Learner information may include a display name, grade, learning activity, practice answers and progress.</p>
+        <p>We use this information to provide learning support, show progress to the linked caregiver, protect accounts and improve the learning experience. Do not enter unnecessary sensitive information into learner names or feedback.</p>
+        <p>You are responsible for ensuring you are authorised to create and manage the learner profile. You may request help with account or learner information through the project’s designated support channel. The full retention, deletion and contact details must be confirmed by the project owner before production release.</p>
+        <label className="notice-read"><input type="checkbox" checked={noticeRead} onChange={e=>setNoticeRead(e.target.checked)} /> I have read the Privacy Notice.</label>
+        <label className="notice-read"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} /> I explicitly accept this Privacy Notice on behalf of my caregiver account.</label>
+      </section>
+      <ErrorMessage message={error} />
+      <button className="account-button" disabled={busy}>{busy ? "Creating account…" : "Create caregiver account"}</button>
+    </form>}
+    <p className="account-switch">Already registered? <Link to="/login">Log in</Link></p>
+  </Shell>;
+}
+
+export function LoginPage() {
+  const { navigate } = useLocation();
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError("");
+    try { await signIn(email.trim(),password); navigate("/caregiver"); }
+    catch(e) { setError(e instanceof Error ? e.message : "Could not log in."); }
+    finally { setBusy(false); }
+  }
+  return <Shell title="Welcome back" subtitle="Log in to manage your learner’s Mathematics journey.">
+    <form className="account-form" onSubmit={submit}>
+      <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+      <label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <ErrorMessage message={error} />
+      <button className="account-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
+    </form>
+    <p className="account-switch">New to MathsBridge? <Link to="/sign-up">Create an account</Link></p>
+  </Shell>;
+}
+
+interface Learner { learner_id: string; display_name: string; grade: number; }
+interface Pairing { pairingId: string; learnerId: string; pairingCode: string; expiresAt: string; }
+
+export function CaregiverPage() {
+  const { navigate } = useLocation();
+  const session = getSession();
+  const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
+  const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  if (!session) { navigate("/login"); return null; }
+
+  async function createLearner(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(""); setPairing(null);
+    try {
+      const result=await learnerApi<Pairing>({action:"caregiver.createLearner",displayName:name.trim(),grade:Number(grade)});
+      setPairing(result); setName("");
+      const list=await learnerApi<{learners:Learner[]}>({action:"caregiver.learners"});
+      setLearners(list.learners);
+    } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
+    finally { setBusy(false); }
+  }
+  async function logout() { await signOut(); navigate("/"); }
+  return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
+    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={logout}>Log out</button></div>
+    <form className="account-form learner-create" onSubmit={createLearner}>
+      <h2>Add a learner</h2>
+      <label>Learner display name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={60} placeholder="Learner name" /></label>
+      <label>Grade<select value={grade} onChange={e=>setGrade(e.target.value)}>{[4,5,6,7].map(g=><option key={g} value={g}>Grade {g}</option>)}</select></label>
+      <ErrorMessage message={error} />
+      <button className="account-button" disabled={busy}>{busy ? "Creating…" : "Create learner & pairing code"}</button>
+    </form>
+    {pairing && <section className="pairing-result"><h2>Pairing code created</h2><p>Enter this code and the pairing ID on the learner’s device. Choose a four-digit learner PIN there.</p><dl><dt>Pairing code</dt><dd>{pairing.pairingCode}</dd><dt>Pairing ID</dt><dd className="pairing-id">{pairing.pairingId}</dd><dt>Expires</dt><dd>{new Date(pairing.expiresAt).toLocaleString()}</dd></dl><button className="account-button account-button--light" onClick={()=>navigator.clipboard?.writeText(`Pairing code: ${pairing.pairingCode}\nPairing ID: ${pairing.pairingId}`)}>Copy pairing details</button></section>}
+    {learners.length>0 && <section className="learner-list"><h2>Linked learners</h2>{learners.map(l=><article key={l.learner_id}><strong>{l.display_name}</strong><span>Grade {l.grade}</span></article>)}</section>}
+  </Shell>;
+}
+
+export function LearnerAccessPage() {
+  const { navigate } = useLocation();
+  const [mode,setMode]=useState<"pair"|"login">("pair"); const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
+  async function submit(event:FormEvent) {
+    event.preventDefault(); setBusy(true); setError(""); setSuccess("");
+    try {
+      const result=await learnerApi<{learner:{learner_id:string;display_name:string;grade:number};sessionToken:string;expiresAt:string}>(
+        mode==="pair" ? {action:"learner.redeemPairing",pairingId,code,pin} : {action:"learner.login",learnerId,pin}
+      );
+      sessionStorage.setItem("mathsbridge-learner-session",result.sessionToken);
+      sessionStorage.setItem("mathsbridge-learner-profile",JSON.stringify(result.learner));
+      setSuccess(`Welcome, ${result.learner.display_name}! Your learner session is active on this device.`);
+      setPin("");
+    } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
+    finally { setBusy(false); }
+  }
+  return <Shell title="Learner access" subtitle="Pair a new learner device or sign in with your learner profile.">
+    <div className="account-tabs"><button className={mode==="pair"?"active":""} onClick={()=>setMode("pair")}>Pair this device</button><button className={mode==="login"?"active":""} onClick={()=>setMode("login")}>Learner log in</button></div>
+    <form className="account-form" onSubmit={submit}>
+      {mode==="pair" ? <><label>Pairing ID<input value={pairingId} onChange={e=>setPairingId(e.target.value)} required /></label><label>8-character pairing code<input value={code} onChange={e=>setCode(e.target.value.toUpperCase())} required minLength={8} maxLength={8} /></label><label>Create a 4-digit PIN<input inputMode="numeric" pattern="[0-9]{4}" type="password" value={pin} onChange={e=>setPin(e.target.value)} required minLength={4} maxLength={4} /></label></> : <><label>Learner profile ID<input value={learnerId} onChange={e=>setLearnerId(e.target.value)} required /></label><label>4-digit PIN<input inputMode="numeric" pattern="[0-9]{4}" type="password" value={pin} onChange={e=>setPin(e.target.value)} required minLength={4} maxLength={4} /></label></>}
+      <ErrorMessage message={error} />{success && <p className="account-success" role="status">{success}</p>}
+      <button className="account-button" disabled={busy}>{busy?"Please wait…":mode==="pair"?"Pair learner device":"Log in as learner"}</button>
+    </form>
+    <p className="account-switch"><Link to="/">Back to home</Link></p>
+  </Shell>;
+}
