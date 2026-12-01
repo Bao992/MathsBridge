@@ -52,6 +52,7 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
           --set ON_ERROR_STOP=1
           --file supabase/tests/security_assertions.sql
+          --file supabase/tests/guardian_consent_behavior.sql
 
       - name: Stop isolated Supabase database
         if: always()
