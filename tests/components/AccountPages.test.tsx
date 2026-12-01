@@ -96,8 +96,10 @@ describe("Learner practice flow", () => {
     sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({
       learner_id: "learner-1", display_name: "Lerato", grade: 4,
     }));
+    const submissions: Array<Record<string, unknown>> = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "learner.submitAnswer") submissions.push(payload);
       const data = payload.action === "learner.topics"
         ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
         : payload.action === "learner.progress"
@@ -131,6 +133,12 @@ describe("Learner practice flow", () => {
     expect(await screen.findByText("Question 2 of 2")).toBeTruthy();
     expect(screen.getByText("What is one quarter?")).toBeTruthy();
     expect(screen.queryByText("What is one half?")).toBeNull();
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0].submissionKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    fireEvent.click(screen.getByRole("radio", { name: "1/4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    await waitFor(() => expect(submissions).toHaveLength(2));
+    expect(submissions[1].submissionKey).not.toBe(submissions[0].submissionKey);
   });
 });
 
