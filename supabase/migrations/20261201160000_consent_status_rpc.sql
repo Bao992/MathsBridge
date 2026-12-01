@@ -1,4 +1,4 @@
--- Query current consent state without exposing the private receipt table.
+-- MathsBridge Phase 2: trusted current-consent status check.
 begin;
 
 create or replace function public.mb_has_current_privacy_consent(p_caregiver_id uuid)
@@ -13,6 +13,7 @@ as $function$
     from private.caregiver_consent_receipts r
     where r.caregiver_id = p_caregiver_id
       and r.notice_version = 'mathsbridge-privacy-notice-v1'
+      and r.guardian_attested is true
   );
 $function$;
 

@@ -1,7 +1,4 @@
--- Require and privately record an explicit adult parent/legal-guardian attestation.
--- This is a forward-only change: preserve the original consent migration and
--- replace its one-argument RPC with the stricter two-argument contract.
-
+-- Forward-only reinforcement of the guardian attestation receipt contract.
 begin;
 
 alter table private.caregiver_consent_receipts
@@ -26,11 +23,9 @@ begin
   if v_caregiver is null then
     raise exception 'Caregiver authentication required';
   end if;
-
   if p_notice_version is distinct from v_version then
     raise exception 'Privacy Notice version is not current';
   end if;
-
   if p_guardian_attested is distinct from true then
     raise exception 'Adult parent or legal guardian attestation is required';
   end if;
@@ -39,18 +34,13 @@ begin
   set privacy_notice_accepted_at = v_accepted_at,
       privacy_notice_version = v_version
   where id = v_caregiver;
-
   if not found then
     raise exception 'Caregiver profile unavailable';
   end if;
 
   insert into private.caregiver_consent_receipts (
-    caregiver_id,
-    notice_version,
-    guardian_attested,
-    accepted_at
-  )
-  values (v_caregiver, v_version, true, v_accepted_at);
+    caregiver_id, notice_version, guardian_attested, accepted_at
+  ) values (v_caregiver, v_version, true, v_accepted_at);
 
   return query select v_accepted_at, v_version;
 end;
