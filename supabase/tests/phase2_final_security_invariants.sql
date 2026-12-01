@@ -2,6 +2,8 @@
 -- Run after all migrations on a disposable database.
 
 DO $$
+DECLARE
+  v_signup_definition text;
 BEGIN
   IF position('guardian_attested' IN pg_get_functiondef(
     'public.mb_create_learner_pairing(uuid,text,smallint,text)'::regprocedure
@@ -15,10 +17,14 @@ BEGIN
     RAISE EXCEPTION 'Current consent check does not require guardian attestation';
   END IF;
 
-  IF position('privacy_notice_accepted_at' IN pg_get_functiondef(
+  v_signup_definition := pg_get_functiondef(
     'public.handle_new_caregiver()'::regprocedure
-  )) = 0 THEN
-    RAISE EXCEPTION 'Caregiver signup trigger no longer explicitly sets consent fields';
+  );
+
+  IF position('privacy_notice_accepted_at' IN v_signup_definition) = 0
+    OR position('privacy_notice_version' IN v_signup_definition) = 0
+    OR position('NULL' IN upper(v_signup_definition)) = 0 THEN
+    RAISE EXCEPTION 'Caregiver signup trigger must explicitly initialize consent as absent';
   END IF;
 
   IF has_table_privilege('anon', 'public.learners', 'UPDATE')
@@ -40,23 +46,25 @@ END;
 $$;
 
 -- PIN hashes, session-token digests and pairing-code digests must never be
--- readable by browser roles. The assertion deliberately does not prescribe
--- the hash algorithm or encoding parameters.
+-- readable by browser roles. These assertions deliberately do not prescribe
+-- hash algorithms, parameters or encodings.
+
 DO $$
+DECLARE
+  v_role text;
 BEGIN
-  IF has_column_privilege('anon', 'public.learners', 'pin_hash', 'SELECT')
-    OR has_column_privilege('authenticated', 'public.learners', 'pin_hash', 'SELECT') THEN
-    RAISE EXCEPTION 'PIN hash is readable by a browser role';
-  END IF;
+  FOREACH v_role IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+    IF has_column_privilege(v_role, 'public.learners', 'pin_hash', 'SELECT') THEN
+      RAISE EXCEPTION '% can read PIN hashes', v_role;
+    END IF;
 
-  IF has_column_privilege('anon', 'public.learners', 'learner_session_token_hash', 'SELECT')
-    OR has_column_privilege('authenticated', 'public.learners', 'learner_session_token_hash', 'SELECT') THEN
-    RAISE EXCEPTION 'Learner session digest is readable by a browser role';
-  END IF;
+    IF has_column_privilege(v_role, 'public.learners', 'learner_session_token_hash', 'SELECT') THEN
+      RAISE EXCEPTION '% can read learner session digests', v_role;
+    END IF;
 
-  IF has_column_privilege('anon', 'public.caregiver_learners', 'pairing_code_digest', 'SELECT')
-    OR has_column_privilege('authenticated', 'public.caregiver_learners', 'pairing_code_digest', 'SELECT') THEN
-    RAISE EXCEPTION 'Pairing-code digest is readable by a browser role';
-  END IF;
+    IF has_column_privilege(v_role, 'public.caregiver_learners', 'pairing_code_digest', 'SELECT') THEN
+      RAISE EXCEPTION '% can read pairing-code digests', v_role;
+    END IF;
+  END LOOP;
 END;
 $$;
