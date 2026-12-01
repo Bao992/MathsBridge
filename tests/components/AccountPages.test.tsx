@@ -227,6 +227,26 @@ describe("Learner edge-case feedback", () => {
     expect(screen.getByRole("heading", { name: "Topics • Dihlogo" })).toBeTruthy();
   });
 
+  it("clears learner data when a later lesson request returns an invalid session", async () => {
+    prepareLearner();
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "learner.topics") return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), { status: 200 });
+      if (payload.action === "learner.progress") return new Response(JSON.stringify({ topics: [] }), { status: 200 });
+      if (payload.action === "learner.homeActivities") return new Response(JSON.stringify({ activities: [] }), { status: 200 });
+      if (payload.action === "learner.lessons") return new Response(JSON.stringify({ lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }), { status: 200 });
+      if (payload.action === "learner.questions") return new Response(JSON.stringify({ error: "Learner session expired. Sign in again." }), { status: 401 });
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }));
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("You no longer have access to this learner.")).toBeTruthy();
+    expect(sessionStorage.getItem("mathsbridge-learner-session")).toBeNull();
+    expect(sessionStorage.getItem("mathsbridge-learner-profile")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
+  });
+
   it("preserves feedback category and note when the request fails and allows retry", async () => {
     prepareLearner();
     let feedbackCalls = 0;
