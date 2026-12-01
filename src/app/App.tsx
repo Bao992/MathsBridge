@@ -1,7 +1,7 @@
 import { Component, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, useLocation } from "./Router";
 import { WelcomePage } from "../pages/WelcomePage";
-import { CaregiverPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../pages/AccountPages";
+import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../pages/AccountPages";
 
 interface StartupBoundaryState { failed: boolean; }
 
@@ -22,6 +22,7 @@ function AppRoutes() {
     "/login": LoginPage,
     "/reset-password": ResetPasswordPage,
     "/caregiver": CaregiverPage,
+    "/settings": CaregiverSettingsPage,
     "/learner": LearnerAccessPage,
   };
   const Screen = routes[pathname] ?? WelcomePage;
