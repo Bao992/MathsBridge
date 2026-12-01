@@ -200,6 +200,33 @@ describe("Learner edge-case feedback", () => {
     expect(requests.some(item => item.action === "learner.submitAnswer")).toBe(false);
   });
 
+  it("returns to the topic list when a topic is archived after its lesson page was opened", async () => {
+    prepareLearner();
+    let lessonReads = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      let data: Record<string, unknown> = {};
+      if (payload.action === "learner.topics") {
+        data = { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] };
+      } else if (payload.action === "learner.progress") data = { topics: [] };
+      else if (payload.action === "learner.homeActivities") data = { activities: [] };
+      else if (payload.action === "learner.lessons") {
+        lessonReads += 1;
+        data = { lessons: lessonReads === 1
+          ? [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }]
+          : [] };
+      } else if (payload.action === "learner.questions") data = { questions: [] };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("This lesson is no longer available.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Lessons • Dithuto" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Topics • Dihlogo" })).toBeTruthy();
+  });
+
   it("preserves feedback category and note when the request fails and allows retry", async () => {
     prepareLearner();
     let feedbackCalls = 0;
