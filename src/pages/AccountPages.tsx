@@ -50,16 +50,25 @@ export function SignUpPage() {
     if (password !== confirmPassword) { setError("Passwords do not match."); return; }
     if (!noticeRead || !accepted) { setError("Please read the Privacy Notice and explicitly accept it to continue."); return; }
     setBusy(true);
+    let accountCreated = false;
     try {
       const result = await signUp(email.trim(), password, name.trim());
+      accountCreated = true;
       if (result.signedIn) {
-        await acceptPrivacyNotice();
         navigate("/caregiver");
+        await acceptPrivacyNotice();
       } else {
         setPendingConfirmation(true);
       }
-    } catch (e) { setError(e instanceof Error ? e.message : "Account creation failed."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      if (accountCreated) {
+        // The account exists. Continue to the dashboard so the caregiver can
+        // retry the authenticated consent step instead of attempting signup again.
+        navigate("/caregiver");
+      } else {
+        setError(e instanceof Error ? e.message : "Account creation failed.");
+      }
+    } finally { setBusy(false); }
   }
 
   return <Shell title="Create your caregiver account" subtitle="Set up a safe space to support your learner in Mathematics.">
