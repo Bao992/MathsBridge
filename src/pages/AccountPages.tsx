@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
-import { acceptPrivacyNotice, getSession, learnerApi, signIn, signOut, signUp } from "../app/auth";
+import { acceptPrivacyNotice, getSession, learnerApi, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
 
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
@@ -72,11 +72,18 @@ export function SignUpPage() {
 
 export function LoginPage() {
   const { navigate } = useLocation();
-  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [resetSent,setResetSent]=useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try { await signIn(email.trim(),password); navigate("/caregiver"); }
     catch(e) { setError(e instanceof Error ? e.message : "Could not log in."); }
+    finally { setBusy(false); }
+  }
+  async function sendReset() {
+    if(!email.trim()) { setError("Enter your email address first."); return; }
+    setBusy(true); setError("");
+    try { await requestPasswordReset(email); setResetSent(true); }
+    catch(e) { setError(e instanceof Error?e.message:"Could not send password reset email."); }
     finally { setBusy(false); }
   }
   return <Shell title="Welcome back" subtitle="Log in to manage your learner’s Mathematics journey.">
@@ -84,9 +91,39 @@ export function LoginPage() {
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
       <label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
       <ErrorMessage message={error} />
+      {resetSent&&<p className="account-success" role="status">If an account exists for this email, a password reset link has been sent.</p>}
       <button className="account-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
+      <button type="button" className="account-link reset-link" disabled={busy} onClick={sendReset}>Forgot password?</button>
     </form>
     <p className="account-switch">New to MathsBridge? <Link to="/sign-up">Create an account</Link></p>
+  </Shell>;
+}
+
+
+export function ResetPasswordPage() {
+  const { navigate } = useLocation();
+  const [password,setPassword]=useState("");
+  const [confirm,setConfirm]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [complete,setComplete]=useState(false);
+  async function submit(event:FormEvent) {
+    event.preventDefault(); setError("");
+    if(password.length<8) { setError("Use at least 8 characters for your new password."); return; }
+    if(password!==confirm) { setError("The passwords do not match."); return; }
+    setBusy(true);
+    try { await updatePasswordFromRecovery(password); setComplete(true); }
+    catch(e) { setError(e instanceof Error?e.message:"Could not update your password."); }
+    finally { setBusy(false); }
+  }
+  return <Shell title="Choose a new password" subtitle="Create a new password for your caregiver account.">
+    {complete?<div className="account-success"><h2>Password updated</h2><p>You can now log in with your new password.</p><button className="account-button" onClick={()=>navigate("/login")}>Continue to log in</button></div>:
+    <form className="account-form" onSubmit={submit}>
+      <label>New password<input type="password" autoComplete="new-password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
+      <ErrorMessage message={error}/>
+      <button className="account-button" disabled={busy}>{busy?"Updating…":"Update password"}</button>
+    </form>}
   </Shell>;
 }
 
