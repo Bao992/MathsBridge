@@ -131,6 +131,9 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
         <Button href="/login" variant="secondary" className="welcome-action">
           <WelcomeIcon name="login" /> Log in
         </Button>
+        <Button href="/learner" variant="secondary" className="welcome-action">
+          <WelcomeIcon name="grades" /> Learner access
+        </Button>
       </nav>
     </main>
   );
