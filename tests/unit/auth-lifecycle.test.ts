@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  completeEmailConfirmation,
   getSession,
   learnerApi,
   requestPasswordReset,
@@ -50,6 +51,48 @@ describe("caregiver authentication lifecycle", () => {
     expect(getSession()).toBeNull();
   });
 
+  it("sends signup confirmation to the application callback route", async () => {
+    configure();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      user: { id: "caregiver-1", email: "guardian@example.test" },
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    await signUp("guardian@example.test", "long-enough-password", "Guardian Name");
+    const [url] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(decodeURIComponent(url)).toContain(`${window.location.origin}/auth/callback`);
+  });
+
+  it("verifies the signup callback, stores the authenticated session and removes tokens from the URL", async () => {
+    configure();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      id: "caregiver-1", email: "guardian@example.test",
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState({}, "", "/auth/callback#access_token=confirmed-access&refresh_token=confirmed-refresh&expires_in=3600&type=signup");
+
+    await completeEmailConfirmation();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://mathsbridge-test.supabase.co/auth/v1/user",
+      expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer confirmed-access" }) }),
+    );
+    expect(getSession()).toMatchObject({
+      access_token: "confirmed-access",
+      refresh_token: "confirmed-refresh",
+      user: { id: "caregiver-1", email: "guardian@example.test" },
+    });
+    expect(window.location.hash).toBe("");
+  });
+
+  it("rejects callback links that are not signup confirmations", async () => {
+    configure();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    window.location.hash = "#access_token=access&refresh_token=refresh&type=recovery";
+    await expect(completeEmailConfirmation()).rejects.toThrow("This email confirmation link is invalid or has expired.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("stores a session only after successful password sign-in", async () => {
     configure();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(session), {
@@ -84,7 +127,7 @@ describe("caregiver authentication lifecycle", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain("/auth/v1/recover?redirect_to=");
-    expect(decodeURIComponent(url)).toContain("http://localhost:3000/reset-password");
+    expect(decodeURIComponent(url)).toContain(`${window.location.origin}/reset-password`);
     expect(JSON.parse(String(init.body))).toEqual({ email: "guardian@example.test" });
   });
 
