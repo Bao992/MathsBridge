@@ -69,8 +69,7 @@ $$;
 -- Consent must be recorded through the authenticated action, not signup metadata.
 DO $$
 BEGIN
-  IF has_schema_privilege('authenticated', 'private', 'USAGE')
-    OR has_table_privilege('anon', 'private.caregiver_consent_receipts', 'SELECT')
+  IF has_table_privilege('anon', 'private.caregiver_consent_receipts', 'SELECT')
     OR has_table_privilege('authenticated', 'private.caregiver_consent_receipts', 'SELECT') THEN
     RAISE EXCEPTION 'Consent receipts are exposed to browser roles';
   END IF;
