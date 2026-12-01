@@ -28,7 +28,7 @@ begin
     'public.mb_create_learner_pairing(uuid,text,smallint,text)',
     'public.mb_issue_learner_session(uuid,text)',
     'public.mb_validate_learner_session(text)',
-    'public.mb_submit_answer(uuid,uuid,text)',
+    'public.mb_submit_answer(uuid,uuid,text,uuid)',
     'public.mb_submit_lesson_feedback(uuid,uuid,text,text)',
     'public.mb_get_learner_auth(uuid)',
     'public.mb_learner_lessons(uuid,uuid)',
