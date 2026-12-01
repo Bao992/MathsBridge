@@ -13,7 +13,7 @@
 - Removal of the legacy pairing redemption RPC.
 - Regression assertions for sensitive table columns, RPC permissions, pairing RPC signatures, and private consent receipt access.
 - Authenticated Privacy Notice acceptance RPC with a private append-only receipt; signup metadata is no longer used to populate consent fields.
-- Caregiver registration, login, password recovery, explicit consent acceptance, learner creation and pairing-code screens.
+- Caregiver registration with adult/guardian attestation, confirmed password, ten-character minimum and email verification; login, password recovery, explicit consent acceptance, learner creation and pairing-code screens.
 - Learner device pairing, PIN login, topic/lesson browsing, practice-answer submission, progress summaries, at-home activities, and lesson feedback.
 - Caregiver linked-learner list, overall and topic-level practice progress, at-home support activities, PIN reset and unlink controls.
 - Learner topic progress, at-home activities, lesson feedback and refresh-after-answer progress updates.
