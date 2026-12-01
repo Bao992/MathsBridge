@@ -159,10 +159,6 @@ export function LearnerAccessPage() {
   const [questions,setQuestions]=useState<Question[]>([]); const [answerResult,setAnswerResult]=useState("");
   const [selectedTopic,setSelectedTopic]=useState(""); const [selectedLesson,setSelectedLesson]=useState("");
 
-  async function loadTopics() {
-    const result=await learnerApi<{topics:Topic[]}>({action:"learner.topics"});
-    setTopics(result.topics);
-  }
   useEffect(()=> {
     if (sessionStorage.getItem("mathsbridge-learner-session") && !learner) {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
