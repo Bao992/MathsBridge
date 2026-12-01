@@ -30,4 +30,4 @@
 - [ ] T-EDGE-4 unlink-while-view-open API/UI test
 - [ ] T-EDGE-5 empty-question state test
 - [ ] T-EDGE-6 feedback-failure state-preservation test
-- [ ] T-EDGE-7 expired and second-use pairing tests
+- [x] T-EDGE-7 database assertions for expired and second-use pairing codes; [ ] exact user-facing message mapping/UI test
