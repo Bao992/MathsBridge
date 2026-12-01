@@ -17,14 +17,14 @@ The public frontend needs only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
 1. Confirm the project reference is `dffcsmeewndzatxhfort` (MathsBridge-Dev).
 2. Back up the development project and inspect the migration.
-3. Review and apply the migrations present in `supabase/migrations/` in timestamp order: `20261109000100_initial_schema.sql`, followed by `20261109000300_trusted_learner_api.sql` through `20261109000800_active_link_enforcement.sql`. There is no `20261109000200` migration in this release; caregiver progress summary is introduced by `20261109000400_caregiver_controls.sql`. Migration 003 invalidates any outstanding legacy pairing codes; caregivers must issue fresh codes.
+3. Review and apply every migration present in `supabase/migrations/` in timestamp order. This includes the initial schema, trusted learner API and caregiver/learning migrations, the December 1 ACL and pairing hardening migrations, legacy RPC removal, server-recorded consent, and the current consent-status RPC. There is no `20261109000200` migration. Migration 003 invalidates any outstanding legacy pairing codes; caregivers must issue fresh codes. Apply the entire ordered set to a clean isolated development database before testing.
 4. Set function secrets listed above.
 5. Deploy `learner-api` and configure the exact allowed `APP_ORIGIN`.
 6. Run the SQL assertions in `supabase/tests/security_assertions.sql` against the development database, then complete the caregiver and learner flows using fictional test accounts. Do not use real learner data until the privacy, safeguarding, retention, and security reviews are complete.
 
 ## Supported actions in this release
 
-- `caregiver.learners`, `caregiver.progress`, `caregiver.createLearner`, `caregiver.resetLearnerPin`, `caregiver.unlinkLearner` — require a valid Supabase caregiver access token; learner creation additionally requires recorded privacy-notice consent.
+- `caregiver.consentStatus`, `caregiver.learners`, `caregiver.progress`, `caregiver.createLearner`, `caregiver.resetLearnerPin`, `caregiver.unlinkLearner` — require a valid Supabase caregiver access token; learner creation additionally requires recorded privacy-notice consent.
 - `learner.redeemPairing` — redeems an 8-character one-use code, sets an Argon2id PIN hash and returns a one-time opaque session token.
 - `learner.login` — verifies a learner PIN and issues a new opaque session token.
 - `learner.me`, `learner.logout`, `learner.topics`, `learner.lessons`, `learner.questions`, `learner.progress`, `learner.homeActivities`, `learner.submitAnswer`, `learner.submitFeedback` — require the opaque learner token.
