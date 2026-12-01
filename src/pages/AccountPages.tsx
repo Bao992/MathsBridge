@@ -396,6 +396,8 @@ export function LearnerAccessPage() {
   const [currentQuestionIndex,setCurrentQuestionIndex]=useState(0);
   const [selectedAnswer,setSelectedAnswer]=useState("");
   const [hasAnswered,setHasAnswered]=useState(false);
+  const [answerSubmitting,setAnswerSubmitting]=useState(false);
+  const [feedbackSubmitting,setFeedbackSubmitting]=useState(false);
   const [learnerProgress,setLearnerProgress]=useState<Array<{topic_id:string;topic_title:string;total_attempts:number;correct_attempts:number;accuracy_percent:number;topic_status:string;last_attempt_at:string|null}>>([]);
   const [homeActivities,setHomeActivities]=useState<Array<{topic_id:string;topic_title:string;title:string;materials:string;steps:string}>>([]);
   const [feedbackCategory,setFeedbackCategory]=useState("Sepedi wording"); const [feedbackNote,setFeedbackNote]=useState(""); const [feedbackMessage,setFeedbackMessage]=useState("");
@@ -436,10 +438,11 @@ export function LearnerAccessPage() {
   async function openLesson(lessonId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
     try { const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId}); setQuestions(result.questions); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not load practice."); }
+    catch(e) { setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice."); }
   }
   async function answer(questionId:string,option:string) {
-    setError(""); setAnswerResult("");
+    if(answerSubmitting || hasAnswered) return;
+    setAnswerSubmitting(true); setError(""); setAnswerResult("");
     try {
       const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
@@ -449,15 +452,17 @@ export function LearnerAccessPage() {
         .catch(()=>undefined);
     }
     catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
+    finally { setAnswerSubmitting(false); }
   }
   async function submitFeedback() {
-    if(!selectedLesson) return;
-    setFeedbackMessage(""); setError("");
+    if(!selectedLesson || feedbackSubmitting) return;
+    setFeedbackSubmitting(true); setFeedbackMessage(""); setError("");
     try {
       await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:feedbackNote.trim()||undefined});
       setFeedbackMessage("Thanks. Your feedback has been recorded.");
       setFeedbackNote("");
-    } catch(e) { setError(e instanceof Error?e.message:"Could not send feedback."); }
+    } catch { setFeedbackMessage("Feedback wasn’t sent. Try again."); }
+    finally { setFeedbackSubmitting(false); }
   }
   async function learnerLogout() {
     try { await learnerApi({action:"learner.logout"}); } catch { /* Clear local session even if it has expired. */ }
@@ -478,13 +483,13 @@ export function LearnerAccessPage() {
     <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
     {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
     {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>
-      {questions.length===0?<p>No practice questions are available yet.</p>:<article className="practice-question">
+      {questions.length===0?<div><p>Practice questions are not available for this lesson yet.</p><button type="button" className="small-action" onClick={()=>{setSelectedLesson("");setQuestions([]);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}>Back to lessons</button></div>:<article className="practice-question">
         <p className="question-count">Question {currentQuestionIndex+1} of {questions.length}</p>
         <h3>{questions[currentQuestionIndex]?.question_text}</h3>
         <div className="answer-choices">{questions[currentQuestionIndex]?.options.map(option=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
           <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered} onChange={()=>setSelectedAnswer(option)}/>{option}
         </label>)}</div>
-        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>Check answer</button>:<>
+        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?"Checking…":"Check answer"}</button>:<>
           <p className="account-success" role="status">{answerResult}</p>
           <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
         </>}
@@ -492,8 +497,8 @@ export function LearnerAccessPage() {
       <section className="lesson-feedback"><h3>Help us improve this lesson</h3>
         <label>What needs attention?<select value={feedbackCategory} onChange={e=>setFeedbackCategory(e.target.value)}><option>Sepedi wording</option><option>Mathematics explanation</option><option>Other issue</option></select></label>
         <label>Optional note<textarea maxLength={300} value={feedbackNote} onChange={e=>setFeedbackNote(e.target.value)} placeholder="Tell us what was confusing (no personal information)." /></label>
-        <button type="button" className="small-action" onClick={submitFeedback}>Send feedback</button>
-        {feedbackMessage&&<p className="account-success" role="status">{feedbackMessage}</p>}
+        <button type="button" className="small-action" disabled={feedbackSubmitting} onClick={submitFeedback}>{feedbackSubmitting?"Sending…":"Send feedback"}</button>
+        {feedbackMessage&&<p className={feedbackMessage.startsWith("Feedback wasn’t sent")?"account-error":"account-success"} role={feedbackMessage.startsWith("Feedback wasn’t sent")?"alert":"status"}>{feedbackMessage}</p>}
       </section>
     </section>}
   </Shell>;
