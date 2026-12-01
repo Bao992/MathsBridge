@@ -73,6 +73,21 @@ begin
 
   begin
     perform * from public.mb_accept_privacy_notice(
+      'mathsbridge-privacy-notice-v1', null
+    );
+    raise exception 'Consent RPC accepted a null guardian attestation';
+  exception
+    when raise_exception then
+      if sqlerrm = 'Consent RPC accepted a null guardian attestation' then
+        raise;
+      end if;
+      if position('attestation is required' in sqlerrm) = 0 then
+        raise exception 'Unexpected rejection for null guardian attestation: %', sqlerrm;
+      end if;
+  end;
+
+  begin
+    perform * from public.mb_accept_privacy_notice(
       'outdated-privacy-notice', true
     );
     raise exception 'Consent RPC accepted an obsolete notice version';
