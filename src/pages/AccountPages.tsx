@@ -144,8 +144,15 @@ export function CaregiverPage() {
   const [controlMessage,setControlMessage]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
+  const [consentChecked,setConsentChecked]=useState(session?.consent_accepted===true);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
+  useEffect(()=>{ if(signedIn && !consentChecked) {
+    learnerApi<{accepted:boolean}>({action:"caregiver.consentStatus"})
+      .then(result=>setConsentAccepted(result.accepted))
+      .catch(()=>setConsentAccepted(false))
+      .finally(()=>setConsentChecked(true));
+  } },[signedIn,consentChecked]);
   useEffect(()=>{ if(signedIn && consentAccepted) {
     learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined);
     learnerApi<{learners:LearnerProgress[]}>({action:"caregiver.progress"}).then(result=>setProgress(result.learners)).catch(()=>undefined);
@@ -196,7 +203,8 @@ export function CaregiverPage() {
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
     <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={logout}>Log out</button></div>
-    {!consentAccepted && <section className="notice-panel">
+    {!consentChecked && <p className="account-subtitle" role="status">Checking your Privacy Notice acceptance…</p>}
+    {consentChecked && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
       <p><strong>Version:</strong> mathsbridge-privacy-notice-v1</p>
       <p>MathsBridge uses caregiver account details and learner display name, grade, learning activity, practice answers and progress to provide Mathematics learning support and show progress to the linked caregiver. Do not enter unnecessary sensitive information into learner names or feedback.</p>
