@@ -13,7 +13,7 @@ Supabase Auth `raw_user_meta_data` is supplied by the signup client and is user-
 3. Require an explicit confirmation that the signed-in caregiver is at least 18 and is the parent or legal guardian responsible for the learner. After caregiver authentication, call the authenticated RPC `mb_accept_privacy_notice` with the exact current notice identifier and the guardian-attestation boolean.
 4. The database derives the caregiver identity from `auth.uid()`, requires the guardian-attestation boolean to be true, and records that attestation with the receipt; the caller cannot submit a different caregiver ID or timestamp.
 5. The database records an append-only receipt in the private schema and updates the caregiver's current consent fields.
-6. Learner creation checks the private receipt for the current notice version. Signup metadata alone cannot satisfy this check.
+6. Learner creation and the caregiver consent-status check require a private receipt for the current notice version with `guardian_attested = true`. Earlier receipts without that attestation do not authorize learner creation or count as current consent. Signup metadata alone cannot satisfy this check.
 
 ## Important limitations
 
