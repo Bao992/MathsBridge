@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
-import { LearnerAccessPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, LearnerAccessPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
 
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
@@ -26,5 +26,45 @@ describe("Account access screens", () => {
     expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pair this device" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Learner log in" })).toBeTruthy();
+  });
+});
+
+
+describe("Caregiver learner management", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it("loads linked learner progress and exposes safe account controls", async () => {
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+      consent_accepted: true,
+    }));
+    const requests: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      requests.push(payload);
+      const data = payload.action === "caregiver.learners"
+        ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4 }] }
+        : payload.action === "caregiver.progress"
+          ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4, total_attempts: 5, correct_attempts: 4, accuracy_percent: 80, last_activity: null }] }
+          : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByText("Test learner")).toBeTruthy();
+    expect(await screen.findByText("80.0%")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reset PIN" }));
+    await waitFor(() => expect(requests.some(item => item.action === "caregiver.resetLearnerPin" && item.pin === "1234")).toBe(true));
+    expect(await screen.findByRole("status")).toBeTruthy();
   });
 });
