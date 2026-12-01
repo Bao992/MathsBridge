@@ -229,6 +229,15 @@ function getOrCreateSubmissionKey(learnerId: string, questionId: string): string
 function clearPendingSubmissionKey(learnerId: string, questionId: string): void {
   try { sessionStorage.removeItem(pendingSubmissionStorageKey(learnerId, questionId)); } catch { /* storage may be unavailable */ }
 }
+function pendingSubmissionOptionStorageKey(learnerId: string, questionId: string): string {
+  return `${pendingSubmissionStorageKey(learnerId, questionId)}:option`;
+}
+function getPendingSubmissionOption(learnerId: string, questionId: string): string {
+  try { return sessionStorage.getItem(pendingSubmissionOptionStorageKey(learnerId, questionId)) ?? ""; } catch { return ""; }
+}
+function savePendingSubmissionOption(learnerId: string, questionId: string, option: string): void {
+  try { sessionStorage.setItem(pendingSubmissionOptionStorageKey(learnerId, questionId), option); } catch { /* storage may be unavailable */ }
+}
 
 export function CaregiverPage() {
   const { navigate } = useLocation();
@@ -496,6 +505,7 @@ export function LearnerAccessPage() {
       }
       setQuestions(result.questions);
       setSubmissionKeys(Object.fromEntries(result.questions.map(question => [question.id, learner ? getOrCreateSubmissionKey(learner.learner_id, question.id) : createSubmissionKey()])));
+      setSelectedAnswer(result.questions[0] && learner ? getPendingSubmissionOption(learner.learner_id, result.questions[0].id) : "");
     }
     catch(e) {
       if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not load practice.");
@@ -506,11 +516,15 @@ export function LearnerAccessPage() {
     if(answerSubmitting || hasAnswered) return;
     const submissionKey = submissionKeys[questionId];
     if (!submissionKey) { setError("Could not prepare this answer. Please reopen the lesson and try again."); return; }
+    if (learner) savePendingSubmissionOption(learner.learner_id, questionId, option);
     setAnswerSubmitting(true); setError(""); setAnswerResult("");
     try {
       const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
-      if (learner) clearPendingSubmissionKey(learner.learner_id, questionId);
+      if (learner) {
+        clearPendingSubmissionKey(learner.learner_id, questionId);
+        try { sessionStorage.removeItem(pendingSubmissionOptionStorageKey(learner.learner_id, questionId)); } catch { /* storage may be unavailable */ }
+      }
       setHasAnswered(true);
       learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
         .then(updated=>setLearnerProgress(updated.topics))
@@ -555,11 +569,11 @@ export function LearnerAccessPage() {
         <p className="question-count">Question {currentQuestionIndex+1} of {questions.length}</p>
         <h3>{questions[currentQuestionIndex]?.question_text}</h3>
         <div className="answer-choices">{questions[currentQuestionIndex]?.options.map(option=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
-          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered} onChange={()=>setSelectedAnswer(option)}/>{option}
+          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{option}
         </label>)}</div>
         {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?"Checking…":"Check answer"}</button>:<>
           <p className="account-success" role="status">{answerResult}</p>
-          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
+          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
         </>}
       </article>}
       <section className="lesson-feedback"><h3>Help us improve this lesson</h3>
