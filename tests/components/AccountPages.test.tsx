@@ -78,3 +78,56 @@ describe("Caregiver learner management", () => {
     expect(await screen.findByRole("status")).toBeTruthy();
   });
 });
+
+
+describe("Learner practice flow", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("shows one question at a time and advances after feedback", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-learner-session", "a".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({
+      learner_id: "learner-1", display_name: "Lerato", grade: 4,
+    }));
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      const data = payload.action === "learner.topics"
+        ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
+        : payload.action === "learner.progress"
+          ? { topics: [] }
+          : payload.action === "learner.homeActivities"
+            ? { activities: [] }
+            : payload.action === "learner.lessons"
+              ? { lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1 of 2 = 1/2" }] }
+              : payload.action === "learner.questions"
+                ? { questions: [
+                    { id: "q1", lesson_id: "lesson-1", question_text: "What is one half?", options: ["1/2", "1/3"] },
+                    { id: "q2", lesson_id: "lesson-1", question_text: "What is one quarter?", options: ["1/4", "1/2"] },
+                  ] }
+                : payload.action === "learner.submitAnswer"
+                  ? { result: { is_correct: true, explanation: "One of two equal parts is one half." } }
+                  : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Fraction/ }));
+    expect(await screen.findByText("Question 1 of 2")).toBeTruthy();
+    expect(screen.getByText("What is one half?")).toBeTruthy();
+    expect(screen.queryByText("What is one quarter?")).toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "1/2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(await screen.findByText(/Correct\. Well done!/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    expect(await screen.findByText("Question 2 of 2")).toBeTruthy();
+    expect(screen.getByText("What is one quarter?")).toBeTruthy();
+    expect(screen.queryByText("What is one half?")).toBeNull();
+  });
+});
