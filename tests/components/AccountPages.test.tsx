@@ -117,7 +117,7 @@ describe("Learner practice flow", () => {
 
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Fraction/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Fraction\\s+Karolwana/ }));
     expect(await screen.findByText("Question 1 of 2")).toBeTruthy();
     expect(screen.getByText("What is one half?")).toBeTruthy();
     expect(screen.queryByText("What is one quarter?")).toBeNull();
