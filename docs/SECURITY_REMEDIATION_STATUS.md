@@ -17,6 +17,7 @@
 - Learner device pairing, PIN login, topic/lesson browsing, practice-answer submission, progress summaries, at-home activities, and lesson feedback.
 - Caregiver linked-learner list, overall and topic-level practice progress, at-home support activities, PIN reset and unlink controls.
 - Caregiver settings page with verified email-change request and privacy/data-retention information.
+- Shared offline status banner across account and learner screens.
 - Learner topic progress, at-home activities, lesson feedback and refresh-after-answer progress updates.
 - Authenticated consent-status lookup so returning caregivers do not have to record duplicate acceptance receipts.
 - Caregiver and learner credentials are isolated at the frontend API boundary; learner actions send only the scoped learner-session token.
