@@ -127,7 +127,7 @@ export function ResetPasswordPage() {
   const [complete,setComplete]=useState(false);
   async function submit(event:FormEvent) {
     event.preventDefault(); setError("");
-    if(password.length<8) { setError("Use at least 8 characters for your new password."); return; }
+    if(password.length<10) { setError("Use at least 10 characters for your new password."); return; }
     if(password!==confirm) { setError("The passwords do not match."); return; }
     setBusy(true);
     try { await updatePasswordFromRecovery(password); setComplete(true); }
@@ -137,8 +137,8 @@ export function ResetPasswordPage() {
   return <Shell title="Choose a new password" subtitle="Create a new password for your caregiver account.">
     {complete?<div className="account-success"><h2>Password updated</h2><p>You can now log in with your new password.</p><button className="account-button" onClick={()=>navigate("/login")}>Continue to log in</button></div>:
     <form className="account-form" onSubmit={submit}>
-      <label>New password<input type="password" autoComplete="new-password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
-      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
+      <label>New password<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={10} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
       <ErrorMessage message={error}/>
       <button className="account-button" disabled={busy}>{busy?"Updating…":"Update password"}</button>
     </form>}
