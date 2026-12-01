@@ -24,7 +24,11 @@
 
 ## Verification recorded
 
-- Local SQL security regression assertions completed successfully.
+- GitHub Actions run [46638584103](https://github.com/Bao992/MathsBridge/actions/runs/46638584103) passed on commit `5f07586e793fa1bbab6fe396be8cd583615a6d9f`.
+- Application CI passed dependency audit, lint, TypeScript type-check, unit tests and production build.
+- An isolated Supabase stack started successfully and every migration applied to a clean local database.
+- `supabase/tests/security_assertions.sql` passed against that database.
+- `supabase/tests/guardian_consent_behavior.sql` passed against that database, exercising forged signup metadata, rejection of missing guardian attestation, rejection of an obsolete notice version, recording of an affirmative private receipt, current-consent status, rejection of learner creation without consent, and successful learner/pairing creation after consent.
 - Learner API smoke checks passed 5/5:
   - malformed JSON → 400
   - JSON null → 400
@@ -34,14 +38,13 @@
 
 ## Outstanding verification and release blockers
 
-1. **Full auth and pairing journey:** not verified. Local Supabase Auth returned HTTP 504 during caregiver signup. Retest caregiver signup, learner creation, pairing redemption, learner login, logout, and caregiver/learner access boundaries once the local Auth service is healthy.
-2. **Consent UI and verification:** the database records acceptance only through an authenticated RPC and stores a private receipt. Returning caregivers can retrieve current acceptance status through an authenticated server action. Test that forged signup metadata cannot create a receipt and that learner creation is blocked without one.
-3. **Password recovery:** verify Supabase email delivery, redirect allow-list behavior, expired recovery links, and password update with the local and development Auth configurations.
-4. **Content readiness:** starter content is intentionally Draft. A qualified Sepedi educator and Mathematics/CAPS reviewer must approve the translations and curriculum alignment before content is published to learners.
-5. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
-6. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
-7. **Account lifecycle:** implement and independently test caregiver account deletion, learner-data retention/deletion, and email-change confirmation lifecycle. Self-service deletion is deliberately not exposed until the retention policy and cascading deletion behavior are approved.
-9. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
+1. **Full auth and pairing journey:** not verified end to end. Local Supabase Auth previously returned HTTP 504 during caregiver signup. Retest caregiver signup, email verification, learner creation, pairing redemption, learner login, logout, and caregiver/learner access boundaries in a healthy isolated environment.
+2. **Password recovery:** verify Supabase email delivery, redirect allow-list behavior, expired recovery links, and password update with the development Auth configuration.
+3. **Content readiness:** starter content is intentionally Draft. A qualified Sepedi educator and Mathematics/CAPS reviewer must approve the translations and curriculum alignment before content is published to learners.
+4. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
+5. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
+6. **Account lifecycle:** implement and independently test caregiver account deletion, learner-data retention/deletion, and email-change confirmation lifecycle. Self-service deletion is deliberately not exposed until the retention policy and cascading deletion behavior are approved.
+7. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
 
 ## Safety boundary
 
