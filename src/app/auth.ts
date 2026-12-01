@@ -59,7 +59,13 @@ export async function signUp(email: string, password: string, fullName: string) 
 }
 
 export async function signIn(email: string, password: string) {
-  const result = await authRequest("token?grant_type=password", { email, password });
+  let result: { access_token: string; refresh_token: string; expires_at?: number; user: AuthSession["user"] };
+  try {
+    result = await authRequest("token?grant_type=password", { email, password });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("not configured")) throw error;
+    throw new Error("Email or password is incorrect.", { cause: error });
+  }
   saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
 }
 
