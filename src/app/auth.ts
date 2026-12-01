@@ -53,7 +53,8 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 export async function signUp(email: string, password: string, fullName: string) {
   let result: { access_token?: string; refresh_token?: string; expires_at?: number; expires_in?: number; user: AuthSession["user"] };
   try {
-    result = await authRequest("signup", { email, password, data: { full_name: fullName } });
+    const redirectTo = `${window.location.origin}/auth/callback`;
+    result = await authRequest(`signup?redirect_to=${encodeURIComponent(redirectTo)}`, { email, password, data: { full_name: fullName } });
   } catch (error) {
     if (error instanceof Error && (error.message.includes("not configured") || error.message.includes("offline"))) throw error;
     throw new Error("We couldn’t create your account. Check your details or try signing in.", { cause: error });
