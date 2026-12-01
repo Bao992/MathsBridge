@@ -198,6 +198,17 @@ interface CaregiverHomeActivity {
   learner_id: string; learner_name: string; topic_title: string; activity_title: string; materials: string; steps: string;
 }
 interface Pairing { pairingId: string; learnerId: string; pairingCode: string; expiresAt: string; }
+function createSubmissionKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, "0"));
+  return `${hex.slice(0,4).join("")}-${hex.slice(4,6).join("")}-${hex.slice(6,8).join("")}-${hex.slice(8,10).join("")}-${hex.slice(10,16).join("")}`;
+}
 
 export function CaregiverPage() {
   const { navigate } = useLocation();
@@ -397,6 +408,7 @@ export function LearnerAccessPage() {
   const [selectedAnswer,setSelectedAnswer]=useState("");
   const [hasAnswered,setHasAnswered]=useState(false);
   const [answerSubmitting,setAnswerSubmitting]=useState(false);
+  const [submissionKeys,setSubmissionKeys]=useState<Record<string,string>>({});
   const [feedbackSubmitting,setFeedbackSubmitting]=useState(false);
   const [learnerProgress,setLearnerProgress]=useState<Array<{topic_id:string;topic_title:string;total_attempts:number;correct_attempts:number;accuracy_percent:number;topic_status:string;last_attempt_at:string|null}>>([]);
   const [homeActivities,setHomeActivities]=useState<Array<{topic_id:string;topic_title:string;title:string;materials:string;steps:string}>>([]);
@@ -463,6 +475,7 @@ export function LearnerAccessPage() {
         }
       }
       setQuestions(result.questions);
+      setSubmissionKeys(Object.fromEntries(result.questions.map(question => [question.id, createSubmissionKey()])));
     }
     catch(e) {
       if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not load practice.");
@@ -471,9 +484,11 @@ export function LearnerAccessPage() {
   }
   async function answer(questionId:string,option:string) {
     if(answerSubmitting || hasAnswered) return;
+    const submissionKey = submissionKeys[questionId];
+    if (!submissionKey) { setError("Could not prepare this answer. Please reopen the lesson and try again."); return; }
     setAnswerSubmitting(true); setError(""); setAnswerResult("");
     try {
-      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option});
+      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
       setHasAnswered(true);
       learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
