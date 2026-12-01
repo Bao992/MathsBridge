@@ -141,6 +141,12 @@ Deno.serve(async (req) => {
   const body = parsed as Record<string, unknown>;
   const action = typeof body.action === 'string' ? body.action : '';
   try {
+    if (action === 'caregiver.consentStatus') {
+      const user = await caregiver(req);
+      const accepted = await rpc<boolean>('mb_has_current_privacy_consent', { p_caregiver_id: user.id });
+      return json(200, { accepted: accepted === true });
+    }
+
     if (action === 'caregiver.learners') {
       const user = await caregiver(req);
       const { data, error } = await admin.from('caregiver_learners')
