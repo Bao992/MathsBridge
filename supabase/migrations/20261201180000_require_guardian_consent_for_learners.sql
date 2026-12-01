@@ -1,6 +1,7 @@
--- Require a guardian-attested receipt for every consent-dependent operation.
--- Earlier receipts created before guardian attestation remain historical records,
--- but do not authorize learner creation or satisfy current consent status.
+-- MathsBridge Phase 2: require a guardian-attested receipt for consent checks
+-- and learner creation. Earlier non-attested receipts remain historical only.
+-- Re-versioned to follow the locally applied 1300/1400 migrations.
+-- REVIEW ONLY: do not apply until the 1500-1800 sequence is reviewed and tested.
 
 begin;
 
@@ -26,16 +27,9 @@ grant execute on function public.mb_has_current_privacy_consent(uuid)
   to service_role;
 
 create or replace function public.mb_create_learner_pairing(
-  p_caregiver_id uuid,
-  p_display_name text,
-  p_grade smallint,
-  p_code_digest text
+  p_caregiver_id uuid, p_display_name text, p_grade smallint, p_code_digest text
 )
-returns table(
-  pairing_id uuid,
-  learner_id uuid,
-  expires_at timestamptz
-)
+returns table(pairing_id uuid, learner_id uuid, expires_at timestamptz)
 language plpgsql
 security definer
 set search_path = ''
@@ -71,9 +65,9 @@ begin
 
   insert into public.caregiver_learners(
     caregiver_id, learner_id, pairing_code_digest, code_expires_at, status
-  )
-  values (p_caregiver_id, v_learner, p_code_digest, v_expiry, 'Active')
-  returning id into v_pairing;
+  ) values (
+    p_caregiver_id, v_learner, p_code_digest, v_expiry, 'Active'
+  ) returning id into v_pairing;
 
   return query select v_pairing, v_learner, v_expiry;
 end;
