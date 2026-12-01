@@ -14,6 +14,8 @@ cleanup() {
 DROP TRIGGER IF EXISTS mb_test_pause_topic_archive ON public.topics;
 DROP FUNCTION IF EXISTS public.mb_test_pause_topic_archive();
 DELETE FROM public.learners WHERE id = '$learner';
+DELETE FROM public.practice_questions WHERE id = '$question';
+DELETE FROM public.lessons WHERE id = '$lesson';
 DELETE FROM public.topics WHERE id = '$topic';
 SQL
 }
