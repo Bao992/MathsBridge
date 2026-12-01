@@ -17,7 +17,7 @@
 ## Phase 2 implementation notes
 
 1. The current CI suite passed on the proposal branch, but it does not close all seven PRD edge cases. Keep this matrix as a separate acceptance gate.
-2. T-EDGE-2 requires a product-rule reconciliation before implementation. The duplicate-tap protection should ideally distinguish a retry of the same submission from an intentional later attempt, while retaining the PRD's attempt-history model. No new entity is approved; do not add one.
+2. T-EDGE-2 uses a nullable UUID `submission_key` on the existing Attempt entity, unique per learner when present. The learner API supplies a key per rendered question presentation; retries retain the key and selected option, while a later intentional attempt uses a new key. The server checks for an existing matching Attempt before rate limiting and rejects reuse with a different question or option. No new entity is introduced. A true parallel-request database test remains outstanding.
 3. Preserve the nine approved data entities. Any idempotency design must first be evaluated against the existing Attempt entity and current schema.
 4. Keep the exact PRD messages; do not substitute generic errors where the PRD defines exact copy.
 5. Use fictional fixtures only. Do not run destructive resets or apply migrations to local/hosted databases as part of this review.
