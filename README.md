@@ -54,7 +54,7 @@ The local Supabase stack can be started with `npx supabase start` when Docker De
 
 ## Application routes
 
-Routing uses the browser History API; no routing package is installed. Implemented routes are `/` (welcome), `/sign-up` (caregiver registration and Privacy Notice), `/login` (caregiver login and password recovery), `/reset-password` (recovery-link password update), `/caregiver` (caregiver dashboard, learner management and progress), and `/learner` (learner pairing, PIN login, topics, lessons, practice, progress and feedback). Other unknown paths return to the welcome screen. A production static host must be configured to serve `index.html` for app paths.
+Routing uses the browser History API; no routing package is installed. Implemented routes are `/` (welcome), `/sign-up` (caregiver registration and Privacy Notice), `/login` (caregiver login and password recovery), `/reset-password` (recovery-link password update), `/caregiver` (caregiver dashboard, learner management and progress), `/settings` (caregiver profile, verified email change and privacy information), and `/learner` (learner pairing, PIN login, topics, lessons, practice, progress and feedback). Other unknown paths return to the welcome screen. A production static host must be configured to serve `index.html` for app paths.
 
 ## Design tokens and accessibility
 
