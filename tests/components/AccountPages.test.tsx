@@ -1,0 +1,350 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { BrowserRouter } from "../../src/app/Router";
+import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
+
+describe("Account access screens", () => {
+  it("shows the caregiver signup form and explicit notice acceptance", () => {
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    expect(screen.getByRole("heading", { name: "Create your caregiver account" })).toBeTruthy();
+    expect(screen.getByLabelText("Full name")).toBeTruthy();
+    expect(screen.getByLabelText("Email address")).toBeTruthy();
+    expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner.")).toBeTruthy();
+    expect(screen.getByText("mathsbridge-privacy-notice-v1")).toBeTruthy();
+    expect(screen.getByLabelText("I have read the Privacy Notice.")).toBeTruthy();
+    expect(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account.")).toBeTruthy();
+  });
+
+  it("shows caregiver login", () => {
+    render(<BrowserRouter><LoginPage /></BrowserRouter>);
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Forgot password?" })).toBeTruthy();
+  });
+
+  it("shows learner pairing and learner login modes", () => {
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pair this device" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Learner log in" })).toBeTruthy();
+  });
+});
+
+
+describe("Caregiver learner management", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("loads linked learner progress and exposes safe account controls", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+      consent_accepted: true,
+    }));
+    const requests: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      requests.push(payload);
+      const data = payload.action === "caregiver.consentStatus"
+        ? { accepted: true }
+        : payload.action === "caregiver.learners"
+        ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4 }] }
+        : payload.action === "caregiver.progress"
+          ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4, total_attempts: 5, correct_attempts: 4, accuracy_percent: 80, last_activity: null }] }
+          : payload.action === "caregiver.topicProgress"
+            ? { topics: [] }
+            : payload.action === "caregiver.homeActivities"
+              ? { activities: [] }
+              : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect((await screen.findAllByText("Test learner")).length).toBeGreaterThan(0);
+    expect(await screen.findByText("80.0%")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reset PIN" }));
+    await waitFor(() => expect(requests.some(item => item.action === "caregiver.resetLearnerPin" && item.pin === "1234")).toBe(true));
+    expect(await screen.findByRole("status")).toBeTruthy();
+  });
+});
+
+
+describe("Learner practice flow", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("shows one question at a time and advances after feedback", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-learner-session", "a".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({
+      learner_id: "learner-1", display_name: "Lerato", grade: 4,
+    }));
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      const data = payload.action === "learner.topics"
+        ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
+        : payload.action === "learner.progress"
+          ? { topics: [] }
+          : payload.action === "learner.homeActivities"
+            ? { activities: [] }
+            : payload.action === "learner.lessons"
+              ? { lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1 of 2 = 1/2" }] }
+              : payload.action === "learner.questions"
+                ? { questions: [
+                    { id: "q1", lesson_id: "lesson-1", question_text: "What is one half?", options: ["1/2", "1/3"] },
+                    { id: "q2", lesson_id: "lesson-1", question_text: "What is one quarter?", options: ["1/4", "1/2"] },
+                  ] }
+                : payload.action === "learner.submitAnswer"
+                  ? { result: { is_correct: true, explanation: "One of two equal parts is one half." } }
+                  : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("Question 1 of 2")).toBeTruthy();
+    expect(screen.getByText("What is one half?")).toBeTruthy();
+    expect(screen.queryByText("What is one quarter?")).toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "1/2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(await screen.findByText(/Correct\. Well done!/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    expect(await screen.findByText("Question 2 of 2")).toBeTruthy();
+    expect(screen.getByText("What is one quarter?")).toBeTruthy();
+    expect(screen.queryByText("What is one half?")).toBeNull();
+  });
+});
+
+
+describe("Caregiver settings", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("requests a verified email change and explains privacy controls", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+    }));
+    let request: { url?: string; method?: string; body?: string } = {};
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      request = { url: String(url), method: init?.method, body: String(init?.body ?? "") };
+      return new Response(JSON.stringify({}), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+    render(<BrowserRouter><CaregiverSettingsPage /></BrowserRouter>);
+    expect(screen.getByText("mathsbridge-privacy-notice-v1")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("New email address"), { target: { value: "new-caregiver@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Request email change" }));
+    await waitFor(() => expect(request.method).toBe("PUT"));
+    expect(request.url).toContain("/auth/v1/user");
+    expect(request.body).toContain("new-caregiver@example.test");
+    expect(await screen.findByRole("status")).toBeTruthy();
+  });
+});
+
+
+describe("Password recovery", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    window.location.hash = "";
+  });
+
+  it("rejects passwords shorter than the caregiver password policy", async () => {
+    render(<BrowserRouter><ResetPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "123456789" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "123456789" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByText("Use at least 10 characters for your new password.")).toBeTruthy();
+  });
+
+  it("updates a password of at least ten characters using a recovery token", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    window.location.hash = "#access_token=recovery-access-token&type=recovery";
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BrowserRouter><ResetPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "1234567890" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "1234567890" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByRole("heading", { name: "Password updated" })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://mathsbridge-test.supabase.co/auth/v1/user",
+      expect.objectContaining({ method: "PUT", body: JSON.stringify({ password: "1234567890" }) }),
+    );
+  });
+});
+
+
+describe("Caregiver signup consent lifecycle", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
+  function completeCaregiverForm() {
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
+    fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
+  }
+
+  it("records consent only after an authenticated signup and affirmative acceptance", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      if (String(url).includes("/auth/v1/signup")) {
+        return new Response(JSON.stringify({
+          access_token: "caregiver-access-token",
+          refresh_token: "caregiver-refresh-token",
+          expires_in: 3600,
+          user: { id: "caregiver-1", email: "caregiver@example.test" },
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify([{ accepted_at: "2026-12-01T10:00:00Z", notice_version: "mathsbridge-privacy-notice-v1" }]), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    completeCaregiverForm();
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[0].url).toContain("/auth/v1/signup");
+    const signupBody = JSON.parse(String(calls[0].init?.body));
+    expect(signupBody.data).toEqual({ full_name: "Test caregiver" });
+    expect(JSON.stringify(signupBody)).not.toContain("consent");
+    expect(calls[1].url).toContain("/rest/v1/rpc/mb_accept_privacy_notice");
+    expect(calls[1].init?.headers).toMatchObject({ Authorization: "Bearer caregiver-access-token" });
+    expect(JSON.parse(String(calls[1].init?.body))).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1", p_guardian_attested: true });
+    expect(window.location.pathname).toBe("/caregiver");
+  });
+
+  it("does not record consent before email confirmation when signup returns no session", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      calls.push(String(url));
+      return new Response(JSON.stringify({ user: { id: "caregiver-1", email: "caregiver@example.test" } }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    completeCaregiverForm();
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeTruthy();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain("/auth/v1/signup");
+    expect(sessionStorage.getItem("mathsbridge-caregiver-session-v1")).toBeNull();
+  });
+});
+
+
+describe("Server-authoritative consent", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("does not trust a stale browser consent flag when the server says acceptance is missing", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+      consent_accepted: true,
+    }));
+    const requests: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      requests.push(payload);
+      return new Response(JSON.stringify({ accepted: false }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByRole("heading", { name: "Privacy Notice acceptance required" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Add a learner" })).toBeNull();
+    expect(requests).toHaveLength(1);
+    expect(requests[0].action).toBe("caregiver.consentStatus");
+  });
+});
+
+
+describe("Guardian attestation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("requires a guardian attestation before recording dashboard consent", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+    }));
+    const requests: Array<{ url: string; body: string }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      requests.push({ url: String(url), body: String(init?.body ?? "") });
+      const data = String(url).includes("learner-api") ? { accepted: false } : {};
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByRole("heading", { name: "Privacy Notice acceptance required" })).toBeTruthy();
+    const accept = screen.getByRole("button", { name: "I have read and accept the Privacy Notice" });
+    expect((accept as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(accept);
+    expect(requests).toHaveLength(1);
+
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    expect((accept as HTMLButtonElement).disabled).toBe(false);
+    expect(requests.some(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"))).toBe(false);
+    expect((accept as HTMLButtonElement).disabled).toBe(false);
+  });
+});
