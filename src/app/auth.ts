@@ -129,3 +129,27 @@ export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T
   if (!response.ok) throw new Error(result.error || "The request could not be completed.");
   return result as T;
 }
+
+
+export async function requestPasswordReset(email: string) {
+  const redirectTo = `${window.location.origin}/reset-password`;
+  await authRequest(`recover?redirect_to=${encodeURIComponent(redirectTo)}`, { email: email.trim() });
+}
+
+export async function updatePasswordFromRecovery(password: string) {
+  const { url, key } = configuration();
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const token = params.get("access_token");
+  const type = params.get("type");
+  if (!token || type !== "recovery") {
+    throw new Error("This password-reset link is invalid or has expired. Request a new one.");
+  }
+  const response = await fetch(`${url}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || "Your password could not be updated. Request a new reset link.");
+  window.history.replaceState({}, document.title, `${window.location.pathname}`);
+}
