@@ -118,16 +118,26 @@ describe("Learner practice flow", () => {
       return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
     }));
 
-    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    const firstRender = render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
     fireEvent.click(await screen.findByRole("radio", { name: "1/2" }));
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     await waitFor(() => expect(answerCalls).toBe(1));
-    fireEvent.click(await screen.findByRole("button", { name: "Check answer" }));
+    const firstKey = submissions[0].submissionKey;
+    expect(firstKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    expect(sessionStorage.getItem("mathsbridge-pending-answer:learner-1:q1")).toBe(firstKey);
+
+    firstRender.unmount();
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    fireEvent.click(await screen.findByRole("radio", { name: "1/2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     expect(await screen.findByText(/Correct\. Well done!/)).toBeTruthy();
     expect(submissions).toHaveLength(2);
-    expect(submissions[0].submissionKey).toBe(submissions[1].submissionKey);
+    expect(submissions[1].submissionKey).toBe(firstKey);
+    expect(sessionStorage.getItem("mathsbridge-pending-answer:learner-1:q1")).toBeNull();
   });
 
   it("shows one question at a time and advances after feedback", async () => {
