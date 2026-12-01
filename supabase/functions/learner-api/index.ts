@@ -227,7 +227,24 @@ Deno.serve(async (req) => {
         p_pin_hash: pinHash,
         p_token_digest: await digest(sessionToken),
       });
-      if (!rows?.[0]) return fail('This code has expired or has already been used. Ask for a new code.', 401);
+      if (!rows?.[0]) {
+        const { data: pairingState } = await admin
+          .from('caregiver_learners')
+          .select('pairing_code_digest, code_expires_at, pairing_locked_until')
+          .eq('id', pairingId)
+          .maybeSingle();
+
+        if (pairingState?.pairing_locked_until && new Date(pairingState.pairing_locked_until).getTime() > Date.now()) {
+          return fail('Too many attempts. Try again in 15 minutes.', 429);
+        }
+        if (!pairingState
+          || !pairingState.pairing_code_digest
+          || !pairingState.code_expires_at
+          || new Date(pairingState.code_expires_at).getTime() <= Date.now()) {
+          return fail('This code has expired or has already been used. Ask for a new code.', 401);
+        }
+        return fail('Pairing details are incorrect. Check the code and try again.', 401);
+      }
       return json(200, {
         learner: { learner_id: rows[0].learner_id, display_name: rows[0].display_name, grade: rows[0].grade },
         sessionToken,
