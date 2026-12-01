@@ -74,6 +74,54 @@ BEGIN
 END;
 $$;
 
+-- Answer submission idempotency must use the existing Attempt entity.
+DO $
+DECLARE
+  v_submission_key_exists boolean;
+  v_unique_index_exists boolean;
+BEGIN
+  SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'attempts'
+      AND column_name = 'submission_key'
+      AND data_type = 'uuid'
+  ) INTO v_submission_key_exists;
+
+  IF NOT v_submission_key_exists THEN
+    RAISE EXCEPTION 'Attempt submission_key UUID column is missing';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename = 'attempts'
+      AND indexname = 'attempts_learner_submission_key_uidx'
+      AND indexdef ILIKE '%UNIQUE INDEX%'
+      AND indexdef ILIKE '%(learner_id, submission_key)%'
+      AND indexdef ILIKE '%WHERE (submission_key IS NOT NULL)%'
+  ) INTO v_unique_index_exists;
+
+  IF NOT v_unique_index_exists THEN
+    RAISE EXCEPTION 'Attempt learner/submission-key uniqueness index is missing';
+  END IF;
+
+  IF to_regprocedure('public.mb_submit_answer(uuid,uuid,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy non-idempotent answer RPC remains installed';
+  END IF;
+
+  IF to_regprocedure('public.mb_submit_answer(uuid,uuid,text,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Idempotent answer RPC signature is missing';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.mb_submit_answer(uuid,uuid,text,uuid)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.mb_submit_answer(uuid,uuid,text,uuid)', 'EXECUTE')
+    OR NOT has_function_privilege('service_role', 'public.mb_submit_answer(uuid,uuid,text,uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Answer RPC execution privileges are not service-role only';
+  END IF;
+END;
+$;
+
 -- PIN hashes, session-token digests and pairing-code digests must never be
 -- readable by browser roles. These assertions deliberately do not prescribe
 -- hash algorithms, parameters or encodings.
