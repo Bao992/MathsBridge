@@ -75,12 +75,16 @@ BEGIN
     RAISE EXCEPTION 'Consent receipts are exposed to browser roles';
   END IF;
 
-  IF has_function_privilege('anon', 'public.mb_accept_privacy_notice(text)', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'public.mb_accept_privacy_notice(text,boolean)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Anonymous role can record caregiver consent';
   END IF;
 
-  IF NOT has_function_privilege('authenticated', 'public.mb_accept_privacy_notice(text)', 'EXECUTE') THEN
+  IF NOT has_function_privilege('authenticated', 'public.mb_accept_privacy_notice(text,boolean)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Authenticated caregiver cannot record consent';
+  END IF;
+
+  IF to_regprocedure('public.mb_accept_privacy_notice(text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy consent RPC without guardian attestation must not exist';
   END IF;
 END;
 $$;
