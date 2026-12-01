@@ -27,7 +27,7 @@
 - [x] T-EDGE-1 offline lesson-load exact-copy/no-attempt and reconnect/retry component test
 - [x] T-EDGE-2 in-flight UI button guard; [ ] clarified rule, server idempotency and concurrency test
 - [x] T-EDGE-3 archived-topic stale-page component test; [ ] database-level concurrent archive/read race test
-- [x] T-EDGE-4 component test for stale-view clearing; [ ] distinguish caregiver unlink from idle session expiry in the API contract
+- [x] T-EDGE-4 component test for stale-view clearing and exact PRD message
 - [x] T-EDGE-5 empty-question message and return-to-lessons component test
 - [x] T-EDGE-6 feedback-failure message and state-preservation/retry component test
 - [x] T-EDGE-7 database assertions for expired and second-use pairing codes; [ ] exact user-facing message mapping/UI test
