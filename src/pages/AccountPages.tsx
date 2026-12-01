@@ -430,10 +430,23 @@ export function LearnerAccessPage() {
     } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
     finally { setBusy(false); }
   }
+  function handleLearnerAccessError(error:unknown,fallback:string) {
+    const message=error instanceof Error?error.message:fallback;
+    if(message.includes("Learner session expired")) {
+      sessionStorage.removeItem("mathsbridge-learner-session");
+      sessionStorage.removeItem("mathsbridge-learner-profile");
+      setLearner(null); setTopics([]); setLessons([]); setQuestions([]);
+      setLearnerProgress([]); setHomeActivities([]); setSelectedTopic(""); setSelectedLesson("");
+      setError("You no longer have access to this learner.");
+      return;
+    }
+    setError(message);
+  }
+
   async function openTopic(topicId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedTopic(topicId); setSelectedLesson(""); setQuestions([]);
     try { const result=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId}); setLessons(result.lessons); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not load lessons."); }
+    catch(e) { handleLearnerAccessError(e,"Could not load lessons."); }
   }
   async function openLesson(lessonId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
@@ -451,7 +464,10 @@ export function LearnerAccessPage() {
       }
       setQuestions(result.questions);
     }
-    catch(e) { setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice."); }
+    catch(e) {
+      if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not load practice.");
+      else setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice.");
+    }
   }
   async function answer(questionId:string,option:string) {
     if(answerSubmitting || hasAnswered) return;
@@ -464,7 +480,7 @@ export function LearnerAccessPage() {
         .then(updated=>setLearnerProgress(updated.topics))
         .catch(()=>undefined);
     }
-    catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
+    catch(e) { handleLearnerAccessError(e,"Could not submit answer."); }
     finally { setAnswerSubmitting(false); }
   }
   async function submitFeedback() {
@@ -474,7 +490,10 @@ export function LearnerAccessPage() {
       await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:feedbackNote.trim()||undefined});
       setFeedbackMessage("Thanks. Your feedback has been recorded.");
       setFeedbackNote("");
-    } catch { setFeedbackMessage("Feedback wasn’t sent. Try again."); }
+    } catch(e) {
+      if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not send feedback.");
+      else setFeedbackMessage("Feedback wasn’t sent. Try again.");
+    }
     finally { setFeedbackSubmitting(false); }
   }
   async function learnerLogout() {
