@@ -161,6 +161,7 @@ export function CaregiverPage() {
   const [homeActivities,setHomeActivities]=useState<CaregiverHomeActivity[]>([]);
   const [resetPins,setResetPins]=useState<Record<string,string>>({});
   const [controlMessage,setControlMessage]=useState("");
+  const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
   const [consentChecked,setConsentChecked]=useState(session?.consent_accepted===true);
@@ -229,7 +230,11 @@ export function CaregiverPage() {
   }
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
-    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={logout}>Log out</button></div>
+    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div>
+    {showLogoutConfirm&&<div className="dialog-backdrop"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+      <h2 id="logout-title">Log out?</h2><p>You’ll need to sign in again to manage this learner.</p>
+      <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
+    </section></div>}
     {!consentChecked && <p className="account-subtitle" role="status">Checking your Privacy Notice acceptance…</p>}
     {consentChecked && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
