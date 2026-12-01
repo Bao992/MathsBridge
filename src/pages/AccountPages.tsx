@@ -100,8 +100,9 @@ export function CaregiverPage() {
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
-  useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
-  useEffect(()=>{ if(session && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[session,consentAccepted]);
+  const signedIn = Boolean(session?.access_token);
+  useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
+  useEffect(()=>{ if(signedIn && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[signedIn,consentAccepted]);
   if (!session) return null;
 
   async function recordConsent() {
