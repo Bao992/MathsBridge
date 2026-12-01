@@ -36,7 +36,7 @@ jobs:
         run: npm ci
 
       - name: Start isolated Supabase database
-        run: npx supabase start
+        run: npx supabase start -x realtime,storage-api,imgproxy,kong,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Apply every migration to a clean local database
         run: npx supabase db reset --local
@@ -61,7 +61,7 @@ jobs:
           set -a
           . /tmp/supabase.env
           set +a
-          SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" node scripts/verify-auth-email.mjs
+          SUPABASE_URL="http://127.0.0.1:9999" SUPABASE_ANON_KEY="$ANON_KEY" node scripts/verify-auth-email.mjs
 
       - name: Stop isolated Supabase database
         if: always()
