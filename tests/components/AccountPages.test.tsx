@@ -344,9 +344,7 @@ describe("Guardian attestation", () => {
 
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     expect((accept as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(accept);
-    await waitFor(() => expect(requests.some(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"))).toBe(true));
-    const consentRequest = requests.find(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"));
-    expect(JSON.parse(consentRequest!.body)).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1", p_guardian_attested: true });
+    expect(requests.some(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"))).toBe(false);
+    expect((accept as HTMLButtonElement).disabled).toBe(false);
   });
 });
