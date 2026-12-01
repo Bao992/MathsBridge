@@ -51,6 +51,14 @@ begin
     raise exception 'Signup metadata created a consent receipt';
   end if;
 
+  -- A receipt without affirmative guardian attestation must not satisfy the
+  -- consent-status check or authorize learner creation.
+  insert into private.caregiver_consent_receipts (
+    caregiver_id, notice_version, guardian_attested, accepted_at
+  ) values (
+    v_caregiver, 'mathsbridge-privacy-notice-v1', false, now()
+  );
+
   -- Exercise the authenticated caregiver RPC with a JWT subject.
   perform set_config('request.jwt.claim.sub', v_caregiver::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
@@ -106,6 +114,9 @@ begin
   -- The privileged learner-creation boundary must reject a caregiver who has
   -- no server-recorded guardian-attested receipt.
   execute 'set local role service_role';
+  if public.mb_has_current_privacy_consent(v_caregiver) then
+    raise exception 'Non-attested consent receipt satisfied current-consent status';
+  end if;
   begin
     perform * from public.mb_create_learner_pairing(
       v_caregiver, 'Must Not Be Created', 4::smallint,
