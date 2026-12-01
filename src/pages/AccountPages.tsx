@@ -209,6 +209,26 @@ function createSubmissionKey(): string {
   const hex = [...bytes].map(value => value.toString(16).padStart(2, "0"));
   return `${hex.slice(0,4).join("")}-${hex.slice(4,6).join("")}-${hex.slice(6,8).join("")}-${hex.slice(8,10).join("")}-${hex.slice(10,16).join("")}`;
 }
+function pendingSubmissionStorageKey(learnerId: string, questionId: string): string {
+  return `mathsbridge-pending-answer:${learnerId}:${questionId}`;
+}
+function getOrCreateSubmissionKey(learnerId: string, questionId: string): string {
+  const storageKey = pendingSubmissionStorageKey(learnerId, questionId);
+  try {
+    const existing = sessionStorage.getItem(storageKey);
+    if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
+      return existing;
+    }
+    const created = createSubmissionKey();
+    sessionStorage.setItem(storageKey, created);
+    return created;
+  } catch {
+    return createSubmissionKey();
+  }
+}
+function clearPendingSubmissionKey(learnerId: string, questionId: string): void {
+  try { sessionStorage.removeItem(pendingSubmissionStorageKey(learnerId, questionId)); } catch { /* storage may be unavailable */ }
+}
 
 export function CaregiverPage() {
   const { navigate } = useLocation();
@@ -475,7 +495,7 @@ export function LearnerAccessPage() {
         }
       }
       setQuestions(result.questions);
-      setSubmissionKeys(Object.fromEntries(result.questions.map(question => [question.id, createSubmissionKey()])));
+      setSubmissionKeys(Object.fromEntries(result.questions.map(question => [question.id, learner ? getOrCreateSubmissionKey(learner.learner_id, question.id) : createSubmissionKey()])));
     }
     catch(e) {
       if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not load practice.");
@@ -490,6 +510,7 @@ export function LearnerAccessPage() {
     try {
       const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
+      if (learner) clearPendingSubmissionKey(learner.learner_id, questionId);
       setHasAnswered(true);
       learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
         .then(updated=>setLearnerProgress(updated.topics))
