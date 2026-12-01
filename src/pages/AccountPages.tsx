@@ -164,12 +164,9 @@ export function EmailConfirmationPage() {
     async function complete() {
       try {
         await completeEmailConfirmation();
-        try {
-          await acceptPrivacyNotice(true);
-        } catch {
-          // The caregiver account is verified. The dashboard will request and
-          // retry the authenticated consent receipt if the network/RPC failed.
-        }
+        // Email verification establishes identity, not guardian status or
+        // Privacy Notice consent. The dashboard obtains a fresh explicit
+        // adult guardian attestation before recording the private receipt.
         if (active) navigate("/caregiver");
       } catch (e) {
         if (active) {
