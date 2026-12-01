@@ -8,6 +8,12 @@ export interface AuthSession {
   consent_accepted?: boolean;
 }
 
+function ensureOnline() {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new Error("You’re offline. Reconnect before changing account details or submitting learning activity.");
+  }
+}
+
 function configuration() {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -32,6 +38,7 @@ export function saveSession(session: AuthSession | null) {
 }
 
 async function authRequest(path: string, body: Record<string, unknown>) {
+  ensureOnline();
   const { url, key } = configuration();
   const response = await fetch(`${url}/auth/v1/${path}`, {
     method: "POST",
@@ -48,7 +55,7 @@ export async function signUp(email: string, password: string, fullName: string) 
   try {
     result = await authRequest("signup", { email, password, data: { full_name: fullName } });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("not configured")) throw error;
+    if (error instanceof Error && (error.message.includes("not configured") || error.message.includes("offline"))) throw error;
     throw new Error("We couldn’t create your account. Check your details or try signing in.", { cause: error });
   }
   if (result.access_token && result.refresh_token) {
@@ -103,6 +110,7 @@ export async function signOut() {
 }
 
 export async function acceptPrivacyNotice() {
+  ensureOnline();
   const session = await freshSession();
   if (!session) throw new Error("Please sign in again.");
   const { url, key } = configuration();
@@ -123,6 +131,7 @@ export async function acceptPrivacyNotice() {
 }
 
 export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
+  ensureOnline();
   // Keep caregiver credentials out of learner requests. Caregiver actions refresh
   // and send the caregiver bearer token; learner actions use only their scoped token.
   const isCaregiverAction = typeof payload.action === "string" && payload.action.startsWith("caregiver.");
@@ -149,6 +158,7 @@ export async function requestPasswordReset(email: string) {
 }
 
 export async function updatePasswordFromRecovery(password: string) {
+  ensureOnline();
   const { url, key } = configuration();
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const token = params.get("access_token");
@@ -168,6 +178,7 @@ export async function updatePasswordFromRecovery(password: string) {
 
 
 export async function requestCaregiverEmailChange(email: string) {
+  ensureOnline();
   const session = await freshSession();
   if (!session) throw new Error("Please log in again.");
   const { url, key } = configuration();
