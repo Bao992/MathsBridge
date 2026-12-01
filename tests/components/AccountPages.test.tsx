@@ -198,3 +198,78 @@ describe("Password recovery", () => {
     );
   });
 });
+
+
+describe("Caregiver signup consent lifecycle", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
+  function completeCaregiverForm() {
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
+    fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
+  }
+
+  it("records consent only after an authenticated signup and affirmative acceptance", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      if (String(url).includes("/auth/v1/signup")) {
+        return new Response(JSON.stringify({
+          access_token: "caregiver-access-token",
+          refresh_token: "caregiver-refresh-token",
+          expires_in: 3600,
+          user: { id: "caregiver-1", email: "caregiver@example.test" },
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify([{ accepted_at: "2026-12-01T10:00:00Z", notice_version: "mathsbridge-privacy-notice-v1" }]), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    completeCaregiverForm();
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[0].url).toContain("/auth/v1/signup");
+    const signupBody = JSON.parse(String(calls[0].init?.body));
+    expect(signupBody.data).toEqual({ full_name: "Test caregiver" });
+    expect(JSON.stringify(signupBody)).not.toContain("consent");
+    expect(calls[1].url).toContain("/rest/v1/rpc/mb_accept_privacy_notice");
+    expect(calls[1].init?.headers).toMatchObject({ Authorization: "Bearer caregiver-access-token" });
+    expect(JSON.parse(String(calls[1].init?.body))).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1" });
+    expect(window.location.pathname).toBe("/caregiver");
+  });
+
+  it("does not record consent before email confirmation when signup returns no session", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      calls.push(String(url));
+      return new Response(JSON.stringify({ user: { id: "caregiver-1", email: "caregiver@example.test" } }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    completeCaregiverForm();
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeTruthy();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain("/auth/v1/signup");
+    expect(sessionStorage.getItem("mathsbridge-caregiver-session-v1")).toBeNull();
+  });
+});
