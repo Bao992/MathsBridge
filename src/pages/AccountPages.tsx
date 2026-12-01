@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
-import { acceptPrivacyNotice, getSession, learnerApi, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
+import { acceptPrivacyNotice, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
 
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
@@ -230,7 +230,7 @@ export function CaregiverPage() {
   }
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
-    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div>
+    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><div><button className="account-link" onClick={()=>navigate("/settings")}>Settings</button><button className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div></div>
     {showLogoutConfirm&&<div className="dialog-backdrop"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title">
       <h2 id="logout-title">Log out?</h2><p>You’ll need to sign in again to manage this learner.</p>
       <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
@@ -281,6 +281,49 @@ export function CaregiverPage() {
         <div><strong>{activity.activity_title}</strong><span>{activity.learner_name} · {activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></div>
       </article>)}
     </section>}
+  </Shell>;
+}
+
+
+export function CaregiverSettingsPage() {
+  const { navigate } = useLocation();
+  const session = getSession();
+  const [email,setEmail]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [message,setMessage]=useState("");
+  useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
+  if(!session) return null;
+  async function updateEmail(event:FormEvent) {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) { setError("Enter a valid email address."); setBusy(false); return; }
+    try {
+      await requestCaregiverEmailChange(email);
+      setMessage("Check your current and new email inboxes to confirm the address change.");
+      setEmail("");
+    } catch(e) { setError(e instanceof Error?e.message:"We couldn’t request the email change. Try again."); }
+    finally { setBusy(false); }
+  }
+  return <Shell title="Profile and settings" subtitle="Manage your caregiver account and privacy choices.">
+    <div className="caregiver-toolbar"><span>Account: {session.user.email}</span><button className="account-link" onClick={()=>navigate("/caregiver")}>Back to dashboard</button></div>
+    <section className="learner-list settings-section">
+      <h2>Change email address</h2>
+      <p>Supabase will send confirmation messages before your new email address becomes active.</p>
+      <form className="account-form" onSubmit={updateEmail}>
+        <label>New email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+        <ErrorMessage message={error}/>
+        {message&&<p className="account-success" role="status">{message}</p>}
+        <button className="account-button" disabled={busy||!email.trim()}>{busy?"Requesting…":"Request email change"}</button>
+      </form>
+    </section>
+    <section className="learner-list settings-section">
+      <h2>Privacy and learner information</h2>
+      <p><strong>Current notice:</strong> {NOTICE_VERSION}</p>
+      <p>MathsBridge processes caregiver account details and learner display name, grade, learning activity, practice answers and progress to provide learning support and show progress to the linked caregiver.</p>
+      <p>Do not include sensitive personal information in learner display names or feedback. Only create profiles for learners for whom you are authorised to act as a parent or legal guardian.</p>
+      <p>Account deletion and data-retention requests are not yet self-service. A documented deletion workflow must be reviewed and implemented before production release; do not assume unlinking deletes a learner’s records.</p>
+    </section>
+    <button type="button" className="small-action" onClick={()=>navigate("/caregiver")}>Return to dashboard</button>
   </Shell>;
 }
 
