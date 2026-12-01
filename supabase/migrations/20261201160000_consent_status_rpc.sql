@@ -1,6 +1,6 @@
 -- MathsBridge Phase 2: trusted current-consent status check.
--- Re-versioned to follow the locally applied 1300/1400 migrations.
--- REVIEW ONLY: do not apply until migration-tree reconciliation is approved.
+-- A consent receipt is current only when an adult parent/legal guardian
+-- explicitly attested through the authenticated consent RPC.
 
 begin;
 
@@ -16,6 +16,7 @@ as $function$
     from private.caregiver_consent_receipts r
     where r.caregiver_id = p_caregiver_id
       and r.notice_version = 'mathsbridge-privacy-notice-v1'
+      and r.guardian_attested is true
   );
 $function$;
 
