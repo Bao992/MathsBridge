@@ -132,7 +132,7 @@ describe("Learner practice flow", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
-    const restoredChoice = screen.getByRole("radio", { name: "1/2" }) as HTMLInputElement;
+    const restoredChoice = await screen.findByRole("radio", { name: "1/2" }) as HTMLInputElement;
     expect(restoredChoice.checked).toBe(true);
     expect(restoredChoice.disabled).toBe(true);
     expect((screen.getByRole("radio", { name: "1/3" }) as HTMLInputElement).disabled).toBe(true);
