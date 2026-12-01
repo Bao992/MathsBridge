@@ -21,7 +21,7 @@ Supabase Auth `raw_user_meta_data` is supplied by the signup client and is user-
 - A successful RPC call is evidence that the authenticated account invoked the acceptance action; it is not proof of a person's legal identity or a substitute for legal review of the notice.
 - The application must show the exact notice associated with `mathsbridge-privacy-notice-v1`. If the notice text changes materially, issue a new version identifier and require fresh acceptance.
 - The frontend displays the same versioned notice at signup and after email-confirmation login. If signup requires email confirmation, the caregiver must re-confirm adult parent/legal-guardian status and notice acceptance after signing in. The backend records the attestation and notice version in the private receipt.
-- Apply this migration only to the local/development database after review. Do not run it against the production-reserved project.
+- Apply migrations `20261201130000_server_recorded_privacy_consent.sql` and `20261201150000_guardian_attestation_receipts.sql` only to the local/development database after review. Do not run them against the production-reserved project.
 
 ## Verification required
 
