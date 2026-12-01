@@ -244,7 +244,7 @@ begin
   end if;
 
   begin
-    perform * from public.mb_validate_learner_session(repeat('c', 64));
+    perform * from public.mb_validate_learner_session(repeat('f', 64));
     raise exception 'Old learner session remained valid after PIN reset';
   exception
     when raise_exception then
