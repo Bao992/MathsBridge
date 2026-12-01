@@ -57,6 +57,27 @@ export async function signIn(email: string, password: string) {
   saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
 }
 
+async function freshSession() {
+  const session = getSession();
+  if (!session) return null;
+  if (!session.expires_at || session.expires_at * 1000 > Date.now() + 60_000) return session;
+  try {
+    const result = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+    const refreshed: AuthSession = {
+      access_token: result.access_token,
+      refresh_token: result.refresh_token,
+      expires_at: result.expires_at,
+      user: result.user,
+      consent_accepted: session.consent_accepted,
+    };
+    saveSession(refreshed);
+    return refreshed;
+  } catch {
+    saveSession(null);
+    throw new Error("Your caregiver session expired. Please log in again.");
+  }
+}
+
 export async function signOut() {
   const session = getSession();
   if (session) {
@@ -70,7 +91,7 @@ export async function signOut() {
 }
 
 export async function acceptPrivacyNotice() {
-  const session = getSession();
+  const session = await freshSession();
   if (!session) throw new Error("Please sign in again.");
   const { url, key } = configuration();
   const response = await fetch(`${url}/rest/v1/rpc/mb_accept_privacy_notice`, {
@@ -90,7 +111,7 @@ export async function acceptPrivacyNotice() {
 }
 
 export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
-  const session = getSession();
+  const session = await freshSession();
   const learnerToken = sessionStorage.getItem("mathsbridge-learner-session");
   const { url, key } = configuration();
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
