@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
-import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
 
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
@@ -162,5 +162,39 @@ describe("Caregiver settings", () => {
     expect(request.url).toContain("/auth/v1/user");
     expect(request.body).toContain("new-caregiver@example.test");
     expect(await screen.findByRole("status")).toBeTruthy();
+  });
+});
+
+
+describe("Password recovery", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    window.location.hash = "";
+  });
+
+  it("rejects passwords shorter than the caregiver password policy", async () => {
+    render(<BrowserRouter><ResetPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "123456789" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "123456789" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByText("Use at least 10 characters for your new password.")).toBeTruthy();
+  });
+
+  it("updates a password of at least ten characters using a recovery token", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    window.location.hash = "#access_token=recovery-access-token&type=recovery";
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BrowserRouter><ResetPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "1234567890" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "1234567890" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByRole("heading", { name: "Password updated" })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://mathsbridge-test.supabase.co/auth/v1/user",
+      expect.objectContaining({ method: "PUT", body: JSON.stringify({ password: "1234567890" }) }),
+    );
   });
 });
