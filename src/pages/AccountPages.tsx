@@ -132,6 +132,13 @@ interface LearnerProgress {
   learner_id: string; display_name: string; grade: number; total_attempts: number;
   correct_attempts: number; accuracy_percent: number; last_activity: string | null;
 }
+interface CaregiverTopicProgress {
+  learner_id: string; topic_id: string; topic_title: string; total_attempts: number;
+  correct_attempts: number; accuracy_percent: number; topic_status: string; last_attempt_at: string | null;
+}
+interface CaregiverHomeActivity {
+  learner_id: string; learner_name: string; topic_title: string; activity_title: string; materials: string; steps: string;
+}
 interface Pairing { pairingId: string; learnerId: string; pairingCode: string; expiresAt: string; }
 
 export function CaregiverPage() {
@@ -140,6 +147,8 @@ export function CaregiverPage() {
   const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
   const [progress,setProgress]=useState<LearnerProgress[]>([]);
+  const [topicProgress,setTopicProgress]=useState<CaregiverTopicProgress[]>([]);
+  const [homeActivities,setHomeActivities]=useState<CaregiverHomeActivity[]>([]);
   const [resetPins,setResetPins]=useState<Record<string,string>>({});
   const [controlMessage,setControlMessage]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
@@ -156,6 +165,8 @@ export function CaregiverPage() {
   useEffect(()=>{ if(signedIn && consentAccepted) {
     learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined);
     learnerApi<{learners:LearnerProgress[]}>({action:"caregiver.progress"}).then(result=>setProgress(result.learners)).catch(()=>undefined);
+    learnerApi<{topics:CaregiverTopicProgress[]}>({action:"caregiver.topicProgress"}).then(result=>setTopicProgress(result.topics)).catch(()=>undefined);
+    learnerApi<{activities:CaregiverHomeActivity[]}>({action:"caregiver.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(()=>undefined);
   } },[signedIn,consentAccepted]);
   if (!session) return null;
 
@@ -175,6 +186,10 @@ export function CaregiverPage() {
       setLearners(list.learners);
       const progressResult=await learnerApi<{learners:LearnerProgress[]}>({action:"caregiver.progress"});
       setProgress(progressResult.learners);
+      const topicsResult=await learnerApi<{topics:CaregiverTopicProgress[]}>({action:"caregiver.topicProgress"});
+      setTopicProgress(topicsResult.topics);
+      const activitiesResult=await learnerApi<{activities:CaregiverHomeActivity[]}>({action:"caregiver.homeActivities"});
+      setHomeActivities(activitiesResult.activities);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
     finally { setBusy(false); }
   }
@@ -196,6 +211,8 @@ export function CaregiverPage() {
       await learnerApi({action:"caregiver.unlinkLearner",learnerId});
       setLearners(current=>current.filter(item=>item.learner_id!==learnerId));
       setProgress(current=>current.filter(item=>item.learner_id!==learnerId));
+      setTopicProgress(current=>current.filter(item=>item.learner_id!==learnerId));
+      setHomeActivities(current=>current.filter(item=>item.learner_id!==learnerId));
       setControlMessage("Learner unlinked and their active session revoked.");
     } catch(e) { setError(e instanceof Error?e.message:"Could not unlink learner."); }
     finally { setBusy(false); }
@@ -235,6 +252,17 @@ export function CaregiverPage() {
       {progress.length===0 ? <p>No practice activity has been recorded yet. Progress will appear after learners complete practice questions.</p> : progress.map(item=><article key={item.learner_id} className="progress-row">
         <div><strong>{item.display_name}</strong><span>Grade {item.grade} · {item.total_attempts} practice attempts</span></div>
         <div className="progress-metric"><strong>{Number(item.accuracy_percent).toFixed(1)}%</strong><span>{item.correct_attempts} correct</span></div>
+      </article>)}
+    </section>}
+    {consentAccepted && topicProgress.length>0 && <section className="learner-list caregiver-topic-progress"><h2>Progress by topic</h2>
+      {topicProgress.map(item=><article key={`${item.learner_id}-${item.topic_id}`}>
+        <div><strong>{item.topic_title}</strong><span>{learners.find(l=>l.learner_id===item.learner_id)?.display_name??"Learner"} · {item.topic_status}</span></div>
+        <div className="progress-metric"><strong>{item.accuracy_percent}%</strong><span>{item.correct_attempts}/{item.total_attempts} correct</span></div>
+      </article>)}
+    </section>}
+    {consentAccepted && homeActivities.length>0 && <section className="learner-list caregiver-home-activities"><h2>Support learning at home</h2>
+      {homeActivities.map((activity,index)=><article key={`${activity.learner_id}-${index}`}>
+        <div><strong>{activity.activity_title}</strong><span>{activity.learner_name} · {activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></div>
       </article>)}
     </section>}
   </Shell>;
