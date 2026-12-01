@@ -11,7 +11,8 @@
 - Pairing redemption bound to a pairing record identifier, with expiry, failure counting, and temporary lockout.
 - Service-role-only access to sensitive pairing RPCs.
 - Removal of the legacy pairing redemption RPC.
-- Regression assertions for sensitive table columns, RPC permissions, and the expected pairing RPC signatures.
+- Regression assertions for sensitive table columns, RPC permissions, pairing RPC signatures, and private consent receipt access.
+- Authenticated Privacy Notice acceptance RPC with a private append-only receipt; signup metadata is no longer used to populate consent fields.
 
 ## Verification recorded
 
@@ -26,10 +27,11 @@
 ## Outstanding verification and release blockers
 
 1. **Full auth and pairing journey:** not verified. Local Supabase Auth returned HTTP 504 during caregiver signup. Retest caregiver signup, learner creation, pairing redemption, learner login, logout, and caregiver/learner access boundaries once the local Auth service is healthy.
-2. **Consent evidence:** the current auth trigger reads client-provided user metadata. That metadata is not reliable evidence of informed consent. Implement a server-verifiable consent capture and audit record before production.
-3. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
-4. **Frontend integration:** the current frontend README boundary remains Phase 1; signup/login screens and auth route guards are not yet implemented.
-5. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
+2. **Consent UI and verification:** the database now records acceptance only through an authenticated RPC and stores a private receipt. The frontend must display the exact current notice and call the RPC only after an explicit acceptance action. Test that forged signup metadata cannot create a receipt and that learner creation is blocked without one.
+3. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
+4. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
+5. **Frontend integration:** the current frontend README boundary remains Phase 1; signup/login screens and auth route guards are not yet implemented.
+6. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
 
 ## Safety boundary
 
