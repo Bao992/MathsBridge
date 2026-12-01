@@ -11,7 +11,7 @@ The repository contains the Phase 1 responsive web foundation and an in-progress
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
 - Security remediation is being reviewed in the `security/remediation` branch and its draft pull request.
 
-This is not yet a production-ready release. In particular, the complete caregiver sign-up → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The local Supabase Auth service returned HTTP 504 during signup testing. Consent capture also requires a server-verifiable flow before production; client-supplied auth metadata must not be treated as proof of informed consent.
+This is not yet a production-ready release. The complete caregiver sign-up → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The new consent migration records acceptance through an authenticated RPC and a private receipt; the frontend acceptance screen and end-to-end verification remain outstanding. Signup metadata is not treated as proof of consent. The local Supabase Auth service previously returned HTTP 504 during signup testing.
 
 ## Local setup
 
@@ -48,7 +48,8 @@ The local Supabase stack can be started with `npx supabase start` when Docker De
 - Learner PINs and session tokens are stored as hashes; pairing redemption is performed through service-role-only database functions.
 - Practice question answer keys and explanations are restricted from browser roles; answer submission uses a trusted database function.
 - The legacy pairing redemption RPC is removed by migration `20261201120000_remove_legacy_pairing_rpc.sql`.
-- Local security assertions and five learner API smoke checks passed during remediation. These checks do not replace full integration, deployment, or independent security review.
+- Migration `20261201130000_server_recorded_privacy_consent.sql` adds an authenticated acceptance action and private consent receipts; see `docs/PRIVACY_CONSENT_IMPLEMENTATION.md`.
+- Local security assertions and five learner API smoke checks passed during remediation. CI also passed lint, type-check, unit tests and production build on the initial remediation commit. The latest consent changes are being rechecked. These checks do not replace full integration, deployment, or independent security review.
 
 ## Phase 1 routing boundary
 
