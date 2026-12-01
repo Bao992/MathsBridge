@@ -35,7 +35,7 @@ jobs:
         run: npm ci
 
       - name: Start isolated Supabase database
-        run: npx supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start
 
       - name: Apply every migration to a clean local database
         run: npx supabase db reset --local
@@ -53,6 +53,14 @@ jobs:
           --set ON_ERROR_STOP=1
           --file supabase/tests/security_assertions.sql
           --file supabase/tests/guardian_consent_behavior.sql
+
+      - name: Verify Supabase Auth confirmation and password recovery emails
+        run: |
+          npx supabase status -o env > /tmp/supabase.env
+          set -a
+          . /tmp/supabase.env
+          set +a
+          SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" node scripts/verify-auth-email.mjs
 
       - name: Stop isolated Supabase database
         if: always()
