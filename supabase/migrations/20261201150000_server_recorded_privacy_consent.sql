@@ -1,12 +1,9 @@
 -- MathsBridge Phase 2: server-recorded privacy consent.
--- This disposable validation branch reproduces the uploaded local migration
--- history while closing consent and learner-status gaps at the first pending step.
+-- Re-versioned from the remote security/remediation branch because local
+-- migration versions 1300 and 1400 are already applied for different purposes.
+-- REVIEW ONLY: do not apply until migration-tree reconciliation is approved.
 
 begin;
-
--- Learner lifecycle status is server-controlled.
-revoke update (status) on table public.learners from anon, authenticated;
-grant update (display_name, grade) on table public.learners to authenticated;
 
 create table if not exists private.caregiver_consent_receipts (
   id uuid primary key default gen_random_uuid(),
@@ -14,8 +11,7 @@ create table if not exists private.caregiver_consent_receipts (
   notice_version text not null,
   accepted_at timestamptz not null default now(),
   source text not null default 'authenticated_app_action'
-    check (source = 'authenticated_app_action'),
-  guardian_attested boolean not null default false
+    check (source = 'authenticated_app_action')
 );
 
 revoke all on private.caregiver_consent_receipts from public, anon, authenticated;
@@ -41,14 +37,12 @@ begin
     null
   )
   on conflict (id) do update set email = excluded.email;
+
   return new;
 end;
 $function$;
 
-create or replace function public.mb_accept_privacy_notice(
-  p_notice_version text,
-  p_guardian_attested boolean
-)
+create or replace function public.mb_accept_privacy_notice(p_notice_version text)
 returns table(accepted_at timestamptz, notice_version text)
 language plpgsql
 security definer
@@ -65,9 +59,6 @@ begin
   if p_notice_version is distinct from v_version then
     raise exception 'Privacy Notice version is not current';
   end if;
-  if p_guardian_attested is distinct from true then
-    raise exception 'Adult parent or legal guardian attestation is required';
-  end if;
 
   update public.caregivers
   set privacy_notice_accepted_at = v_accepted_at,
@@ -78,15 +69,15 @@ begin
   end if;
 
   insert into private.caregiver_consent_receipts (
-    caregiver_id, notice_version, guardian_attested, accepted_at
-  ) values (v_caregiver, v_version, true, v_accepted_at);
+    caregiver_id, notice_version, accepted_at
+  ) values (v_caregiver, v_version, v_accepted_at);
 
   return query select v_accepted_at, v_version;
 end;
 $function$;
 
-revoke all on function public.mb_accept_privacy_notice(text, boolean) from public, anon;
-grant execute on function public.mb_accept_privacy_notice(text, boolean) to authenticated;
+revoke all on function public.mb_accept_privacy_notice(text) from public, anon;
+grant execute on function public.mb_accept_privacy_notice(text) to authenticated;
 
 create or replace function public.mb_create_learner_pairing(
   p_caregiver_id uuid, p_display_name text, p_grade smallint, p_code_digest text
@@ -115,9 +106,8 @@ begin
     select 1 from private.caregiver_consent_receipts r
     where r.caregiver_id = p_caregiver_id
       and r.notice_version = 'mathsbridge-privacy-notice-v1'
-      and r.guardian_attested is true
   ) then
-    raise exception 'Current guardian-attested caregiver consent required';
+    raise exception 'Caregiver consent required';
   end if;
 
   insert into public.learners(display_name, grade)
