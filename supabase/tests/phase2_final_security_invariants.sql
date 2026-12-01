@@ -4,7 +4,36 @@
 DO $$
 DECLARE
   v_signup_definition text;
+  v_accept_definition text;
+  v_attested_not_null boolean;
 BEGIN
+  IF to_regprocedure('public.mb_accept_privacy_notice(text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy one-argument consent RPC remains callable';
+  END IF;
+
+  IF to_regprocedure('public.mb_accept_privacy_notice(text,boolean)') IS NULL THEN
+    RAISE EXCEPTION 'Guardian-attested consent RPC is missing';
+  END IF;
+
+  v_accept_definition := pg_get_functiondef(
+    'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+  );
+  IF position('p_guardian_attested' IN v_accept_definition) = 0
+    OR position('IS DISTINCT FROM TRUE' IN upper(v_accept_definition)) = 0 THEN
+    RAISE EXCEPTION 'Consent RPC does not reject absent/false guardian attestation';
+  END IF;
+
+  SELECT is_nullable = 'NO'
+    INTO v_attested_not_null
+  FROM information_schema.columns
+  WHERE table_schema = 'private'
+    AND table_name = 'caregiver_consent_receipts'
+    AND column_name = 'guardian_attested';
+
+  IF v_attested_not_null IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Consent receipt guardian_attested must be NOT NULL';
+  END IF;
+
   IF position('guardian_attested' IN pg_get_functiondef(
     'public.mb_create_learner_pairing(uuid,text,smallint,text)'::regprocedure
   )) = 0 THEN
