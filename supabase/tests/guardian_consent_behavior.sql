@@ -13,6 +13,12 @@ declare
   v_pairing_id uuid;
   v_learner_id uuid;
   v_expiry timestamptz;
+  v_attempt smallint;
+  v_other_caregiver uuid;
+  v_lockout_pairing uuid;
+  v_lockout_learner uuid;
+  v_attempt_number integer;
+  v_result_count integer;
 begin
   -- Deliberately spoof consent in user-controlled signup metadata. The Auth
   -- trigger must ignore it and must not create a consent receipt.
