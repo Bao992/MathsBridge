@@ -17,6 +17,8 @@ declare
   v_other_caregiver uuid;
   v_lockout_pairing uuid;
   v_lockout_learner uuid;
+  v_expired_pairing uuid;
+  v_expired_learner uuid;
   v_attempt_number integer;
   v_result_count integer;
 begin
@@ -217,6 +219,49 @@ begin
     where id = v_pairing_id and pairing_code_digest is not null
   ) then
     raise exception 'Redeemed pairing code was not consumed';
+  end if;
+
+  -- A second redemption of the same pairing must not create another session.
+  select count(*) into v_result_count
+  from public.mb_redeem_pairing_session(
+    v_pairing_id, repeat('b', 64), '$argon2id$replay-test-pin', repeat('1', 64)
+  );
+  if v_result_count <> 0 then
+    raise exception 'A consumed pairing code was redeemed a second time';
+  end if;
+  if not exists (
+    select 1 from public.learners
+    where id = v_learner_id
+      and learner_session_token_hash = repeat('c', 64)
+      and pin_hash = '$argon2id$test-pin-hash'
+  ) then
+    raise exception 'Second redemption changed the established learner session or PIN';
+  end if;
+
+  -- An expired code must not install a PIN or issue a learner session.
+  select p.pairing_id, p.learner_id
+    into v_expired_pairing, v_expired_learner
+  from public.mb_create_learner_pairing(
+    v_caregiver, 'Expired Pairing Test Learner', 4::smallint, repeat('2', 64)
+  ) p;
+  update public.caregiver_learners
+  set code_expires_at = now() - interval '1 minute'
+  where id = v_expired_pairing;
+
+  select count(*) into v_result_count
+  from public.mb_redeem_pairing_session(
+    v_expired_pairing, repeat('2', 64), '$argon2id$expired-test-pin', repeat('3', 64)
+  );
+  if v_result_count <> 0 then
+    raise exception 'An expired pairing code was redeemed';
+  end if;
+  if not exists (
+    select 1 from public.learners
+    where id = v_expired_learner
+      and pin_hash is null
+      and learner_session_token_hash is null
+  ) then
+    raise exception 'Expired pairing installed a PIN or learner session';
   end if;
 
   if (select count(*) from public.mb_validate_learner_session(repeat('c', 64))) <> 1 then
