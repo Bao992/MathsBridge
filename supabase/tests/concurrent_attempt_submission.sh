@@ -19,6 +19,8 @@ DROP TRIGGER IF EXISTS mb_test_pause_attempt_insert ON public.attempts;
 DROP FUNCTION IF EXISTS public.mb_test_pause_attempt_insert();
 DELETE FROM public.caregiver_learners WHERE id = '$link';
 DELETE FROM public.learners WHERE id = '$learner';
+DELETE FROM public.practice_questions WHERE id = '$question';
+DELETE FROM public.lessons WHERE id = '$lesson';
 DELETE FROM public.topics WHERE id = '$topic';
 DELETE FROM auth.users WHERE id = '$caregiver';
 SQL
