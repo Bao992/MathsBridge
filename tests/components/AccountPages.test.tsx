@@ -197,7 +197,12 @@ describe("Learner edge-case feedback", () => {
     network.onLine = false;
     fireEvent.click(screen.getByRole("button", { name: /Karolwana/ }));
     expect(await screen.findByText("You’re offline. Reconnect to load this lesson.")).toBeTruthy();
+    expect(requests.some(item => item.action === "learner.questions")).toBe(false);
     expect(requests.some(item => item.action === "learner.submitAnswer")).toBe(false);
+
+    network.onLine = true;
+    fireEvent.click(screen.getByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("Practice questions are not available for this lesson yet.")).toBeTruthy();
   });
 
   it("returns to the topic list when a topic is archived after its lesson page was opened", async () => {
