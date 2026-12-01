@@ -142,9 +142,35 @@ export function CaregiverPage() {
   </Shell>;
 }
 
+interface Topic { id: string; grade: number; title: string; description: string; topic_order: number; }
+interface Lesson { id: string; topic_id: string; sepedi_explanation: string; english_terms: string; worked_example: string; }
+interface Question { id: string; lesson_id: string; question_text: string; options: string[]; }
+
 export function LearnerAccessPage() {
   const { navigate } = useLocation();
-  const [mode,setMode]=useState<"pair"|"login">("pair"); const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
+  const [mode,setMode]=useState<"pair"|"login">("pair");
+  const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState("");
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
+  const [learner,setLearner]=useState<{learner_id:string;display_name:string;grade:number}|null>(()=> {
+    try { const raw=sessionStorage.getItem("mathsbridge-learner-profile"); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  });
+  const [topics,setTopics]=useState<Topic[]>([]); const [lessons,setLessons]=useState<Lesson[]>([]);
+  const [questions,setQuestions]=useState<Question[]>([]); const [answerResult,setAnswerResult]=useState("");
+  const [selectedTopic,setSelectedTopic]=useState(""); const [selectedLesson,setSelectedLesson]=useState("");
+
+  async function loadTopics() {
+    const result=await learnerApi<{topics:Topic[]}>({action:"learner.topics"});
+    setTopics(result.topics);
+  }
+  useEffect(()=> {
+    if (sessionStorage.getItem("mathsbridge-learner-session") && !learner) {
+      learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
+        .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
+        .catch(()=>{sessionStorage.removeItem("mathsbridge-learner-session");sessionStorage.removeItem("mathsbridge-learner-profile");});
+    }
+  },[learner]);
+  useEffect(()=>{ if(learner) loadTopics().catch(e=>setError(e instanceof Error?e.message:"Could not load topics.")); },[learner]);
+
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     try {
@@ -153,11 +179,39 @@ export function LearnerAccessPage() {
       );
       sessionStorage.setItem("mathsbridge-learner-session",result.sessionToken);
       sessionStorage.setItem("mathsbridge-learner-profile",JSON.stringify(result.learner));
-      setSuccess(`Welcome, ${result.learner.display_name}! Your learner session is active on this device.`);
-      setPin("");
+      setLearner(result.learner); setSuccess(`Welcome, ${result.learner.display_name}!`); setPin("");
     } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
     finally { setBusy(false); }
   }
+  async function openTopic(topicId:string) {
+    setError(""); setAnswerResult(""); setSelectedTopic(topicId); setSelectedLesson(""); setQuestions([]);
+    try { const result=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId}); setLessons(result.lessons); }
+    catch(e) { setError(e instanceof Error?e.message:"Could not load lessons."); }
+  }
+  async function openLesson(lessonId:string) {
+    setError(""); setAnswerResult(""); setSelectedLesson(lessonId);
+    try { const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId}); setQuestions(result.questions); }
+    catch(e) { setError(e instanceof Error?e.message:"Could not load practice."); }
+  }
+  async function answer(questionId:string,option:string) {
+    setError(""); setAnswerResult("");
+    try { const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option}); setAnswerResult(`${result.result.is_correct?"Correct!":"Not quite."} ${result.result.explanation}`); }
+    catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
+  }
+  async function learnerLogout() {
+    try { await learnerApi({action:"learner.logout"}); } catch { /* Clear local session even if it has expired. */ }
+    sessionStorage.removeItem("mathsbridge-learner-session"); sessionStorage.removeItem("mathsbridge-learner-profile");
+    setLearner(null); setTopics([]); setLessons([]); setQuestions([]); setSelectedTopic(""); setSelectedLesson("");
+  }
+
+  if(learner) return <Shell title={`Dumela, ${learner.display_name}!`} subtitle={`Grade ${learner.grade} Mathematics • Kgetha sehlogo sa gago sa go ithuta.`}>
+    <div className="caregiver-toolbar"><span>Your learning space</span><button className="account-link" onClick={learnerLogout}>Log out</button></div>
+    <ErrorMessage message={error}/>
+    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No published topics are available for your grade yet.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
+    {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
+    {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>{questions.length===0?<p>No practice questions are available yet.</p>:questions.map((q,index)=><article className="practice-question" key={q.id}><h3>{index+1}. {q.question_text}</h3><div>{q.options.map(option=><button key={option} className="answer-option" onClick={()=>answer(q.id,option)}>{option}</button>)}</div></article>)}{answerResult&&<p className="account-success" role="status">{answerResult}</p>}</section>}
+  </Shell>;
+
   return <Shell title="Learner access" subtitle="Pair a new learner device or sign in with your learner profile.">
     <div className="account-tabs"><button className={mode==="pair"?"active":""} onClick={()=>setMode("pair")}>Pair this device</button><button className={mode==="login"?"active":""} onClick={()=>setMode("login")}>Learner log in</button></div>
     <form className="account-form" onSubmit={submit}>
