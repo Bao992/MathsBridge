@@ -91,6 +91,10 @@ export function LoginPage() {
 }
 
 interface Learner { learner_id: string; display_name: string; grade: number; }
+interface LearnerProgress {
+  learner_id: string; display_name: string; grade: number; total_attempts: number;
+  correct_attempts: number; accuracy_percent: number; last_activity: string | null;
+}
 interface Pairing { pairingId: string; learnerId: string; pairingCode: string; expiresAt: string; }
 
 export function CaregiverPage() {
@@ -98,11 +102,15 @@ export function CaregiverPage() {
   const session = getSession();
   const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
+  const [progress,setProgress]=useState<LearnerProgress[]>([]);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
-  useEffect(()=>{ if(signedIn && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[signedIn,consentAccepted]);
+  useEffect(()=>{ if(signedIn && consentAccepted) {
+    learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined);
+    learnerApi<{learners:LearnerProgress[]}>({action:"caregiver.progress"}).then(result=>setProgress(result.learners)).catch(()=>undefined);
+  } },[signedIn,consentAccepted]);
   if (!session) return null;
 
   async function recordConsent() {
@@ -119,6 +127,8 @@ export function CaregiverPage() {
       setPairing(result); setName("");
       const list=await learnerApi<{learners:Learner[]}>({action:"caregiver.learners"});
       setLearners(list.learners);
+      const progressResult=await learnerApi<{learners:LearnerProgress[]}>({action:"caregiver.progress"});
+      setProgress(progressResult.learners);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
     finally { setBusy(false); }
   }
@@ -142,6 +152,12 @@ export function CaregiverPage() {
     </form>}
     {pairing && <section className="pairing-result"><h2>Pairing code created</h2><p>Enter this code and the pairing ID on the learner’s device. Choose a four-digit learner PIN there.</p><dl><dt>Pairing code</dt><dd>{pairing.pairingCode}</dd><dt>Pairing ID</dt><dd className="pairing-id">{pairing.pairingId}</dd><dt>Expires</dt><dd>{new Date(pairing.expiresAt).toLocaleString()}</dd></dl><button className="account-button account-button--light" onClick={()=>navigator.clipboard?.writeText(`Pairing code: ${pairing.pairingCode}\nPairing ID: ${pairing.pairingId}`)}>Copy pairing details</button></section>}
     {learners.length>0 && <section className="learner-list"><h2>Linked learners</h2>{learners.map(l=><article key={l.learner_id}><strong>{l.display_name}</strong><span>Grade {l.grade}</span></article>)}</section>}
+    {consentAccepted && <section className="learner-list caregiver-progress"><h2>Learning progress</h2>
+      {progress.length===0 ? <p>No practice activity has been recorded yet. Progress will appear after learners complete practice questions.</p> : progress.map(item=><article key={item.learner_id} className="progress-row">
+        <div><strong>{item.display_name}</strong><span>Grade {item.grade} · {item.total_attempts} practice attempts</span></div>
+        <div className="progress-metric"><strong>{Number(item.accuracy_percent).toFixed(1)}%</strong><span>{item.correct_attempts} correct</span></div>
+      </article>)}
+    </section>}
   </Shell>;
 }
 
