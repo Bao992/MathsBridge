@@ -180,8 +180,9 @@ export function CaregiverPage() {
   const [controlMessage,setControlMessage]=useState("");
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
-  const [consentChecked,setConsentChecked]=useState(session?.consent_accepted===true);
+  // Server consent status is authoritative; never trust a cached browser flag.
+  const [consentAccepted,setConsentAccepted]=useState(false);
+  const [consentChecked,setConsentChecked]=useState(false);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
