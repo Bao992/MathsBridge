@@ -342,8 +342,9 @@ export function LearnerAccessPage() {
       const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
       setHasAnswered(true);
-      const updated=await learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"});
-      setLearnerProgress(updated.topics);
+      learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
+        .then(updated=>setLearnerProgress(updated.topics))
+        .catch(()=>undefined);
     }
     catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
   }
