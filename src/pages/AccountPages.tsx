@@ -26,6 +26,9 @@ export function SignUpPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [adultGuardianAccepted, setAdultGuardianAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [noticeRead, setNoticeRead] = useState(false);
@@ -34,6 +37,9 @@ export function SignUpPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError("");
+    if (!adultGuardianAccepted) { setError("Confirm that you are an adult parent or guardian to continue."); return; }
+    if (password.length < 10) { setError("Use at least 10 characters for your password."); return; }
+    if (password !== confirmPassword) { setError("Passwords do not match."); return; }
     if (!noticeRead || !accepted) { setError("Please read the Privacy Notice and explicitly accept it to continue."); return; }
     setBusy(true);
     try {
@@ -53,7 +59,10 @@ export function SignUpPage() {
     <form className="account-form" onSubmit={submit}>
       <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={80} /></label>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-      <label>Password<input type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} /></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={10} /></label>
+      <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={10} /></label>
+      <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
+      <label className="notice-read"><input type="checkbox" checked={adultGuardianAccepted} onChange={e=>setAdultGuardianAccepted(e.target.checked)} /> I am 18 or older and the parent or legal guardian responsible for this learner.</label>
       <section className="notice-panel">
         <h2>Privacy Notice</h2>
         <p><strong>Version:</strong> {NOTICE_VERSION}</p>
