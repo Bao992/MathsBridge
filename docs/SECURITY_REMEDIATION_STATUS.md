@@ -13,6 +13,8 @@
 - Removal of the legacy pairing redemption RPC.
 - Regression assertions for sensitive table columns, RPC permissions, pairing RPC signatures, and private consent receipt access.
 - Authenticated Privacy Notice acceptance RPC with a private append-only receipt; signup metadata is no longer used to populate consent fields.
+- Caregiver registration, login, explicit consent acceptance, learner creation and pairing-code screens.
+- Learner device pairing, PIN login, topic/lesson browsing and practice-answer submission screens.
 
 ## Verification recorded
 
