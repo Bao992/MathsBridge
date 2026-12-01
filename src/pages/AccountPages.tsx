@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
 import { acceptPrivacyNotice, getSession, learnerApi, signIn, signOut, signUp } from "../app/auth";
 import "./AccountPages.css";
 
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
 
-function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return <main className="account-page">
     <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
     <section className="account-card">
@@ -99,7 +99,16 @@ export function CaregiverPage() {
   const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  if (!session) { navigate("/login"); return null; }
+  const [consentAccepted,setConsentAccepted]=useState(sessionStorage.getItem("mathsbridge-consent-accepted")==="true");
+  useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
+  if (!session) return null;
+
+  async function recordConsent() {
+    setBusy(true); setError("");
+    try { await acceptPrivacyNotice(); setConsentAccepted(true); }
+    catch(e) { setError(e instanceof Error ? e.message : "Could not record acceptance."); }
+    finally { setBusy(false); }
+  }
 
   async function createLearner(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setPairing(null);
@@ -114,13 +123,20 @@ export function CaregiverPage() {
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
     <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={logout}>Log out</button></div>
-    <form className="account-form learner-create" onSubmit={createLearner}>
+    {!consentAccepted && <section className="notice-panel">
+      <h2>Privacy Notice acceptance required</h2>
+      <p>Please read the Privacy Notice on the account creation screen. Your account must record acceptance of the current notice before a learner profile can be created.</p>
+      <p><Link to="/sign-up">Review the Privacy Notice</Link></p>
+      <button type="button" className="account-button" disabled={busy} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
+      <ErrorMessage message={error} />
+    </section>}
+    {consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
       <h2>Add a learner</h2>
       <label>Learner display name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={60} placeholder="Learner name" /></label>
       <label>Grade<select value={grade} onChange={e=>setGrade(e.target.value)}>{[4,5,6,7].map(g=><option key={g} value={g}>Grade {g}</option>)}</select></label>
       <ErrorMessage message={error} />
       <button className="account-button" disabled={busy}>{busy ? "Creating…" : "Create learner & pairing code"}</button>
-    </form>
+    </form>}
     {pairing && <section className="pairing-result"><h2>Pairing code created</h2><p>Enter this code and the pairing ID on the learner’s device. Choose a four-digit learner PIN there.</p><dl><dt>Pairing code</dt><dd>{pairing.pairingCode}</dd><dt>Pairing ID</dt><dd className="pairing-id">{pairing.pairingId}</dd><dt>Expires</dt><dd>{new Date(pairing.expiresAt).toLocaleString()}</dd></dl><button className="account-button account-button--light" onClick={()=>navigator.clipboard?.writeText(`Pairing code: ${pairing.pairingCode}\nPairing ID: ${pairing.pairingId}`)}>Copy pairing details</button></section>}
     {learners.length>0 && <section className="learner-list"><h2>Linked learners</h2>{learners.map(l=><article key={l.learner_id}><strong>{l.display_name}</strong><span>Grade {l.grade}</span></article>)}</section>}
   </Shell>;
