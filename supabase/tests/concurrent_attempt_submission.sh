@@ -76,12 +76,12 @@ INSERT INTO public.practice_questions (
 CREATE OR REPLACE FUNCTION public.mb_test_pause_attempt_insert()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $function$
+AS \$function\$
 BEGIN
   PERFORM pg_sleep(1);
   RETURN NEW;
 END;
-$function$;
+\$function\$;
 
 CREATE TRIGGER mb_test_pause_attempt_insert
 BEFORE INSERT ON public.attempts
