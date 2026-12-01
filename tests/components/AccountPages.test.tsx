@@ -135,6 +135,95 @@ describe("Learner practice flow", () => {
 });
 
 
+describe("Learner edge-case feedback", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  function prepareLearner() {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-learner-session", "a".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({
+      learner_id: "learner-1", display_name: "Lerato", grade: 4,
+    }));
+  }
+
+  it("shows the required empty-practice message and returns to the lesson list", async () => {
+    prepareLearner();
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      const data = payload.action === "learner.topics"
+        ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
+        : payload.action === "learner.progress" ? { topics: [] }
+        : payload.action === "learner.homeActivities" ? { activities: [] }
+        : payload.action === "learner.lessons"
+          ? { lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }
+          : payload.action === "learner.questions" ? { questions: [] } : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("Practice questions are not available for this lesson yet.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back to lessons" }));
+    expect(screen.getByRole("heading", { name: "Lessons • Dithuto" })).toBeTruthy();
+  });
+
+  it("shows the exact offline lesson message and does not submit an attempt", async () => {
+    prepareLearner();
+    vi.stubGlobal("navigator", { onLine: false });
+    const requests: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      requests.push(payload);
+      return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }).catch(() => screen.getByRole("button", { name: /Fractions/ })));
+    expect(await screen.findByText("You’re offline. Reconnect to load this lesson.")).toBeTruthy();
+    expect(requests.some(item => item.action === "learner.submitAnswer")).toBe(false);
+  });
+
+  it("preserves feedback category and note when the request fails and allows retry", async () => {
+    prepareLearner();
+    let feedbackCalls = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "learner.topics") return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), { status: 200 });
+      if (payload.action === "learner.progress") return new Response(JSON.stringify({ topics: [] }), { status: 200 });
+      if (payload.action === "learner.homeActivities") return new Response(JSON.stringify({ activities: [] }), { status: 200 });
+      if (payload.action === "learner.lessons") return new Response(JSON.stringify({ lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }), { status: 200 });
+      if (payload.action === "learner.questions") return new Response(JSON.stringify({ questions: [] }), { status: 200 });
+      if (payload.action === "learner.submitFeedback") { feedbackCalls += 1; return new Response(JSON.stringify({ error: "temporary failure" }), { status: 500 }); }
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    const category = screen.getByLabelText("What needs attention?") as HTMLSelectElement;
+    const note = screen.getByLabelText("Optional note") as HTMLTextAreaElement;
+    fireEvent.change(category, { target: { value: "Mathematics explanation" } });
+    fireEvent.change(note, { target: { value: "The worked example skips a step." } });
+    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
+
+    expect(await screen.findByText("Feedback wasn’t sent. Try again.")).toBeTruthy();
+    expect(category.value).toBe("Mathematics explanation");
+    expect(note.value).toBe("The worked example skips a step.");
+    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
+    await waitFor(() => expect(feedbackCalls).toBe(2));
+    expect(note.value).toBe("The worked example skips a step.");
+  });
+});
+
 describe("Caregiver settings", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
