@@ -30,6 +30,20 @@ describe("Account access screens", () => {
     expect(screen.getByRole("button", { name: "Pair this device" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Learner log in" })).toBeTruthy();
   });
+
+  it("shows the exact expired or previously used pairing-code message", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      error: "This code has expired or has already been used. Ask for a new code.",
+    }), { status: 401, headers: { "Content-Type": "application/json" } })));
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("Pairing ID"), { target: { value: "11111111-1111-4111-8111-111111111111" } });
+    fireEvent.change(screen.getByLabelText("8-character pairing code"), { target: { value: "ABCDEFGH" } });
+    fireEvent.change(screen.getByLabelText("Create a 4-digit PIN"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Pair learner device" }));
+    expect(await screen.findByText("This code has expired or has already been used. Ask for a new code.")).toBeTruthy();
+  });
 });
 
 
