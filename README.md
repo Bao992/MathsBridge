@@ -12,7 +12,7 @@ The repository contains the approved responsive welcome experience, caregiver ac
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
 - Security remediation is being reviewed in the `security/remediation` branch and its draft pull request.
 
-This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent. Starter curriculum content is intentionally Draft and is not visible in the learner catalogue until reviewed and published by qualified Sepedi and Mathematics/CAPS reviewers.
+This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent. Starter curriculum content is intentionally Draft and is not visible in the learner catalogue until reviewed and published by qualified Sepedi and Mathematics/CAPS reviewers. The vulnerable transitive `cross-spawn` dependency has been pinned to patched 7.1.0; the CI dependency audit reports zero vulnerabilities.
 
 ## Local setup
 
