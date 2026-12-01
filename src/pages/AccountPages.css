@@ -8,3 +8,5 @@
 .reset-link{justify-self:center;padding:8px 12px;border:0;background:transparent;font-weight:700;cursor:pointer}.reset-link:disabled{opacity:.6}
 
 .caregiver-topic-progress article{align-items:center;gap:12px}.caregiver-topic-progress article>div:first-child{display:grid;gap:5px}.caregiver-topic-progress article span,.caregiver-home-activities article span{font-size:12px;color:#667085}.caregiver-home-activities article{display:block}.caregiver-home-activities article>div{display:grid;gap:6px}.caregiver-home-activities p{margin:0;font-size:13px;line-height:1.5;color:#475467}
+
+.question-count{margin:0;color:#667085;font-size:13px;font-weight:700}.answer-choices{display:grid;gap:9px;margin:14px 0}.answer-choice{display:flex;min-height:48px;align-items:center;gap:12px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#24334b;cursor:pointer}.answer-choice input{width:18px;height:18px;accent-color:var(--color-primary)}.answer-choice.selected{border-color:var(--color-primary);background:#f0f5ff}.answer-choice:has(input:disabled){cursor:default}.practice-submit{width:100%;margin-top:12px}
