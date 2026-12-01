@@ -10,7 +10,7 @@ export interface AuthSession {
 }
 
 function configuration() {
-  if (!supabaseUrl || !anonKey || !/^https:\/\//.test(supabaseUrl)) {
+  if (!supabaseUrl || !anonKey || !/^https:\/\//.test(supabaseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(supabaseUrl)) {
     throw new Error("MathsBridge authentication is not configured. Set the development Supabase URL and public anon key.");
   }
   return { url: supabaseUrl.replace(/\/$/, ""), key: anonKey };
