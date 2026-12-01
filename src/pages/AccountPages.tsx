@@ -251,6 +251,7 @@ export function CaregiverPage() {
       <ErrorMessage message={error}/>{controlMessage&&<p className="account-success" role="status">{controlMessage}</p>}
       {learners.map(l=><article key={l.learner_id} className="linked-learner-card">
         <div className="linked-learner-heading"><strong>{l.display_name}</strong><span>Grade {l.grade}</span></div>
+        <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
         <div className="learner-controls">
           <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
           <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
