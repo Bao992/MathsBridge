@@ -28,6 +28,8 @@ begin
     'public.mb_create_learner_pairing(uuid,text,smallint,text)',
     'public.mb_issue_learner_session(uuid,text)',
     'public.mb_validate_learner_session(text)',
+    'public.mb_record_pin_failure(uuid)',
+    'public.mb_revoke_learner_session(uuid,text)',
     'public.mb_submit_answer(uuid,uuid,text,uuid)',
     'public.mb_submit_lesson_feedback(uuid,uuid,text,text)',
     'public.mb_get_learner_auth(uuid)',
@@ -111,6 +113,17 @@ BEGIN
     'public.mb_has_current_privacy_consent(uuid)'::regprocedure
   )) = 0 THEN
     RAISE EXCEPTION 'Current consent status does not enforce guardian attestation';
+  END IF;
+END;
+$$;
+
+DO $$
+BEGIN
+  IF to_regprocedure('public.mb_revoke_learner_session(uuid)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy learner logout RPC must not exist';
+  END IF;
+  IF to_regprocedure('public.mb_revoke_learner_session(uuid,text)') IS NULL THEN
+    RAISE EXCEPTION 'Token-specific learner logout RPC is missing';
   END IF;
 END;
 $$;

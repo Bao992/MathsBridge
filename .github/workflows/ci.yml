@@ -58,6 +58,7 @@ jobs:
           --file supabase/tests/learner_update_acl_assertions.sql
           --file supabase/tests/phase2_final_security_invariants.sql
           --file supabase/tests/pairing_atomicity_assertions.sql
+          --file supabase/tests/learner_auth_lifecycle_assertions.sql
 
       - name: Verify concurrent idempotent answer submissions
         env:

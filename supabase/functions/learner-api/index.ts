@@ -271,7 +271,14 @@ Deno.serve(async (req) => {
 
     if (action === 'learner.logout') {
       const learner = await learnerSession(req);
-      await rpc('mb_revoke_learner_session', { p_learner_id: learner.learner_id });
+      const sessionToken = req.headers.get('X-Learner-Session');
+      if (!sessionToken) return fail('Learner session expired. Sign in again.', 401);
+
+      const tokenDigest = await digest(sessionToken);
+      await rpc('mb_revoke_learner_session', {
+        p_learner_id: learner.learner_id,
+        p_token_digest: tokenDigest,
+      });
       return json(200, { success: true });
     }
 

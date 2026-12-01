@@ -69,3 +69,29 @@ This proposal is not yet validated by CI. It is not approved for local or hosted
 3. Review the local DB ledger and actual local pending file contents again before any local application.
 4. Complete the seven PRD edge-case mappings and endpoint-level tests.
 5. Only after these gates, prepare an integration PR with the user's actual local branch as its base.
+
+
+## Local migration sequence alignment — 2 December 2026
+
+The local database has advanced beyond the original fourteen-migration checkpoint. The canonical integration sequence preserves the already-applied local versions rather than reusing their timestamps for different SQL:
+
+| Version | Canonical migration |
+|---|---|
+| 20261201130000 | enable_pgtap.sql |
+| 20261201140000 | browser_role_acl_hardening.sql |
+| 20261201150000–20261201190000 | Exact uploaded local consent/ACL sequence validated by PR #5 |
+| 20261201200000 | reset_expired_pin_lockout.sql |
+| 20261201210000 | guard_session_issue_during_pin_lockout.sql |
+| 20261201220000 | token_specific_learner_logout.sql |
+| 20261201230000 | validate_logout_token_digest.sql |
+| 20261201240000 | finalize_guardian_consent_invariant.sql |
+| 20261201250000 | restrict_learner_profile_updates.sql |
+| 20261201260000 | attempt_submission_idempotency.sql |
+
+The proposal-only migrations formerly numbered 2000, 2100 and 2200 are moved to 2500, 2400 and 2600 respectively. Local applied migrations at 2000–2300 are preserved. Versions 1500 and 1600 are restored to the exact uploaded local versions validated by PR #5; 1700–1900 remain unchanged.
+
+The 1500–1800 sequence contains an intermediate consent transition state: 1500/1600 alone do not yet require guardian attestation, while 1700/1800 complete that restriction. Deployment must therefore keep the application and learner API unavailable for the entire migration sequence and enable traffic only after every migration and final-state assertion succeeds. CI applies the complete chain to an isolated disposable database before running tests. This is a deployment gate, not permission to migrate the user's local or hosted database.
+
+The Edge Function logout action hashes the presented learner-session token and calls only the token-specific revocation RPC. The older learner-ID-only RPC is dropped. Regression assertions cover stale-token logout, NULL digest rejection, complete revocation, PIN lockout expiry and session issuance during lockout.
+
+No local database, hosted Supabase project or deployment is changed by this GitHub proposal.
