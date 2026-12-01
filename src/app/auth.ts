@@ -153,6 +153,39 @@ export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T
 }
 
 
+export async function completeEmailConfirmation() {
+  ensureOnline();
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  const type = params.get("type");
+  const authError = params.get("error_description") || params.get("error");
+
+  if (authError) throw new Error("Your email confirmation link is invalid or has expired. Please request a new one.");
+  if (!accessToken || !refreshToken || type !== "signup") {
+    throw new Error("This email confirmation link is invalid or has expired. Please request a new one.");
+  }
+
+  const { url, key } = configuration();
+  const response = await fetch(`${url}/auth/v1/user`, {
+    method: "GET",
+    headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
+  });
+  const user = await response.json().catch(() => ({}));
+  if (!response.ok || typeof user.id !== "string") {
+    throw new Error("We could not verify your email. Please request a new confirmation link.");
+  }
+
+  const expiresIn = Number(params.get("expires_in") || 3600);
+  saveSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    expires_at: Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600),
+    user: { id: user.id, email: user.email },
+  });
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+
 export async function requestPasswordReset(email: string) {
   const redirectTo = `${window.location.origin}/reset-password`;
   await authRequest(`recover?redirect_to=${encodeURIComponent(redirectTo)}`, { email: email.trim() });
