@@ -1,40 +1,33 @@
 import { Component, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, useLocation } from "./Router";
+import { getSession } from "./auth";
 import { WelcomePage } from "../pages/WelcomePage";
+import { CaregiverPage, LearnerAccessPage, LoginPage, SignUpPage } from "../pages/AccountPages";
 
-interface StartupBoundaryState {
-  failed: boolean;
-}
+interface StartupBoundaryState { failed: boolean; }
 
 class StartupErrorBoundary extends Component<{ children: ReactNode }, StartupBoundaryState> {
   state: StartupBoundaryState = { failed: false };
-
-  static getDerivedStateFromError(): StartupBoundaryState {
-    return { failed: true };
-  }
-
+  static getDerivedStateFromError(): StartupBoundaryState { return { failed: true }; }
   render() {
     if (this.state.failed) return <WelcomePage startupError />;
     return this.props.children;
   }
 }
 
-function PhaseOneRoutes() {
+function AppRoutes() {
   const { pathname } = useLocation();
-  const phaseOneRoutes: Record<string, ComponentType> = { "/": WelcomePage };
-  const Screen = phaseOneRoutes[pathname] ?? WelcomePage;
-
-  // S1 is the only implemented screen in Phase 1. Other routes fall back to S1
-  // until their screen is delivered in its approved later phase.
+  const routes: Record<string, ComponentType> = {
+    "/": WelcomePage,
+    "/sign-up": SignUpPage,
+    "/login": LoginPage,
+    "/caregiver": CaregiverPage,
+    "/learner": LearnerAccessPage,
+  };
+  const Screen = routes[pathname] ?? WelcomePage;
   return <Screen />;
 }
 
 export function App() {
-  return (
-    <BrowserRouter>
-      <StartupErrorBoundary>
-        <PhaseOneRoutes />
-      </StartupErrorBoundary>
-    </BrowserRouter>
-  );
+  return <BrowserRouter><StartupErrorBoundary><AppRoutes /></StartupErrorBoundary></BrowserRouter>;
 }
