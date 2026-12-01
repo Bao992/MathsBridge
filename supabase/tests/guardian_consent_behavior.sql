@@ -191,6 +191,45 @@ begin
     raise exception 'Newly issued learner session could not be validated';
   end if;
 
+  -- Idle learner sessions expire after the inactivity window.
+  update public.learners
+  set learner_session_last_seen_at = now() - interval '31 minutes'
+  where id = v_learner_id;
+  begin
+    perform * from public.mb_validate_learner_session(repeat('c', 64));
+    raise exception 'Inactive learner session remained valid beyond its timeout';
+  exception
+    when raise_exception then
+      if sqlerrm = 'Inactive learner session remained valid beyond its timeout' then raise; end if;
+      if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
+  end;
+  perform public.mb_issue_learner_session(v_learner_id, repeat('f', 64));
+
+  -- Five incorrect guesses lock the specific pairing for the cooldown period.
+  select p.pairing_id, p.learner_id
+    into v_lockout_pairing, v_lockout_learner
+  from public.mb_create_learner_pairing(
+    v_caregiver, 'Lockout Test Learner', 4::smallint, repeat('9', 64)
+  ) p;
+  for v_attempt_number in 1..5 loop
+    perform * from public.mb_redeem_pairing_session(
+      v_lockout_pairing, repeat('8', 64), '$argon2id$lockout-test', repeat('7', 64)
+    );
+  end loop;
+  if not exists (
+    select 1 from public.caregiver_learners
+    where id = v_lockout_pairing
+      and pairing_failed_attempts = 5
+      and pairing_locked_until > now()
+  ) then
+    raise exception 'Five failed pairing attempts did not activate the lockout';
+  end if;
+  if (select count(*) from public.mb_redeem_pairing_session(
+    v_lockout_pairing, repeat('9', 64), '$argon2id$lockout-test', repeat('6', 64)
+  )) <> 0 then
+    raise exception 'A locked pairing accepted the correct code during cooldown';
+  end if;
+
   -- A caregiver PIN reset must invalidate every existing learner session.
   if not public.mb_caregiver_reset_learner_pin(
     v_caregiver, v_learner_id, '$argon2id$reset-pin-hash'
