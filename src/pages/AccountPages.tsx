@@ -101,6 +101,7 @@ export function CaregiverPage() {
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [consentAccepted,setConsentAccepted]=useState(sessionStorage.getItem("mathsbridge-consent-accepted")==="true");
   useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
+  useEffect(()=>{ if(session && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[session,consentAccepted]);
   if (!session) return null;
 
   async function recordConsent() {
@@ -125,8 +126,9 @@ export function CaregiverPage() {
     <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><button className="account-link" onClick={logout}>Log out</button></div>
     {!consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
-      <p>Please read the Privacy Notice on the account creation screen. Your account must record acceptance of the current notice before a learner profile can be created.</p>
-      <p><Link to="/sign-up">Review the Privacy Notice</Link></p>
+      <p><strong>Version:</strong> mathsbridge-privacy-notice-v1</p>
+      <p>MathsBridge uses caregiver account details and learner display name, grade, learning activity, practice answers and progress to provide Mathematics learning support and show progress to the linked caregiver. Do not enter unnecessary sensitive information into learner names or feedback.</p>
+      <p>You confirm that you are authorised to create and manage this learner profile. Retention, deletion and contact details must be finalised before production release.</p>
       <button type="button" className="account-button" disabled={busy} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
       <ErrorMessage message={error} />
     </section>}
@@ -174,12 +176,14 @@ export function LearnerAccessPage() {
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     try {
-      const result=await learnerApi<{learner:{learner_id:string;display_name:string;grade:number};sessionToken:string;expiresAt:string}>(
+      const result=await learnerApi<{learner:{id?:string;learner_id?:string;display_name:string;grade:number};sessionToken:string;expiresAt:string}>(
         mode==="pair" ? {action:"learner.redeemPairing",pairingId,code,pin} : {action:"learner.login",learnerId,pin}
       );
+      const profile={learner_id:result.learner.learner_id ?? result.learner.id ?? "",display_name:result.learner.display_name,grade:result.learner.grade};
+      if(!profile.learner_id) throw new Error("Learner profile could not be loaded. Please try again.");
       sessionStorage.setItem("mathsbridge-learner-session",result.sessionToken);
-      sessionStorage.setItem("mathsbridge-learner-profile",JSON.stringify(result.learner));
-      setLearner(result.learner); setSuccess(`Welcome, ${result.learner.display_name}!`); setPin("");
+      sessionStorage.setItem("mathsbridge-learner-profile",JSON.stringify(profile));
+      setLearner(profile); setSuccess("Welcome, "+profile.display_name+"!"); setPin("");
     } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
     finally { setBusy(false); }
   }
