@@ -33,6 +33,7 @@ describe("Account access screens", () => {
 describe("Caregiver learner management", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     sessionStorage.clear();
   });
 
