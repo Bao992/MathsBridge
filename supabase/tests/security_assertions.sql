@@ -100,5 +100,17 @@ BEGIN
   IF NOT has_function_privilege('service_role', 'public.mb_create_learner_pairing(uuid,text,smallint,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'service_role cannot create learner pairings';
   END IF;
+
+  IF position('guardian_attested' in pg_get_functiondef(
+    'public.mb_create_learner_pairing(uuid,text,smallint,text)'::regprocedure
+  )) = 0 THEN
+    RAISE EXCEPTION 'Learner creation does not enforce guardian attestation';
+  END IF;
+
+  IF position('guardian_attested' in pg_get_functiondef(
+    'public.mb_has_current_privacy_consent(uuid)'::regprocedure
+  )) = 0 THEN
+    RAISE EXCEPTION 'Current consent status does not enforce guardian attestation';
+  END IF;
 END;
 $$;
