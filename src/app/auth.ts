@@ -165,3 +165,17 @@ export async function updatePasswordFromRecovery(password: string) {
   if (!response.ok) throw new Error(result.msg || result.message || "Your password could not be updated. Request a new reset link.");
   window.history.replaceState({}, document.title, `${window.location.pathname}`);
 }
+
+
+export async function requestCaregiverEmailChange(email: string) {
+  const session = await freshSession();
+  if (!session) throw new Error("Please log in again.");
+  const { url, key } = configuration();
+  const response = await fetch(`${url}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || "We couldn’t request the email change. Try again.");
+}
