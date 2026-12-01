@@ -1,5 +1,3 @@
-import type { Session } from "./authTypes";
-
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const sessionKey = "mathsbridge-caregiver-session-v1";
@@ -87,19 +85,19 @@ export async function acceptPrivacyNotice() {
     const result = await response.json().catch(() => ({}));
     throw new Error(result.message || result.error || "We could not record your acceptance. Please try again.");
   }
+  sessionStorage.setItem("mathsbridge-consent-accepted", "true");
 }
 
 export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
   const session = getSession();
-  if (!session) throw new Error("Please sign in again.");
+  const learnerToken = sessionStorage.getItem("mathsbridge-learner-session");
   const { url, key } = configuration();
+  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  if (learnerToken) headers["X-Learner-Session"] = learnerToken;
   const response = await fetch(`${url}/functions/v1/learner-api`, {
     method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${session.access_token}`,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify(payload),
   });
   const result = await response.json().catch(() => ({}));
