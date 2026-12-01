@@ -1,7 +1,39 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { argon2id, argon2Verify } from 'npm:hash-wasm@4.12.0';
 
-const appOrigin = Deno.env.get('APP_ORIGIN') ?? 'http://localhost:5173';
+const supabaseUrl = Deno.env.get('SUPABASE_URL');
+const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const pairingPepper = Deno.env.get('MATHSBRIDGE_PAIRING_PEPPER');
+const appOrigin = Deno.env.get('APP_ORIGIN');
+
+// Fail at startup rather than accepting requests with incomplete or unsafe configuration.
+if (
+  !supabaseUrl ||
+  !serviceKey ||
+  !pairingPepper ||
+  !/^(?:[0-9a-f]{2}){32,}$/i.test(pairingPepper) ||
+  !appOrigin
+) {
+  throw new Error('Required learner API configuration is missing or invalid');
+}
+
+let parsedOrigin: URL;
+try {
+
+  parsedOrigin = new URL(appOrigin);
+} catch {
+  throw new Error('APP_ORIGIN must be a valid origin');
+}
+
+if (
+  parsedOrigin.origin !== appOrigin ||
+  !['http:', 'https:'].includes(parsedOrigin.protocol) ||
+  (parsedOrigin.protocol === 'http:' &&
+    !['localhost', '127.0.0.1'].includes(parsedOrigin.hostname))
+) {
+  throw new Error('APP_ORIGIN must be an exact HTTPS origin, except for local development');
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': appOrigin,
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-learner-session',
@@ -9,13 +41,22 @@ const corsHeaders = {
   'Vary': 'Origin',
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
-  status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  status,
+  headers: {
+    ...corsHeaders,
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+  },
 });
-const fail = (message = 'Request could not be completed', status = 400) => json(status, { error: message });
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const pairingPepper = Deno.env.get('MATHSBRIDGE_PAIRING_PEPPER')!;
-const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const fail = (message = 'Request could not be completed', status = 400) =>
+  json(status, { error: message });
+
+const admin = createClient(supabaseUrl, serviceKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+});
 
 const randomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 function pairingCode() {
@@ -31,9 +72,11 @@ function pairingCode() {
   }
   return code;
 }
-async function consumeRateLimit(req: Request, action: string, maximum: number, windowSeconds: number) {
-  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  const bucket = await hmac(`${action}:${forwarded}`);
+async function consumeRateLimit(action: string, identity: string, maximum: number, windowSeconds: number) {
+  // Identity is a caregiver ID, learner ID, or stable pairing ID. The helper HMACs it
+  // before storage so raw identifiers are not written to the rate-limit table.
+  // Do not trust caller-supplied X-Forwarded-For values as a security boundary.
+  const bucket = await hmac(`${action}:${identity}`);
   const allowed = await rpc<boolean>('mb_consume_rate_limit', { p_bucket: bucket, p_max: maximum, p_window_seconds: windowSeconds });
   return allowed === true;
 }
@@ -84,10 +127,19 @@ Deno.serve(async (req) => {
   const origin = req.headers.get('Origin');
   if (origin && origin !== appOrigin) return fail('Origin not allowed', 403);
   if (req.method !== 'POST') return fail('Method not allowed', 405);
-  if (!supabaseUrl || !serviceKey || !pairingPepper || pairingPepper.length < 32) return fail('Service is not configured', 503);
-  let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return fail('Invalid request body'); }
-  const action = body.action;
+  let parsed: unknown;
+  try {
+    parsed = await req.json();
+  } catch {
+    return fail('Invalid request body');
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return fail('Invalid request body');
+  }
+
+  const body = parsed as Record<string, unknown>;
+  const action = typeof body.action === 'string' ? body.action : '';
   try {
     if (action === 'caregiver.learners') {
       const user = await caregiver(req);
@@ -110,7 +162,7 @@ Deno.serve(async (req) => {
 
     if (action === 'caregiver.resetLearnerPin') {
       const user = await caregiver(req);
-      if (!await consumeRateLimit(req, 'caregiver-pin-reset', 5, 3600)) return fail('Too many PIN reset requests. Try again later.', 429);
+      if (!await consumeRateLimit('caregiver-pin-reset', user.id, 5, 3600)) return fail('Too many PIN reset requests. Try again later.', 429);
       if (!validUuid(body.learnerId) || !validPin(body.pin)) return fail('Enter a valid learner and four-digit PIN');
       const pinHash = await hashPin(body.pin);
       const updated = await rpc<boolean>('mb_caregiver_reset_learner_pin', {
@@ -122,7 +174,7 @@ Deno.serve(async (req) => {
 
     if (action === 'caregiver.unlinkLearner') {
       const user = await caregiver(req);
-      if (!await consumeRateLimit(req, 'caregiver-unlink', 10, 3600)) return fail('Too many requests. Try again later.', 429);
+      if (!await consumeRateLimit('caregiver-unlink', user.id, 10, 3600)) return fail('Too many requests. Try again later.', 429);
       if (!validUuid(body.learnerId)) return fail('Invalid learner profile');
       const updated = await rpc<boolean>('mb_caregiver_unlink_learner', {
         p_caregiver_id: user.id, p_learner_id: body.learnerId,
@@ -133,33 +185,53 @@ Deno.serve(async (req) => {
 
     if (action === 'caregiver.createLearner') {
       const user = await caregiver(req);
-      if (!await consumeRateLimit(req, 'caregiver-create-learner', 10, 3600)) return fail('Too many learner profiles created. Try again later.', 429);
+      if (!await consumeRateLimit('caregiver-create-learner', user.id, 10, 3600)) return fail('Too many learner profiles created. Try again later.', 429);
       const name = typeof body.displayName === 'string' ? body.displayName.trim() : '';
       const grade = Number(body.grade);
       if (!name || name.length > 60 || !Number.isInteger(grade) || grade < 4 || grade > 7) return fail('Enter a learner name and a grade from 4 to 7');
       const code = pairingCode();
       const codeDigest = await hmac(code);
-      const rows = await rpc<Array<{ learner_id: string; expires_at: string }>>('mb_create_learner_pairing', {
+      const rows = await rpc<Array<{ pairing_id: string; learner_id: string; expires_at: string }>>('mb_create_learner_pairing', {
         p_caregiver_id: user.id, p_display_name: name, p_grade: grade, p_code_digest: codeDigest,
       });
-      return json(200, { learnerId: rows[0].learner_id, pairingCode: code, expiresAt: rows[0].expires_at });
+      if (!rows?.[0]) throw new Error('Learner pairing could not be created');
+      return json(200, {
+        pairingId: rows[0].pairing_id,
+        learnerId: rows[0].learner_id,
+        pairingCode: code,
+        expiresAt: rows[0].expires_at,
+      });
     }
 
     if (action === 'learner.redeemPairing') {
+      const pairingId = body.pairingId;
       const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
-      if (!await consumeRateLimit(req, 'pairing-redemption', 5, 900)) return fail('Too many attempts. Try again in 15 minutes.', 429);
-      if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code) || !validPin(body.pin)) return fail('Enter a valid 8-character code and a 4-digit PIN');
+      if (!validUuid(pairingId) || !/^[A-HJ-NP-Z2-9]{8}$/.test(code) || !validPin(body.pin)) {
+        return fail('Enter a valid pairing ID, 8-character code and 4-digit PIN');
+      }
+      // The stable pairing ID ensures different guessed codes share one rate-limit bucket.
+      if (!await consumeRateLimit('pairing-redemption', pairingId, 5, 900)) {
+        return fail('Too many attempts. Try again in 15 minutes.', 429);
+      }
       const pinHash = await hashPin(body.pin);
       const sessionToken = hex(randomBytes(32));
       const rows = await rpc<Array<{ learner_id: string; display_name: string; grade: number; expires_at: string }>>('mb_redeem_pairing_session', {
-        p_code_digest: await hmac(code), p_pin_hash: pinHash, p_token_digest: await digest(sessionToken),
+        p_pairing_id: pairingId,
+        p_code_digest: await hmac(code),
+        p_pin_hash: pinHash,
+        p_token_digest: await digest(sessionToken),
       });
-      return json(200, { learner: { learner_id: rows[0].learner_id, display_name: rows[0].display_name, grade: rows[0].grade }, sessionToken, expiresAt: rows[0].expires_at });
+      if (!rows?.[0]) return fail('Pairing details are invalid, expired or temporarily locked.', 401);
+      return json(200, {
+        learner: { learner_id: rows[0].learner_id, display_name: rows[0].display_name, grade: rows[0].grade },
+        sessionToken,
+        expiresAt: rows[0].expires_at,
+      });
     }
 
     if (action === 'learner.login') {
-      if (!await consumeRateLimit(req, 'learner-login', 10, 900)) return fail('Too many attempts. Try again in 15 minutes.', 429);
       if (!validUuid(body.learnerId) || !validPin(body.pin)) return fail('Enter your learner profile and 4-digit PIN');
+      if (!await consumeRateLimit('learner-login', body.learnerId, 10, 900)) return fail('Too many attempts. Try again in 15 minutes.', 429);
       const rows = await rpc<Array<{ learner_id: string; pin_hash: string | null; pin_failed_attempts: number; pin_locked_until: string | null; status: string }>>('mb_get_learner_auth', { p_learner_id: body.learnerId });
       const record = rows?.[0];
       if (!record || record.status !== 'Active' || !record.pin_hash) return fail('Learner profile or PIN is incorrect', 401);
@@ -257,7 +329,7 @@ Deno.serve(async (req) => {
     if (message === 'LEARNER_AUTH_REQUIRED') return fail('Learner session expired. Sign in again.', 401);
     // Do not send database details or secrets to clients.
     console.error('MathsBridge learner API request failed', { action, category: 'request_error' });
-    return fail('Request could not be completed. Check the details and try again.', 400);
+    return fail('Request could not be completed. Please try again.', 500);
   }
 });
 

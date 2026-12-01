@@ -24,7 +24,8 @@ begin
     raise exception 'Question explanation is readable before answer submission';
   end if;
   foreach fn in array array[
-    'public.mb_redeem_pairing_session(text,text,text)',
+        'public.mb_redeem_pairing_session(uuid,text,text,text)',
+    'public.mb_create_learner_pairing(uuid,text,smallint,text)',
     'public.mb_issue_learner_session(uuid,text)',
     'public.mb_validate_learner_session(text)',
     'public.mb_submit_answer(uuid,uuid,text)',
@@ -51,3 +52,16 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ASSERT_LEGACY_PAIRING_RPC_REMOVED
+DO $$
+BEGIN
+  IF to_regprocedure('public.mb_redeem_pairing(text,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Obsolete pairing RPC must not exist';
+  END IF;
+
+  IF to_regprocedure('public.mb_redeem_pairing_session(uuid,text,text,text)') IS NULL THEN
+    RAISE EXCEPTION 'Secure pairing redemption RPC is missing';
+  END IF;
+END;
+$$;
