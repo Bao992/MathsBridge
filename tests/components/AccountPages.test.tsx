@@ -89,6 +89,47 @@ describe("Learner practice flow", () => {
     sessionStorage.clear();
   });
 
+  it("reuses the same submission key when retrying an unanswered request", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-learner-session", "a".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({
+      learner_id: "learner-1", display_name: "Lerato", grade: 4,
+    }));
+    const submissions: Array<Record<string, unknown>> = [];
+    let answerCalls = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "learner.submitAnswer") {
+        submissions.push(payload);
+        answerCalls += 1;
+        if (answerCalls === 1) return new Response(JSON.stringify({ error: "temporary failure" }), { status: 500 });
+        return new Response(JSON.stringify({ result: { is_correct: true, explanation: "One of two equal parts." } }), { status: 200 });
+      }
+      const data = payload.action === "learner.topics"
+        ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
+        : payload.action === "learner.progress" ? { topics: [] }
+        : payload.action === "learner.homeActivities" ? { activities: [] }
+        : payload.action === "learner.lessons"
+          ? { lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }
+          : payload.action === "learner.questions"
+            ? { questions: [{ id: "q1", lesson_id: "lesson-1", question_text: "What is one half?", options: ["1/2", "1/3"] }] }
+            : { success: true };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    fireEvent.click(await screen.findByRole("radio", { name: "1/2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    await waitFor(() => expect(answerCalls).toBe(1));
+    fireEvent.click(await screen.findByRole("button", { name: "Check answer" }));
+    expect(await screen.findByText(/Correct\. Well done!/)).toBeTruthy();
+    expect(submissions).toHaveLength(2);
+    expect(submissions[0].submissionKey).toBe(submissions[1].submissionKey);
+  });
+
   it("shows one question at a time and advances after feedback", async () => {
     vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
     vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
