@@ -40,6 +40,7 @@ begin
     'public.mb_caregiver_home_activities(uuid)',
     'public.mb_caregiver_reset_learner_pin(uuid,uuid,text)',
     'public.mb_caregiver_unlink_learner(uuid,uuid)',
+    'public.mb_has_current_privacy_consent(uuid)',
     'public.mb_content_release_readiness()',
     'public.mb_publish_topic(uuid)'
   ] loop
