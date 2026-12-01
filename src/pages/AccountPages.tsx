@@ -81,7 +81,7 @@ export function SignUpPage() {
 
 export function LoginPage() {
   const { navigate } = useLocation();
-  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [resetSent,setResetSent]=useState(false);
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [resetSent,setResetSent]=useState(false); const [showPassword,setShowPassword]=useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try { await signIn(email.trim(),password); navigate("/caregiver"); }
@@ -98,7 +98,8 @@ export function LoginPage() {
   return <Shell title="Welcome back" subtitle="Log in to manage your learner’s Mathematics journey.">
     <form className="account-form" onSubmit={submit}>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-      <label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <ErrorMessage message={error} />
       {resetSent&&<p className="account-success" role="status">If an account exists for this email, a password reset link has been sent.</p>}
       <button className="account-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
