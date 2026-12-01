@@ -271,7 +271,7 @@ export function CaregiverPage() {
       </article>)}
     </section>}
     {consentAccepted && homeActivities.length>0 && <section className="learner-list caregiver-home-activities"><h2>Support learning at home</h2>
-      {homeActivities.map((activity,index)=><article key={`${activity.learner_id}-${index}`}>
+      {homeActivities.map(activity=><article key={`${activity.learner_id}-${activity.topic_title}-${activity.activity_title}`}>
         <div><strong>{activity.activity_title}</strong><span>{activity.learner_name} · {activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></div>
       </article>)}
     </section>}
