@@ -40,7 +40,7 @@
 5. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
 6. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
 7. **Account lifecycle:** implement and independently test caregiver account deletion, learner-data retention/deletion, and email-change confirmation lifecycle. Self-service deletion is deliberately not exposed until the retention policy and cascading deletion behavior are approved.
-8. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
+9. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
 
 ## Safety boundary
 
