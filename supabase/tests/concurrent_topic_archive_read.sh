@@ -4,7 +4,9 @@ set -euo pipefail
 : "${DATABASE_URL:?DATABASE_URL must point to the disposable CI database}"
 export PGPASSWORD="${PGPASSWORD:-postgres}"
 
-learner="a2200000-0000-4000-8000-000000000001"
+caregiver="a2300000-0000-4000-8000-000000000001"
+learner="a2300000-0000-4000-8000-000000000002"
+link="a2300000-0000-4000-8000-000000000003"
 topic="a2200000-0000-4000-8000-000000000002"
 lesson="a2200000-0000-4000-8000-000000000003"
 question="a2200000-0000-4000-8000-000000000004"
@@ -13,15 +15,26 @@ cleanup() {
   psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
 DROP TRIGGER IF EXISTS mb_test_pause_topic_archive ON public.topics;
 DROP FUNCTION IF EXISTS public.mb_test_pause_topic_archive();
+DELETE FROM public.caregiver_learners WHERE id = '$link';
 DELETE FROM public.learners WHERE id = '$learner';
 DELETE FROM public.practice_questions WHERE id = '$question';
 DELETE FROM public.lessons WHERE id = '$lesson';
 DELETE FROM public.topics WHERE id = '$topic';
+DELETE FROM auth.users WHERE id = '$caregiver';
 SQL
 }
 trap cleanup EXIT
 
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
+INSERT INTO auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) VALUES (
+  '$caregiver', 'authenticated', 'authenticated',
+  'concurrent-archive-test@example.invalid', '', now(),
+  '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+);
+
 INSERT INTO public.learners (
   id, display_name, grade, status, learner_session_token_hash,
   learner_session_expires_at, learner_session_last_seen_at
@@ -29,6 +42,9 @@ INSERT INTO public.learners (
   '$learner', 'Archive Race Test Learner', 4, 'Active', repeat('b', 64),
   now() + interval '1 hour', now()
 );
+
+INSERT INTO public.caregiver_learners (id, caregiver_id, learner_id, status)
+VALUES ('$link', '$caregiver', '$learner', 'Active');
 
 INSERT INTO public.topics (id, grade, title, description, topic_order, status)
 VALUES (
