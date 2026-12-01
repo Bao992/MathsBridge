@@ -53,14 +53,14 @@ INSERT INTO public.practice_questions (
 CREATE OR REPLACE FUNCTION public.mb_test_pause_topic_archive()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $function$
+AS \$function\$
 BEGIN
   IF OLD.status = 'Published' AND NEW.status = 'Archived' THEN
     PERFORM pg_sleep(2);
   END IF;
   RETURN NEW;
 END;
-$function$;
+\$function\$;
 
 CREATE TRIGGER mb_test_pause_topic_archive
 BEFORE UPDATE OF status ON public.topics
