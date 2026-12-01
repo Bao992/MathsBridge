@@ -99,7 +99,7 @@ export function CaregiverPage() {
   const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  const [consentAccepted,setConsentAccepted]=useState(sessionStorage.getItem("mathsbridge-consent-accepted")==="true");
+  const [consentAccepted,setConsentAccepted]=useState(false);
   useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
   useEffect(()=>{ if(session && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[session,consentAccepted]);
   if (!session) return null;
@@ -149,7 +149,6 @@ interface Lesson { id: string; topic_id: string; sepedi_explanation: string; eng
 interface Question { id: string; lesson_id: string; question_text: string; options: string[]; }
 
 export function LearnerAccessPage() {
-  const { navigate } = useLocation();
   const [mode,setMode]=useState<"pair"|"login">("pair");
   const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
@@ -171,7 +170,7 @@ export function LearnerAccessPage() {
         .catch(()=>{sessionStorage.removeItem("mathsbridge-learner-session");sessionStorage.removeItem("mathsbridge-learner-profile");});
     }
   },[learner]);
-  useEffect(()=>{ if(learner) loadTopics().catch(e=>setError(e instanceof Error?e.message:"Could not load topics.")); },[learner]);
+  useEffect(()=>{ if(learner) learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>setError(e instanceof Error?e.message:"Could not load topics.")); },[learner]);
 
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
