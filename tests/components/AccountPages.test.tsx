@@ -250,7 +250,7 @@ describe("Caregiver signup consent lifecycle", () => {
     expect(JSON.stringify(signupBody)).not.toContain("consent");
     expect(calls[1].url).toContain("/rest/v1/rpc/mb_accept_privacy_notice");
     expect(calls[1].init?.headers).toMatchObject({ Authorization: "Bearer caregiver-access-token" });
-    expect(JSON.parse(String(calls[1].init?.body))).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1" });
+    expect(JSON.parse(String(calls[1].init?.body))).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1", p_guardian_attested: true });
     expect(window.location.pathname).toBe("/caregiver");
   });
 
@@ -308,5 +308,45 @@ describe("Server-authoritative consent", () => {
     expect(screen.queryByRole("heading", { name: "Add a learner" })).toBeNull();
     expect(requests).toHaveLength(1);
     expect(requests[0].action).toBe("caregiver.consentStatus");
+  });
+});
+
+
+describe("Guardian attestation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("requires a guardian attestation before recording dashboard consent", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+    }));
+    const requests: Array<{ url: string; body: string }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      requests.push({ url: String(url), body: String(init?.body ?? "") });
+      const data = String(url).includes("learner-api") ? { accepted: false } : {};
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByRole("heading", { name: "Privacy Notice acceptance required" })).toBeTruthy();
+    const accept = screen.getByRole("button", { name: "I have read and accept the Privacy Notice" });
+    expect((accept as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(accept);
+    expect(requests).toHaveLength(1);
+
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    expect((accept as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(accept);
+    await waitFor(() => expect(requests.some(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"))).toBe(true));
+    const consentRequest = requests.find(item => item.url.includes("/rest/v1/rpc/mb_accept_privacy_notice"));
+    expect(JSON.parse(consentRequest!.body)).toEqual({ p_notice_version: "mathsbridge-privacy-notice-v1", p_guardian_attested: true });
   });
 });
