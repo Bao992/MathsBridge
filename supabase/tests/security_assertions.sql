@@ -86,5 +86,19 @@ BEGIN
   IF to_regprocedure('public.mb_accept_privacy_notice(text)') IS NOT NULL THEN
     RAISE EXCEPTION 'Legacy consent RPC without guardian attestation must not exist';
   END IF;
+
+  IF has_column_privilege('anon', 'private.caregiver_consent_receipts', 'guardian_attested', 'SELECT')
+    OR has_column_privilege('authenticated', 'private.caregiver_consent_receipts', 'guardian_attested', 'SELECT') THEN
+    RAISE EXCEPTION 'Guardian attestation receipts are exposed to browser roles';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.mb_create_learner_pairing(uuid,text,smallint,text)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.mb_create_learner_pairing(uuid,text,smallint,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Browser role can bypass the learner creation service boundary';
+  END IF;
+
+  IF NOT has_function_privilege('service_role', 'public.mb_create_learner_pairing(uuid,text,smallint,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'service_role cannot create learner pairings';
+  END IF;
 END;
 $$;
