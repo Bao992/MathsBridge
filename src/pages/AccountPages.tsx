@@ -351,7 +351,7 @@ export function LearnerAccessPage() {
     setFeedbackMessage(""); setError("");
     try {
       await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:feedbackNote.trim()||undefined});
-      setFeedbackMessage("Thank you. Your feedback has been sent to help improve this lesson.");
+      setFeedbackMessage("Thanks. Your feedback has been recorded.");
       setFeedbackNote("");
     } catch(e) { setError(e instanceof Error?e.message:"Could not send feedback."); }
   }
@@ -365,13 +365,13 @@ export function LearnerAccessPage() {
     <div className="caregiver-toolbar"><span>Your learning space</span><button className="account-link" onClick={learnerLogout}>Log out</button></div>
     <ErrorMessage message={error}/>
     <section className="learner-list learner-progress"><h2>My progress • Kgatelopele ya ka</h2>
-      {learnerProgress.length===0?<p>Complete practice questions to see your progress here.</p>:learnerProgress.map(item=><article key={item.topic_id}>
+      {learnerProgress.length===0?<p>Complete practice questions to see your progress here.</p>:learnerProgress.slice(0,5).map(item=><article key={item.topic_id}>
         <div><strong>{item.topic_title}</strong><span>{item.topic_status} · {item.total_attempts} attempts</span></div>
         <div className="progress-metric"><strong>{item.accuracy_percent}%</strong><span>{item.correct_attempts} correct</span></div>
       </article>)}
     </section>
     {homeActivities.length>0&&<section className="learner-list"><h2>Try it at home • Itlwaetše gae</h2>{homeActivities.map(activity=><article key={activity.topic_id} className="home-activity"><strong>{activity.title}</strong><span>{activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></article>)}</section>}
-    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No published topics are available for your grade yet.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
+    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
     {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
     {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>
       {questions.length===0?<p>No practice questions are available yet.</p>:<article className="practice-question">
