@@ -56,7 +56,7 @@ export function SignUpPage() {
       accountCreated = true;
       if (result.signedIn) {
         navigate("/caregiver");
-        await acceptPrivacyNotice();
+        await acceptPrivacyNotice(true);
       } else {
         setPendingConfirmation(true);
       }
@@ -183,6 +183,7 @@ export function CaregiverPage() {
   // Server consent status is authoritative; never trust a cached browser flag.
   const [consentAccepted,setConsentAccepted]=useState(false);
   const [consentChecked,setConsentChecked]=useState(false);
+  const [guardianAttested,setGuardianAttested]=useState(false);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
@@ -201,7 +202,7 @@ export function CaregiverPage() {
 
   async function recordConsent() {
     setBusy(true); setError("");
-    try { await acceptPrivacyNotice(); setConsentAccepted(true); }
+    try { await acceptPrivacyNotice(guardianAttested); setConsentAccepted(true); }
     catch(e) { setError(e instanceof Error ? e.message : "Could not record acceptance."); }
     finally { setBusy(false); }
   }
@@ -257,9 +258,11 @@ export function CaregiverPage() {
     {consentChecked && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
       <p><strong>Version:</strong> mathsbridge-privacy-notice-v1</p>
-      <p>MathsBridge uses caregiver account details and learner display name, grade, learning activity, practice answers and progress to provide Mathematics learning support and show progress to the linked caregiver. Do not enter unnecessary sensitive information into learner names or feedback.</p>
-      <p>You confirm that you are authorised to create and manage this learner profile. Retention, deletion and contact details must be finalised before production release.</p>
-      <button type="button" className="account-button" disabled={busy} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
+      <p>MathsBridge uses the information you provide to create and manage your caregiver account, link learner profiles, and support Mathematics learning for Grades 4–7. Learner information may include a display name, grade, learning activity, practice answers and progress.</p>
+      <p>We use this information to provide learning support, show progress to the linked caregiver, protect accounts and improve the learning experience. Do not enter unnecessary sensitive information into learner names or feedback.</p>
+      <p>You are responsible for ensuring you are authorised to create and manage the learner profile. You may request help with account or learner information through the project’s designated support channel. The full retention, deletion and contact details must be confirmed by the project owner before production release.</p>
+      <label className="notice-read"><input type="checkbox" checked={guardianAttested} onChange={e=>setGuardianAttested(e.target.checked)} /> I am 18 or older and the parent or legal guardian responsible for this learner.</label>
+      <button type="button" className="account-button" disabled={busy||!guardianAttested} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
       <ErrorMessage message={error} />
     </section>}
     {consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
