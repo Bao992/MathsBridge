@@ -87,7 +87,7 @@ begin
   execute 'set local role service_role';
   begin
     perform * from public.mb_create_learner_pairing(
-      v_caregiver, 'Must Not Be Created', 4,
+      v_caregiver, 'Must Not Be Created', 4::smallint,
       repeat('a', 64)
     );
     raise exception 'Learner creation succeeded without guardian consent';
@@ -127,7 +127,7 @@ begin
   select p.pairing_id, p.learner_id, p.expires_at
     into v_pairing_id, v_learner_id, v_expiry
   from public.mb_create_learner_pairing(
-    v_caregiver, 'Approved Test Learner', 4, repeat('b', 64)
+    v_caregiver, 'Approved Test Learner', 4::smallint, repeat('b', 64)
   ) p;
 
   if v_pairing_id is null or v_learner_id is null or v_expiry <= now() then
