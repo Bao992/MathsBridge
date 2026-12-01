@@ -65,6 +65,12 @@ jobs:
           PGPASSWORD: postgres
         run: bash supabase/tests/concurrent_attempt_submission.sh
 
+      - name: Verify concurrent topic archive and learner reads
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/concurrent_topic_archive_read.sh
+
       - name: Stop isolated Supabase database
         if: always()
         run: npx supabase stop --no-backup
