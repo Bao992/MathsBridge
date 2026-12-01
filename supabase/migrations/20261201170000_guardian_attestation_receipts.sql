@@ -1,4 +1,7 @@
--- Forward-only reinforcement of the guardian attestation receipt contract.
+-- MathsBridge Phase 2: require adult parent/legal-guardian attestation.
+-- Re-versioned to follow the locally applied 1300/1400 migrations.
+-- REVIEW ONLY: do not apply until migration-tree reconciliation is approved.
+
 begin;
 
 alter table private.caregiver_consent_receipts
