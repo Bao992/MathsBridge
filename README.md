@@ -6,7 +6,7 @@ MathsBridge is a multilingual Mathematics learning platform for Grades 4–7, be
 
 The repository contains the approved responsive welcome experience, caregiver account screens, learner pairing and access screens, a learner topic/lesson/practice workspace, and an in-progress Supabase backend/security implementation.
 
-- Caregivers can register, log in, explicitly accept the current Privacy Notice, create learner profiles, generate one-time pairing details, view learner practice progress, reset learner PINs, and unlink learners.
+- Caregivers can register with email verification, log in, recover passwords, explicitly confirm adult/guardian eligibility and accept the current Privacy Notice, create learner profiles, generate one-time pairing details, view learner practice progress and home activities, reset learner PINs, and unlink learners.
 - Learners can pair a device or log in with a learner profile ID and PIN, browse published topics and lessons, submit practice answers, review topic progress, explore at-home activities, and send lesson feedback.
 - Supabase migrations define the learning, caregiver, learner-session, pairing, and access-control data model.
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-To use local environment variables, copy `.env.example` to `.env` and set only the development Supabase URL and public anon key. Keep real values in the ignored `.env`; never add service-role keys to browser variables.
+To use local environment variables, copy `.env.example` to `.env` and set only the development Supabase URL and public anon key. Keep real values in the ignored `.env`; never add service-role keys to browser variables. Local caregiver verification and password-reset messages are captured by the local email testing server at `http://127.0.0.1:54324` when the local Supabase stack is running.
 
 The original MathsBridge project is production-reserved. Local Supabase work must use the separate MathsBridge-Dev project. Do not link this working tree to production or run remote migrations as part of local development.
 
