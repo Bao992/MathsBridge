@@ -95,3 +95,5 @@ The 1500–1800 sequence contains an intermediate consent transition state: 1500
 The Edge Function logout action hashes the presented learner-session token and calls only the token-specific revocation RPC. The older learner-ID-only RPC is dropped. Regression assertions cover stale-token logout, NULL digest rejection, complete revocation, PIN lockout expiry and session issuance during lockout.
 
 No local database, hosted Supabase project or deployment is changed by this GitHub proposal.
+
+A green CI result is required on the final proposal head after these migration and logout changes; earlier successful runs validate only their own commit.
