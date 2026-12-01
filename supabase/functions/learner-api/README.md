@@ -24,7 +24,7 @@ The public frontend needs only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
 ## Supported actions in this release
 
-- `caregiver.consentStatus`, `caregiver.learners`, `caregiver.progress`, `caregiver.createLearner`, `caregiver.resetLearnerPin`, `caregiver.unlinkLearner` — require a valid Supabase caregiver access token; learner creation additionally requires recorded privacy-notice consent.
+- `caregiver.consentStatus`, `caregiver.learners`, `caregiver.progress`, `caregiver.createLearner`, `caregiver.resetLearnerPin`, `caregiver.unlinkLearner` — require a valid Supabase caregiver access token; learner creation additionally requires a server-recorded current privacy notice receipt and adult parent/legal-guardian attestation.
 - `learner.redeemPairing` — redeems an 8-character one-use code, sets an Argon2id PIN hash and returns a one-time opaque session token.
 - `learner.login` — verifies a learner PIN and issues a new opaque session token.
 - `learner.me`, `learner.logout`, `learner.topics`, `learner.lessons`, `learner.questions`, `learner.progress`, `learner.homeActivities`, `learner.submitAnswer`, `learner.submitFeedback` — require the opaque learner token.
