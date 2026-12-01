@@ -234,14 +234,14 @@ Deno.serve(async (req) => {
           .eq('id', pairingId)
           .maybeSingle();
 
-        if (pairingState?.pairing_locked_until && new Date(pairingState.pairing_locked_until).getTime() > Date.now()) {
-          return fail('Too many attempts. Try again in 15 minutes.', 429);
-        }
         if (!pairingState
           || !pairingState.pairing_code_digest
           || !pairingState.code_expires_at
           || new Date(pairingState.code_expires_at).getTime() <= Date.now()) {
           return fail('This code has expired or has already been used. Ask for a new code.', 401);
+        }
+        if (pairingState.pairing_locked_until && new Date(pairingState.pairing_locked_until).getTime() > Date.now()) {
+          return fail('Too many attempts. Try again in 15 minutes.', 429);
         }
         return fail('Pairing details are incorrect. Check the code and try again.', 401);
       }
