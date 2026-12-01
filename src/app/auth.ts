@@ -44,7 +44,7 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 }
 
 export async function signUp(email: string, password: string, fullName: string) {
-  let result: Record<string, any>;
+  let result: { access_token?: string; refresh_token?: string; expires_at?: number; expires_in?: number; user: AuthSession["user"] };
   try {
     result = await authRequest("signup", { email, password, data: { full_name: fullName } });
   } catch (error) {
