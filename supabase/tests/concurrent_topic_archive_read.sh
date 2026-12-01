@@ -67,13 +67,24 @@ BEFORE UPDATE OF status ON public.topics
 FOR EACH ROW EXECUTE FUNCTION public.mb_test_pause_topic_archive();
 SQL
 
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c \
+PGAPPNAME=mb-topic-archive-race psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c \
   "UPDATE public.topics SET status = 'Archived' WHERE id = '$topic';" &
 archive_pid=$!
 
-# The test trigger deliberately holds the archive transaction open. Under MVCC,
-# this overlapping read may see the last committed Published version.
-sleep 0.3
+# Wait until the UPDATE is inside the trigger's deliberate sleep, guaranteeing
+# that the learner read overlaps the still-uncommitted archive transaction.
+archive_waiting=0
+for _ in $(seq 1 50); do
+  archive_waiting="$(psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -Atq -c \
+    "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'mb-topic-archive-race' AND wait_event = 'PgSleep';")"
+  if [[ "$archive_waiting" == "1" ]]; then break; fi
+  sleep 0.1
+done
+if [[ "$archive_waiting" != "1" ]]; then
+  echo "Archive transaction did not enter its synchronization sleep" >&2
+  wait "$archive_pid"
+  exit 1
+fi
 during="$(psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -Atq -c \
   "SELECT (SELECT count(*) FROM public.mb_learner_lessons('$learner', '$topic')) || ':' || (SELECT count(*) FROM public.mb_learner_questions('$learner', '$lesson'));")"
 
