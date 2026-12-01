@@ -296,7 +296,7 @@ export function CaregiverSettingsPage() {
   if(!session) return null;
   async function updateEmail(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) { setError("Enter a valid email address."); setBusy(false); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError("Enter a valid email address."); setBusy(false); return; }
     try {
       await requestCaregiverEmailChange(email);
       setMessage("Check your current and new email inboxes to confirm the address change.");
