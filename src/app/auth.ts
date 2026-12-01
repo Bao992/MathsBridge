@@ -44,7 +44,13 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 }
 
 export async function signUp(email: string, password: string, fullName: string) {
-  const result = await authRequest("signup", { email, password, data: { full_name: fullName } });
+  let result: Record<string, any>;
+  try {
+    result = await authRequest("signup", { email, password, data: { full_name: fullName } });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("not configured")) throw error;
+    throw new Error("We couldn’t create your account. Check your details or try signing in.");
+  }
   if (result.access_token && result.refresh_token) {
     saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at ?? Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600), user: result.user });
     return { signedIn: true };
