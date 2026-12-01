@@ -8,7 +8,6 @@ create table if not exists private.caregiver_consent_receipts (
   id uuid primary key default gen_random_uuid(),
   caregiver_id uuid not null references public.caregivers(id) on delete cascade,
   notice_version text not null,
-  guardian_attested boolean not null default false,
   accepted_at timestamptz not null default now(),
   source text not null default 'authenticated_app_action'
     check (source = 'authenticated_app_action')
@@ -49,10 +48,7 @@ $function$;
 
 -- This RPC is called only after the signed-in caregiver affirmatively accepts
 -- the currently displayed notice in the application UI.
-create or replace function public.mb_accept_privacy_notice(
-  p_notice_version text,
-  p_guardian_attested boolean
-)
+create or replace function public.mb_accept_privacy_notice(p_notice_version text)
 returns table(accepted_at timestamptz, notice_version text)
 language plpgsql
 security definer
@@ -71,10 +67,6 @@ begin
     raise exception 'Privacy Notice version is not current';
   end if;
 
-  if p_guardian_attested is distinct from true then
-    raise exception 'Adult parent or legal guardian attestation is required';
-  end if;
-
   update public.caregivers
   set privacy_notice_accepted_at = v_accepted_at,
       privacy_notice_version = v_version
@@ -87,18 +79,17 @@ begin
   insert into private.caregiver_consent_receipts (
     caregiver_id,
     notice_version,
-    guardian_attested,
     accepted_at
   )
-  values (v_caregiver, v_version, true, v_accepted_at);
+  values (v_caregiver, v_version, v_accepted_at);
 
   return query select v_accepted_at, v_version;
 end;
 $function$;
 
-revoke all on function public.mb_accept_privacy_notice(text, boolean)
+revoke all on function public.mb_accept_privacy_notice(text)
   from public, anon;
-grant execute on function public.mb_accept_privacy_notice(text, boolean)
+grant execute on function public.mb_accept_privacy_notice(text)
   to authenticated;
 
 -- Learner creation requires a server-recorded acceptance receipt, not metadata.
