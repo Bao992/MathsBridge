@@ -1,7 +1,7 @@
 -- Final consent and learner ACL invariants.
 -- Run after all migrations on a disposable database.
 
-DO $$
+DO $
 DECLARE
   v_signup_definition text;
   v_accept_definition text;
@@ -72,7 +72,7 @@ BEGIN
     RAISE EXCEPTION 'Authenticated browser role lost permitted learner profile updates';
   END IF;
 END;
-$$;
+$;
 
 -- Answer submission idempotency must use the existing Attempt entity.
 DO $
@@ -126,7 +126,7 @@ $;
 -- readable by browser roles. These assertions deliberately do not prescribe
 -- hash algorithms, parameters or encodings.
 
-DO $$
+DO $
 DECLARE
   v_role text;
 BEGIN
@@ -144,4 +144,4 @@ BEGIN
     END IF;
   END LOOP;
 END;
-$$;
+$;
