@@ -1,0 +1,108 @@
+import type { Session } from "./authTypes";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const sessionKey = "mathsbridge-caregiver-session-v1";
+
+export interface AuthSession {
+  access_token: string;
+  refresh_token: string;
+  expires_at?: number;
+  user: { id: string; email?: string };
+}
+
+function configuration() {
+  if (!supabaseUrl || !anonKey || !/^https:\/\//.test(supabaseUrl)) {
+    throw new Error("MathsBridge authentication is not configured. Set the development Supabase URL and public anon key.");
+  }
+  return { url: supabaseUrl.replace(/\/$/, ""), key: anonKey };
+}
+
+export function getSession(): AuthSession | null {
+  try {
+    const raw = sessionStorage.getItem(sessionKey);
+    return raw ? (JSON.parse(raw) as AuthSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: AuthSession | null) {
+  if (session) sessionStorage.setItem(sessionKey, JSON.stringify(session));
+  else sessionStorage.removeItem(sessionKey);
+}
+
+async function authRequest(path: string, body: Record<string, unknown>) {
+  const { url, key } = configuration();
+  const response = await fetch(`${url}/auth/v1/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key },
+    body: JSON.stringify(body),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || result.error || "Authentication failed. Please try again.");
+  return result;
+}
+
+export async function signUp(email: string, password: string, fullName: string) {
+  const result = await authRequest("signup", { email, password, data: { full_name: fullName } });
+  if (result.access_token && result.refresh_token) {
+    saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
+    return { signedIn: true };
+  }
+  return { signedIn: false };
+}
+
+export async function signIn(email: string, password: string) {
+  const result = await authRequest("token?grant_type=password", { email, password });
+  saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
+}
+
+export async function signOut() {
+  const session = getSession();
+  if (session) {
+    const { url, key } = configuration();
+    await fetch(`${url}/auth/v1/logout`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${session.access_token}` },
+    }).catch(() => undefined);
+  }
+  saveSession(null);
+}
+
+export async function acceptPrivacyNotice() {
+  const session = getSession();
+  if (!session) throw new Error("Please sign in again.");
+  const { url, key } = configuration();
+  const response = await fetch(`${url}/rest/v1/rpc/mb_accept_privacy_notice`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_notice_version: "mathsbridge-privacy-notice-v1" }),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(result.message || result.error || "We could not record your acceptance. Please try again.");
+  }
+}
+
+export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
+  const session = getSession();
+  if (!session) throw new Error("Please sign in again.");
+  const { url, key } = configuration();
+  const response = await fetch(`${url}/functions/v1/learner-api`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+  return result as T;
+}
