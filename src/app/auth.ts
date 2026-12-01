@@ -111,12 +111,15 @@ export async function acceptPrivacyNotice() {
 }
 
 export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
-  const session = await freshSession();
+  // Keep caregiver credentials out of learner requests. Caregiver actions refresh
+  // and send the caregiver bearer token; learner actions use only their scoped token.
+  const isCaregiverAction = typeof payload.action === "string" && payload.action.startsWith("caregiver.");
+  const session = isCaregiverAction ? await freshSession() : null;
   const learnerToken = sessionStorage.getItem("mathsbridge-learner-session");
   const { url, key } = configuration();
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
   if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
-  if (learnerToken) headers["X-Learner-Session"] = learnerToken;
+  if (!isCaregiverAction && learnerToken) headers["X-Learner-Session"] = learnerToken;
   const response = await fetch(`${url}/functions/v1/learner-api`, {
     method: "POST",
     headers,
