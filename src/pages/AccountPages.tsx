@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
-import { acceptPrivacyNotice, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
+import { acceptPrivacyNotice, completeEmailConfirmation, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
 
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
@@ -151,6 +151,40 @@ export function ResetPasswordPage() {
       <ErrorMessage message={error}/>
       <button className="account-button" disabled={busy}>{busy?"Updating…":"Update password"}</button>
     </form>}
+  </Shell>;
+}
+
+export function EmailConfirmationPage() {
+  const { navigate } = useLocation();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function complete() {
+      try {
+        await completeEmailConfirmation();
+        try {
+          await acceptPrivacyNotice(true);
+        } catch {
+          // The caregiver account is verified. The dashboard will request and
+          // retry the authenticated consent receipt if the network/RPC failed.
+        }
+        if (active) navigate("/caregiver");
+      } catch (e) {
+        if (active) {
+          setError(e instanceof Error ? e.message : "We could not confirm your email.");
+          setBusy(false);
+        }
+      }
+    }
+    void complete();
+    return () => { active = false; };
+  }, [navigate]);
+
+  return <Shell title="Confirming your email" subtitle="We are securely verifying your caregiver account.">
+    {busy ? <p role="status">Please wait while we verify your email…</p> :
+      <div><ErrorMessage message={error} /><p>Return to log in after requesting a new confirmation link.</p><Link to="/login" className="account-button">Go to log in</Link></div>}
   </Shell>;
 }
 
