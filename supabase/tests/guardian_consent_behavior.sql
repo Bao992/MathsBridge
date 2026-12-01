@@ -21,6 +21,14 @@ declare
   v_expired_learner uuid;
   v_attempt_number integer;
   v_result_count integer;
+  v_topic_id uuid;
+  v_lesson_id uuid;
+  v_question_id uuid;
+  v_submission_key uuid := gen_random_uuid();
+  v_attempt_id uuid;
+  v_replayed_attempt_id uuid;
+  v_new_attempt_id uuid;
+  v_attempt_count integer;
 begin
   -- Deliberately spoof consent in user-controlled signup metadata. The Auth
   -- trigger must ignore it and must not create a consent receipt.
@@ -266,6 +274,73 @@ begin
 
   if (select count(*) from public.mb_validate_learner_session(repeat('c', 64))) <> 1 then
     raise exception 'Newly issued learner session could not be validated';
+  end if;
+
+  -- One rendered question instance must create one Attempt even if the
+  -- client retries after losing the first response. A new key represents
+  -- an intentional later attempt on the same question.
+  insert into public.topics(grade, title, description, topic_order, status)
+  values (
+    4, 'Idempotency test topic', 'Disposable test fixture',
+    (select coalesce(max(topic_order), 0) + 1 from public.topics where grade = 4),
+    'Published'
+  ) returning id into v_topic_id;
+
+  insert into public.lessons(
+    topic_id, sepedi_explanation, english_terms, worked_example, reviewer_note, status
+  ) values (
+    v_topic_id, 'Karolwana', 'Fraction', '1 of 2 = 1/2', 'Reviewed test fixture', 'Published'
+  ) returning id into v_lesson_id;
+
+  insert into public.practice_questions(
+    lesson_id, question_text, options, correct_option, explanation, status
+  ) values (
+    v_lesson_id, 'Choose one half', '["1/2","1/3"]'::jsonb,
+    '1/2', 'One of two equal parts.', 'Published'
+  ) returning id into v_question_id;
+
+  select attempt_id into v_attempt_id
+  from public.mb_submit_answer(v_learner_id, v_question_id, '1/2', v_submission_key);
+
+  select attempt_id into v_replayed_attempt_id
+  from public.mb_submit_answer(v_learner_id, v_question_id, '1/2', v_submission_key);
+
+  if v_attempt_id is null or v_replayed_attempt_id <> v_attempt_id then
+    raise exception 'Retry with the same submission key did not return the original Attempt';
+  end if;
+
+  select count(*) into v_attempt_count
+  from public.attempts
+  where learner_id = v_learner_id and submission_key = v_submission_key;
+
+  if v_attempt_count <> 1 then
+    raise exception 'Retry created more than one Attempt for a rendered question';
+  end if;
+
+  begin
+    perform * from public.mb_submit_answer(
+      v_learner_id, v_question_id, '1/3', v_submission_key
+    );
+    raise exception 'Submission key was accepted for a different selected answer';
+  exception
+    when raise_exception then
+      if sqlerrm = 'Submission key was accepted for a different selected answer' then raise; end if;
+      if position('already used for a different answer' in sqlerrm) = 0 then raise; end if;
+  end;
+
+  select attempt_id into v_new_attempt_id
+  from public.mb_submit_answer(v_learner_id, v_question_id, '1/3', gen_random_uuid());
+
+  if v_new_attempt_id is null or v_new_attempt_id = v_attempt_id then
+    raise exception 'A new submission key did not create a distinct later Attempt';
+  end if;
+
+  select count(*) into v_attempt_count
+  from public.attempts
+  where learner_id = v_learner_id and question_id = v_question_id;
+
+  if v_attempt_count <> 2 then
+    raise exception 'A later intentional attempt was not preserved in Attempt history';
   end if;
 
   -- Idle learner sessions expire after the inactivity window.
