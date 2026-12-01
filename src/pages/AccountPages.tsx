@@ -6,8 +6,16 @@ import "./AccountPages.css";
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const [offline,setOffline]=useState(()=>typeof navigator!=="undefined"&&!navigator.onLine);
+  useEffect(()=>{
+    const update=()=>setOffline(!navigator.onLine);
+    window.addEventListener("online",update);
+    window.addEventListener("offline",update);
+    return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
+  },[]);
   return <main className="account-page">
     <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
+    {offline&&<p className="account-offline-banner" role="status">You’re offline. Reconnect before changing account details or submitting learning activity.</p>}
     <section className="account-card">
       <p className="account-eyebrow">MATHSBRIDGE CAREGIVER</p>
       <h1>{title}</h1><p className="account-subtitle">{subtitle}</p>
