@@ -109,8 +109,9 @@ export async function signOut() {
   saveSession(null);
 }
 
-export async function acceptPrivacyNotice() {
+export async function acceptPrivacyNotice(guardianAttested: boolean) {
   ensureOnline();
+  if (guardianAttested !== true) throw new Error("Confirm that you are an adult parent or legal guardian to continue.");
   const session = await freshSession();
   if (!session) throw new Error("Please sign in again.");
   const { url, key } = configuration();
@@ -121,7 +122,7 @@ export async function acceptPrivacyNotice() {
       Authorization: `Bearer ${session.access_token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ p_notice_version: "mathsbridge-privacy-notice-v1" }),
+    body: JSON.stringify({ p_notice_version: "mathsbridge-privacy-notice-v1", p_guardian_attested: true }),
   });
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
