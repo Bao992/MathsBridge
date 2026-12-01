@@ -1,5 +1,6 @@
 -- Prove learner creation rolls back if caregiver-link creation fails.
--- Run after all migrations against a disposable database. The transaction is rolled back.
+-- Run as the database owner against a disposable database.
+-- The surrounding transaction is rolled back; no persistent test data remains.
 
 BEGIN;
 
@@ -17,7 +18,7 @@ BEGIN
     v_caregiver, 'authenticated', 'authenticated',
     'pairing-atomicity-' || v_caregiver::text || '@example.invalid',
     '', now(), '{"provider":"email","providers":["email"]}'::jsonb,
-    '{"full_name":"Atomicity Test Guardian"}'::jsonb,
+    '{"full_name":"Atomicity Test Guardian","privacy_notice_accepted":"true"}'::jsonb,
     now(), now()
   );
 
@@ -29,40 +30,46 @@ BEGIN
 
   SELECT count(*) INTO v_before FROM public.learners;
 
-  CREATE FUNCTION public.mb_test_fail_pairing_link_insert()
-  RETURNS trigger
-  LANGUAGE plpgsql
-  AS $function$
-  BEGIN
-    RAISE EXCEPTION 'forced test failure during caregiver-link insert';
-  END;
-  $function$;
+  EXECUTE $ddl$
+    CREATE FUNCTION public.mb_test_fail_pairing_link_insert()
+    RETURNS trigger
+    LANGUAGE plpgsql
+    AS $trigger$
+    BEGIN
+      RAISE EXCEPTION 'forced test failure during caregiver-link insert';
+    END;
+    $trigger$
+  $ddl$;
 
-  CREATE TRIGGER mb_test_fail_pairing_link_insert
+  EXECUTE $ddl$
+    CREATE TRIGGER mb_test_fail_pairing_link_insert
     BEFORE INSERT ON public.caregiver_learners
-    FOR EACH ROW EXECUTE FUNCTION public.mb_test_fail_pairing_link_insert();
+    FOR EACH ROW EXECUTE FUNCTION public.mb_test_fail_pairing_link_insert()
+  $ddl$;
 
-  EXECUTE 'SET LOCAL ROLE service_role';
   BEGIN
-    PERFORM * FROM public.mb_create_learner_pairing(
+    PERFORM *
+    FROM public.mb_create_learner_pairing(
       v_caregiver, 'Atomicity Test Learner', 4::smallint, repeat('a', 64)
     );
+
     RAISE EXCEPTION 'pairing creation unexpectedly succeeded';
   EXCEPTION
     WHEN raise_exception THEN
       IF SQLERRM = 'pairing creation unexpectedly succeeded' THEN
         RAISE;
       END IF;
-      IF position('forced test failure' in SQLERRM) = 0 THEN
+
+      IF position('forced test failure' IN SQLERRM) = 0 THEN
         RAISE EXCEPTION 'unexpected pairing failure: %', SQLERRM;
       END IF;
   END;
-  EXECUTE 'RESET ROLE';
 
-  DROP TRIGGER mb_test_fail_pairing_link_insert ON public.caregiver_learners;
-  DROP FUNCTION public.mb_test_fail_pairing_link_insert();
+  EXECUTE 'DROP TRIGGER mb_test_fail_pairing_link_insert ON public.caregiver_learners';
+  EXECUTE 'DROP FUNCTION public.mb_test_fail_pairing_link_insert()';
 
   SELECT count(*) INTO v_after FROM public.learners;
+
   IF v_after <> v_before THEN
     RAISE EXCEPTION 'failed pairing left an orphan learner (before %, after %)', v_before, v_after;
   END IF;
