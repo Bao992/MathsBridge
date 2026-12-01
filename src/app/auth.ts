@@ -7,6 +7,7 @@ export interface AuthSession {
   refresh_token: string;
   expires_at?: number;
   user: { id: string; email?: string };
+  consent_accepted?: boolean;
 }
 
 function configuration() {
@@ -85,7 +86,7 @@ export async function acceptPrivacyNotice() {
     const result = await response.json().catch(() => ({}));
     throw new Error(result.message || result.error || "We could not record your acceptance. Please try again.");
   }
-  sessionStorage.setItem("mathsbridge-consent-accepted", "true");
+  saveSession({ ...session, consent_accepted: true });
 }
 
 export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T> {
