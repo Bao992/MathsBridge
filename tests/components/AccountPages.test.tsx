@@ -54,7 +54,9 @@ describe("Caregiver learner management", () => {
     vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
       requests.push(payload);
-      const data = payload.action === "caregiver.learners"
+      const data = payload.action === "caregiver.consentStatus"
+        ? { accepted: true }
+        : payload.action === "caregiver.learners"
         ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4 }] }
         : payload.action === "caregiver.progress"
           ? { learners: [{ learner_id: "learner-1", display_name: "Test learner", grade: 4, total_attempts: 5, correct_attempts: 4, accuracy_percent: 80, last_activity: null }] }
@@ -271,5 +273,40 @@ describe("Caregiver signup consent lifecycle", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain("/auth/v1/signup");
     expect(sessionStorage.getItem("mathsbridge-caregiver-session-v1")).toBeNull();
+  });
+});
+
+
+describe("Server-authoritative consent", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it("does not trust a stale browser consent flag when the server says acceptance is missing", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
+      access_token: "test-access-token",
+      refresh_token: "test-refresh-token",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "caregiver-1", email: "caregiver@example.test" },
+      consent_accepted: true,
+    }));
+    const requests: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      requests.push(payload);
+      return new Response(JSON.stringify({ accepted: false }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByRole("heading", { name: "Privacy Notice acceptance required" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Add a learner" })).toBeNull();
+    expect(requests).toHaveLength(1);
+    expect(requests[0].action).toBe("caregiver.consentStatus");
   });
 });
