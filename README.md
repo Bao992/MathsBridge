@@ -4,14 +4,15 @@ MathsBridge is a multilingual Mathematics learning platform for Grades 4–7, be
 
 ## Repository status
 
-The repository contains the Phase 1 responsive web foundation and an in-progress Supabase backend/security implementation.
+The repository contains the approved responsive welcome experience, caregiver account screens, learner pairing and access screens, a learner topic/lesson/practice workspace, and an in-progress Supabase backend/security implementation.
 
-- The current frontend foundation implements the approved S1 welcome screen and basic client-side route fallback.
+- Caregivers can register, log in, explicitly accept the current Privacy Notice, create learner profiles, and generate one-time pairing details.
+- Learners can pair a device or log in with a learner profile ID and PIN, then browse published topics, lessons and practice questions.
 - Supabase migrations define the learning, caregiver, learner-session, pairing, and access-control data model.
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
 - Security remediation is being reviewed in the `security/remediation` branch and its draft pull request.
 
-This is not yet a production-ready release. The complete caregiver sign-up → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The new consent migration records acceptance through an authenticated RPC and a private receipt; the frontend acceptance screen and end-to-end verification remain outstanding. Signup metadata is not treated as proof of consent. The local Supabase Auth service previously returned HTTP 504 during signup testing.
+This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are now implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent.
 
 ## Local setup
 
@@ -49,11 +50,11 @@ The local Supabase stack can be started with `npx supabase start` when Docker De
 - Practice question answer keys and explanations are restricted from browser roles; answer submission uses a trusted database function.
 - The legacy pairing redemption RPC is removed by migration `20261201120000_remove_legacy_pairing_rpc.sql`.
 - Migration `20261201130000_server_recorded_privacy_consent.sql` adds an authenticated acceptance action and private consent receipts; see `docs/PRIVACY_CONSENT_IMPLEMENTATION.md`.
-- Local security assertions and five learner API smoke checks passed during remediation. CI also passed lint, type-check, unit tests and production build on the initial remediation commit. The latest consent changes are being rechecked. These checks do not replace full integration, deployment, or independent security review.
+- Local security assertions and five learner API smoke checks passed during remediation. GitHub Actions passed lint, type-check, unit tests and production build for the current frontend implementation. These checks do not replace full integration, deployment, or independent security review.
 
-## Phase 1 routing boundary
+## Application routes
 
-Routing uses the browser History API; no routing package is installed. Internal links call `history.pushState`, and back/forward updates from `popstate`. Vite serves the app entry point for direct route loads and refreshes during local development and preview. S1 is the only implemented screen: the approved `/sign-up` and `/login` destinations retain their URL and display S1 as the Phase 1 fallback until those later-phase screens are implemented. Other unknown paths use the same fallback without invented copy. A production static host must be configured to serve `index.html` for app paths; deployment and auth route guards are outside Phase 1.
+Routing uses the browser History API; no routing package is installed. Implemented routes are `/` (welcome), `/sign-up` (caregiver registration and Privacy Notice), `/login` (caregiver login), `/caregiver` (caregiver dashboard and learner pairing creation), and `/learner` (learner pairing, PIN login, topics, lessons and practice). Other unknown paths return to the welcome screen. A production static host must be configured to serve `index.html` for app paths.
 
 ## Design tokens and accessibility
 
