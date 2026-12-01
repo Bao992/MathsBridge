@@ -51,6 +51,7 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 }
 
 export async function signUp(email: string, password: string, fullName: string) {
+  ensureOnline();
   let result: { access_token?: string; refresh_token?: string; expires_at?: number; expires_in?: number; user: AuthSession["user"] };
   try {
     const redirectTo = `${window.location.origin}/auth/callback`;
