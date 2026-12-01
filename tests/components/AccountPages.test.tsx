@@ -10,6 +10,8 @@ describe("Account access screens", () => {
     expect(screen.getByRole("heading", { name: "Create your caregiver account" })).toBeTruthy();
     expect(screen.getByLabelText("Full name")).toBeTruthy();
     expect(screen.getByLabelText("Email address")).toBeTruthy();
+    expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner.")).toBeTruthy();
     expect(screen.getByText("mathsbridge-privacy-notice-v1")).toBeTruthy();
     expect(screen.getByLabelText("I have read the Privacy Notice.")).toBeTruthy();
     expect(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account.")).toBeTruthy();
