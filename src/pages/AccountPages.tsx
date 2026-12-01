@@ -173,7 +173,7 @@ export function CaregiverPage() {
   }
   async function resetLearnerPin(learnerId:string) {
     const pin=resetPins[learnerId] ?? "";
-    if(!/^\\d{4}$/.test(pin)) { setError("Enter a new four-digit learner PIN."); return; }
+    if(!/^[0-9]{4}$/.test(pin)) { setError("Enter a new four-digit learner PIN."); return; }
     setBusy(true); setError(""); setControlMessage("");
     try {
       await learnerApi({action:"caregiver.resetLearnerPin",learnerId,pin});
