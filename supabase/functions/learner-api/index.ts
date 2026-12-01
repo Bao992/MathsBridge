@@ -316,7 +316,8 @@ Deno.serve(async (req) => {
     if (action === 'learner.submitAnswer') {
       const learner = await learnerSession(req);
       if (!validUuid(body.questionId) || typeof body.selectedOption !== 'string' || body.selectedOption.length > 100) return fail('Invalid answer');
-      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption });
+      if (!validUuid(body.submissionKey)) return fail('Invalid answer submission key');
+      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption, p_submission_key: body.submissionKey });
       return json(200, { result: rows[0] });
     }
 
