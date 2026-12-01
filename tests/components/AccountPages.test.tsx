@@ -37,6 +37,8 @@ describe("Caregiver learner management", () => {
   });
 
   it("loads linked learner progress and exposes safe account controls", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
     sessionStorage.setItem("mathsbridge-caregiver-session-v1", JSON.stringify({
       access_token: "test-access-token",
       refresh_token: "test-refresh-token",
