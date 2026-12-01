@@ -13,9 +13,11 @@
 - Removal of the legacy pairing redemption RPC.
 - Regression assertions for sensitive table columns, RPC permissions, pairing RPC signatures, and private consent receipt access.
 - Authenticated Privacy Notice acceptance RPC with a private append-only receipt; signup metadata is no longer used to populate consent fields.
-- Caregiver registration, login, explicit consent acceptance, learner creation and pairing-code screens.
+- Caregiver registration, login, password recovery, explicit consent acceptance, learner creation and pairing-code screens.
 - Learner device pairing, PIN login, topic/lesson browsing, practice-answer submission, progress summaries, at-home activities, and lesson feedback.
-- Caregiver linked-learner list, practice progress, PIN reset and unlink controls.
+- Caregiver linked-learner list, overall and topic-level practice progress, at-home support activities, PIN reset and unlink controls.
+- Learner topic progress, at-home activities, lesson feedback and refresh-after-answer progress updates.
+- Authenticated consent-status lookup so returning caregivers do not have to record duplicate acceptance receipts.
 - Caregiver and learner credentials are isolated at the frontend API boundary; learner actions send only the scoped learner-session token.
 
 ## Verification recorded
@@ -31,11 +33,12 @@
 ## Outstanding verification and release blockers
 
 1. **Full auth and pairing journey:** not verified. Local Supabase Auth returned HTTP 504 during caregiver signup. Retest caregiver signup, learner creation, pairing redemption, learner login, logout, and caregiver/learner access boundaries once the local Auth service is healthy.
-2. **Consent UI and verification:** the database now records acceptance only through an authenticated RPC and stores a private receipt. The frontend must display the exact current notice and call the RPC only after an explicit acceptance action. Test that forged signup metadata cannot create a receipt and that learner creation is blocked without one.
-3. **Content readiness:** starter content is intentionally Draft. A qualified Sepedi educator and Mathematics/CAPS reviewer must approve the translations and curriculum alignment before content is published to learners.
-4. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
-5. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
-6. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
+2. **Consent UI and verification:** the database records acceptance only through an authenticated RPC and stores a private receipt. Returning caregivers can retrieve current acceptance status through an authenticated server action. Test that forged signup metadata cannot create a receipt and that learner creation is blocked without one.
+3. **Password recovery:** verify Supabase email delivery, redirect allow-list behavior, expired recovery links, and password update with the local and development Auth configurations.
+4. **Content readiness:** starter content is intentionally Draft. A qualified Sepedi educator and Mathematics/CAPS reviewer must approve the translations and curriculum alignment before content is published to learners.
+5. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
+6. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
+7. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
 
 ## Safety boundary
 
