@@ -2,7 +2,7 @@
 
 **Status:** Blocking review item; no database operation is authorised by this document.
 
-## Migration-history conflict
+## Migration-history reconciliation
 
 The local Docker database report from 1 December 2026 records fourteen migrations as applied. In particular:
 
@@ -11,7 +11,7 @@ The local Docker database report from 1 December 2026 records fourteen migration
 | 20261201130000 | enable_pgtap.sql |
 | 20261201140000 | browser_role_acl_hardening.sql |
 
-The security/remediation branch contains different SQL at those same versions. The local and remote ledgers therefore cannot safely be reconciled by version number alone.
+The original review flagged a possible content mismatch at those versions. The proposal branch now includes the local pgtap and browser ACL migration files at those versions. Because the files are currently untracked in the user's local working tree, compare their exact contents before pulling or checking out this branch; do not overwrite local files blindly.
 
 The uploaded local migration archive contains pending versions 1500-1900. The five pending files were tested unchanged in disposable CI branch [PR #5](https://github.com/Bao992/MathsBridge/pull/5), run [46708369331](https://github.com/Bao992/MathsBridge/actions/runs/46708369331). The exact-chain run completed successfully: all migrations applied to a clean isolated Supabase database, configured database security assertions passed, and application checks passed (dependency audit, lint, type-check, unit tests and production build).
 
@@ -29,7 +29,7 @@ Review of the exact pending SQL identified an avoidable intermediate weakness:
 
 If migrations are applied sequentially while the application/API remains available, the database can temporarily accept an ordinary consent receipt and permit learner creation before 1700/1800 complete. A final-state test after all migrations cannot detect that transition gap.
 
-## Proposed forward-only correction
+## Initial transition-gap proposal (superseded by the aligned sequence below)
 
 A separate proposal branch, proposal/phase2-consent-transition-hardening, was created from the exact-chain validation branch. It modifies only still-pending consent migrations:
 
@@ -43,7 +43,7 @@ A separate proposal branch, proposal/phase2-consent-transition-hardening, was cr
 
 The final security assertion was strengthened to check that the legacy one-argument RPC is absent, the two-argument attested RPC exists and rejects non-true attestation, and the receipt column is NOT NULL.
 
-This proposal is not yet validated by CI. It is not approved for local or hosted application.
+This initial variant was not merged or applied. Its changes to migrations 1500/1600 were reverted to the exact uploaded local sequence, and the final guardian-consent invariant was moved to migration 2400. The aligned sequence is documented below.
 
 ## Required safeguards
 
@@ -60,15 +60,15 @@ This proposal is not yet validated by CI. It is not approved for local or hosted
 - PR #3: ACL and guardian-consent hardening proposal, draft.
 - PR #4: adapted disposable migration validation, draft, do not merge.
 - PR #5: exact uploaded local migration validation, draft, do not merge.
-- Proposal branch: initial consent transition hardened and final-state regression assertions strengthened; awaiting CI.
+- Proposal branch: local migration history aligned through 2600; token-specific learner logout wired through the Edge Function; CI run #370 passed on the integration commit.
 
 ## Next verification sequence
 
-1. Run full CI against the hardened proposal branch.
-2. Add/execute focused tests for explicit guardian consent, false/null rejection, legacy RPC absence, signup metadata non-consent, and learner creation blocked without an attested receipt.
-3. Review the local DB ledger and actual local pending file contents again before any local application.
-4. Complete the seven PRD edge-case mappings and endpoint-level tests.
-5. Only after these gates, prepare an integration PR with the user's actual local branch as its base.
+1. Require a successful CI run on the exact final proposal head.
+2. Compare the local applied migration files and local working-tree status before checkout; do not overwrite untracked files.
+3. Keep the app and learner API unavailable while the full migration sequence is applied, then run final-state assertions before enabling traffic.
+4. Complete the remaining seven PRD edge-case gaps documented in PHASE2_PRD_EDGE_CASE_TRACEABILITY.md.
+5. Obtain the required privacy, safeguarding, hosting-region, Sepedi and Mathematics/CAPS reviews before production release.
 
 
 ## Local migration sequence alignment — 2 December 2026
