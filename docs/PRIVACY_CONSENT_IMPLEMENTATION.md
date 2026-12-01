@@ -10,8 +10,8 @@ Supabase Auth `raw_user_meta_data` is supplied by the signup client and is user-
 
 1. Display the complete Privacy Notice and its current version identifier.
 2. Require an explicit, unambiguous acceptance action before learner information can be created or paired.
-3. After caregiver authentication, call the authenticated RPC `mb_accept_privacy_notice` with the exact current notice identifier.
-4. The database derives the caregiver identity from `auth.uid()`; the caller cannot submit a different caregiver ID or timestamp.
+3. Require an explicit confirmation that the signed-in caregiver is at least 18 and is the parent or legal guardian responsible for the learner. After caregiver authentication, call the authenticated RPC `mb_accept_privacy_notice` with the exact current notice identifier and the guardian-attestation boolean.
+4. The database derives the caregiver identity from `auth.uid()`, requires the guardian-attestation boolean to be true, and records that attestation with the receipt; the caller cannot submit a different caregiver ID or timestamp.
 5. The database records an append-only receipt in the private schema and updates the caregiver's current consent fields.
 6. Learner creation checks the private receipt for the current notice version. Signup metadata alone cannot satisfy this check.
 
@@ -20,7 +20,7 @@ Supabase Auth `raw_user_meta_data` is supplied by the signup client and is user-
 - The UI must not pre-check the acceptance control or call the RPC merely because signup succeeded.
 - A successful RPC call is evidence that the authenticated account invoked the acceptance action; it is not proof of a person's legal identity or a substitute for legal review of the notice.
 - The application must show the exact notice associated with `mathsbridge-privacy-notice-v1`. If the notice text changes materially, issue a new version identifier and require fresh acceptance.
-- The current frontend has not yet implemented signup, notice display, or the acceptance screen. This migration establishes the database enforcement contract; it does not claim the complete user journey is implemented.
+- The frontend displays the same versioned notice at signup and after email-confirmation login. If signup requires email confirmation, the caregiver must re-confirm adult parent/legal-guardian status and notice acceptance after signing in. The backend records the attestation and notice version in the private receipt.
 - Apply this migration only to the local/development database after review. Do not run it against the production-reserved project.
 
 ## Verification required
