@@ -1,7 +1,7 @@
 -- Final consent and learner ACL invariants.
 -- Run after all migrations on a disposable database.
 
-DO $
+DO $$
 DECLARE
   v_signup_definition text;
   v_accept_definition text;
@@ -72,10 +72,10 @@ BEGIN
     RAISE EXCEPTION 'Authenticated browser role lost permitted learner profile updates';
   END IF;
 END;
-$;
+$$;
 
 -- Answer submission idempotency must use the existing Attempt entity.
-DO $
+DO $$
 DECLARE
   v_submission_key_exists boolean;
   v_unique_index_exists boolean;
@@ -120,13 +120,13 @@ BEGIN
     RAISE EXCEPTION 'Answer RPC execution privileges are not service-role only';
   END IF;
 END;
-$;
+$$;
 
 -- PIN hashes, session-token digests and pairing-code digests must never be
 -- readable by browser roles. These assertions deliberately do not prescribe
 -- hash algorithms, parameters or encodings.
 
-DO $
+DO $$
 DECLARE
   v_role text;
 BEGIN
@@ -144,4 +144,4 @@ BEGIN
     END IF;
   END LOOP;
 END;
-$;
+$$;
