@@ -5,7 +5,6 @@ describe("offline request protection", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
-    sessionStorage.clear();
   });
 
   it("does not send caregiver login requests while offline", async () => {
