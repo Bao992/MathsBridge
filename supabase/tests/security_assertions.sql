@@ -1,0 +1,53 @@
+-- Run after all migrations in a disposable Supabase database.
+-- Plain SQL assertions intentionally fail the script if an access boundary regresses.
+do $$
+declare fn text;
+begin
+  if has_column_privilege('anon','public.learners','pin_hash','SELECT')
+    or has_column_privilege('authenticated','public.learners','pin_hash','SELECT') then
+    raise exception 'PIN hash is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.learners','learner_session_token_hash','SELECT')
+    or has_column_privilege('authenticated','public.learners','learner_session_token_hash','SELECT') then
+    raise exception 'Learner session digest is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.caregiver_learners','pairing_code_digest','SELECT')
+    or has_column_privilege('authenticated','public.caregiver_learners','pairing_code_digest','SELECT') then
+    raise exception 'Pairing digest is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.practice_questions','correct_option','SELECT')
+    or has_column_privilege('authenticated','public.practice_questions','correct_option','SELECT') then
+    raise exception 'Correct answer is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.practice_questions','explanation','SELECT')
+    or has_column_privilege('authenticated','public.practice_questions','explanation','SELECT') then
+    raise exception 'Question explanation is readable before answer submission';
+  end if;
+  foreach fn in array array[
+    'public.mb_redeem_pairing_session(text,text,text)',
+    'public.mb_issue_learner_session(uuid,text)',
+    'public.mb_validate_learner_session(text)',
+    'public.mb_submit_answer(uuid,uuid,text)',
+    'public.mb_submit_lesson_feedback(uuid,uuid,text,text)',
+    'public.mb_get_learner_auth(uuid)',
+    'public.mb_learner_lessons(uuid,uuid)',
+    'public.mb_learner_questions(uuid,uuid)',
+    'public.mb_learner_progress(uuid)',
+    'public.mb_learner_home_activities(uuid)',
+    'public.mb_caregiver_learner_progress(uuid)',
+    'public.mb_caregiver_topic_progress(uuid)',
+    'public.mb_caregiver_home_activities(uuid)',
+    'public.mb_caregiver_reset_learner_pin(uuid,uuid,text)',
+    'public.mb_caregiver_unlink_learner(uuid,uuid)',
+    'public.mb_content_release_readiness()',
+    'public.mb_publish_topic(uuid)'
+  ] loop
+    if has_function_privilege('anon',fn,'EXECUTE')
+      or has_function_privilege('authenticated',fn,'EXECUTE') then
+      raise exception 'Browser role can execute protected function %',fn;
+    end if;
+    if not has_function_privilege('service_role',fn,'EXECUTE') then
+      raise exception 'service_role cannot execute required function %',fn;
+    end if;
+  end loop;
+end $$;
