@@ -27,7 +27,7 @@ The public frontend needs only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 - `caregiver.learners`, `caregiver.progress`, `caregiver.createLearner`, `caregiver.resetLearnerPin`, `caregiver.unlinkLearner` — require a valid Supabase caregiver access token; learner creation additionally requires recorded privacy-notice consent.
 - `learner.redeemPairing` — redeems an 8-character one-use code, sets an Argon2id PIN hash and returns a one-time opaque session token.
 - `learner.login` — verifies a learner PIN and issues a new opaque session token.
-- `learner.me`, `learner.logout`, `learner.topics`, `learner.lessons`, `learner.questions`, `learner.submitAnswer`, `learner.submitFeedback` — require the opaque learner token.
+- `learner.me`, `learner.logout`, `learner.topics`, `learner.lessons`, `learner.questions`, `learner.progress`, `learner.homeActivities`, `learner.submitAnswer`, `learner.submitFeedback` — require the opaque learner token.
 
 The browser stores the opaque learner token and profile in `sessionStorage` for the current tab session. A new browser session requires the learner to sign in again. Caregiver bearer credentials are sent only with caregiver actions; learner actions send only the scoped learner-session token. The function returns question explanations but never selects or returns `correct_option`.
 
