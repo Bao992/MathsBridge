@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - security/remediation
+      - phase2/acl-consent-hardening
   pull_request:
     branches:
       - main
+      - security/remediation
 
 permissions:
   contents: read
@@ -53,6 +55,9 @@ jobs:
           --set ON_ERROR_STOP=1
           --file supabase/tests/security_assertions.sql
           --file supabase/tests/guardian_consent_behavior.sql
+          --file supabase/tests/learner_update_acl_assertions.sql
+          --file supabase/tests/phase2_final_security_invariants.sql
+          --file supabase/tests/pairing_atomicity_assertions.sql
 
       - name: Stop isolated Supabase database
         if: always()
