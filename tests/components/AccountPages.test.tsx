@@ -19,6 +19,7 @@ describe("Account access screens", () => {
     render(<BrowserRouter><LoginPage /></BrowserRouter>);
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Forgot password?" })).toBeTruthy();
   });
 
   it("shows learner pairing and learner login modes", () => {
