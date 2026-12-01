@@ -437,7 +437,20 @@ export function LearnerAccessPage() {
   }
   async function openLesson(lessonId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
-    try { const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId}); setQuestions(result.questions); }
+    try {
+      const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId});
+      if(result.questions.length===0) {
+        // Distinguish a published lesson with no questions from a topic archived
+        // after the learner opened its previous page.
+        const current=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId:selectedTopic});
+        if(!current.lessons.some(lesson=>lesson.id===lessonId)) {
+          setSelectedTopic(""); setLessons([]); setSelectedLesson(""); setQuestions([]);
+          setError("This lesson is no longer available.");
+          return;
+        }
+      }
+      setQuestions(result.questions);
+    }
     catch(e) { setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice."); }
   }
   async function answer(questionId:string,option:string) {
