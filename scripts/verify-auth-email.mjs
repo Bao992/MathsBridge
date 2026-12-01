@@ -39,7 +39,7 @@ async function waitForMessage(subject) {
 }
 
 function verificationUrl(message) {
-  const urls = [...message.matchAll(/https?:\\/\\/[^\\s"'<>]+/g)]
+  const urls = [...message.matchAll(/https?:\/\/[^\s"'<>]+/g)]
     .map((match) => match[0].replaceAll("&amp;", "&").replace(/[),]+$/, ""));
   const found = urls.find((url) => url.includes("/auth/v1/verify"));
   if (!found) throw new Error("Mailpit message did not contain a Supabase verification URL.");
