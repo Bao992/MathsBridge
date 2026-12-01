@@ -175,19 +175,27 @@ describe("Learner edge-case feedback", () => {
 
   it("shows the exact offline lesson message and does not submit an attempt", async () => {
     prepareLearner();
-    vi.stubGlobal("navigator", { onLine: false });
+    const network = { onLine: true };
+    vi.stubGlobal("navigator", network);
     const requests: Array<Record<string, unknown>> = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
       requests.push(payload);
-      return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), {
-        status: 200, headers: { "Content-Type": "application/json" },
-      });
+      const data = payload.action === "learner.topics"
+        ? { topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }
+        : payload.action === "learner.progress" ? { topics: [] }
+        : payload.action === "learner.homeActivities" ? { activities: [] }
+        : payload.action === "learner.lessons"
+          ? { lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }
+          : { questions: [] };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
     }));
 
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }).catch(() => screen.getByRole("button", { name: /Fractions/ })));
+    expect(await screen.findByRole("button", { name: /Karolwana/ })).toBeTruthy();
+    network.onLine = false;
+    fireEvent.click(screen.getByRole("button", { name: /Karolwana/ }));
     expect(await screen.findByText("You’re offline. Reconnect to load this lesson.")).toBeTruthy();
     expect(requests.some(item => item.action === "learner.submitAnswer")).toBe(false);
   });
