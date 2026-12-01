@@ -70,7 +70,7 @@ export async function signIn(email: string, password: string) {
   try {
     result = await authRequest("token?grant_type=password", { email, password });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("not configured")) throw error;
+    if (error instanceof Error && (error.message.includes("not configured") || error.message.includes("offline"))) throw error;
     throw new Error("Email or password is incorrect.", { cause: error });
   }
   saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
