@@ -65,3 +65,22 @@ BEGIN
   END IF;
 END;
 $$;
+
+-- Consent must be recorded through the authenticated action, not signup metadata.
+DO $$
+BEGIN
+  IF has_schema_privilege('authenticated', 'private', 'USAGE')
+    OR has_table_privilege('anon', 'private.caregiver_consent_receipts', 'SELECT')
+    OR has_table_privilege('authenticated', 'private.caregiver_consent_receipts', 'SELECT') THEN
+    RAISE EXCEPTION 'Consent receipts are exposed to browser roles';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.mb_accept_privacy_notice(text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Anonymous role can record caregiver consent';
+  END IF;
+
+  IF NOT has_function_privilege('authenticated', 'public.mb_accept_privacy_notice(text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Authenticated caregiver cannot record consent';
+  END IF;
+END;
+$$;
