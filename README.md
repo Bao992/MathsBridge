@@ -6,13 +6,13 @@ MathsBridge is a multilingual Mathematics learning platform for Grades 4–7, be
 
 The repository contains the approved responsive welcome experience, caregiver account screens, learner pairing and access screens, a learner topic/lesson/practice workspace, and an in-progress Supabase backend/security implementation.
 
-- Caregivers can register, log in, explicitly accept the current Privacy Notice, create learner profiles, and generate one-time pairing details.
-- Learners can pair a device or log in with a learner profile ID and PIN, then browse published topics, lessons and practice questions.
+- Caregivers can register, log in, explicitly accept the current Privacy Notice, create learner profiles, generate one-time pairing details, view learner practice progress, reset learner PINs, and unlink learners.
+- Learners can pair a device or log in with a learner profile ID and PIN, browse published topics and lessons, submit practice answers, review topic progress, explore at-home activities, and send lesson feedback.
 - Supabase migrations define the learning, caregiver, learner-session, pairing, and access-control data model.
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
 - Security remediation is being reviewed in the `security/remediation` branch and its draft pull request.
 
-This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are now implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent.
+This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent. Starter curriculum content is intentionally Draft and is not visible in the learner catalogue until reviewed and published by qualified Sepedi and Mathematics/CAPS reviewers.
 
 ## Local setup
 
