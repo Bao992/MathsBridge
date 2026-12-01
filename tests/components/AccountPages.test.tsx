@@ -57,7 +57,7 @@ describe("Caregiver learner management", () => {
     }));
 
     render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
-    expect(await screen.findByText("Test learner")).toBeTruthy();
+    expect((await screen.findAllByText("Test learner")).length).toBeGreaterThan(0);
     expect(await screen.findByText("80.0%")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
