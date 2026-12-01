@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
         p_pin_hash: pinHash,
         p_token_digest: await digest(sessionToken),
       });
-      if (!rows?.[0]) return fail('Pairing details are invalid, expired or temporarily locked.', 401);
+      if (!rows?.[0]) return fail('This code has expired or has already been used. Ask for a new code.', 401);
       return json(200, {
         learner: { learner_id: rows[0].learner_id, display_name: rows[0].display_name, grade: rows[0].grade },
         sessionToken,
