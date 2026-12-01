@@ -1,0 +1,33 @@
+# MathsBridge PRD edge-case traceability
+
+**Status:** Phase 2 review artifact. This matrix preserves the seven situations and exact user-facing copy from PRD v0.5, Section 6.2. It records current implementation evidence separately from automated-test evidence; a passing final-state CI run is not evidence that every edge case is covered.
+
+## Traceability matrix
+
+| ID | PRD situation | Required exact text | Required behaviour | Current implementation evidence | Automated coverage / gap |
+|---|---|---|---|---|---|
+| T-EDGE-1 | Internet drops while opening lesson | “You’re offline. Reconnect to load this lesson.” | Do not create partial lesson or attempt records. | Learner lesson/question reads are server-side RPCs; the frontend offline banner exists. A failed lesson request must remain a read failure and must not submit an attempt. | No dedicated offline-during-lesson integration test was identified in the current test tree. Add a frontend/network-failure test asserting exact copy, retry/reconnect behaviour, and zero attempt writes. |
+| T-EDGE-2 | User taps Check answer repeatedly | “Your answer has already been recorded.” | Accept only first submission for current question; disable button after submission. | `mb_submit_answer` takes a per-learner advisory transaction lock and checks the 20-per-10-minute rate limit. The inspected function inserts an attempt on each valid call; the lock serializes requests but does not itself deduplicate the same question. | **Blocking ambiguity/gap.** No test was identified that submits the same question twice and proves only one attempt is stored. PRD BR4 also says a learner may submit a new attempt, so clarify whether the rule is one submission per rendered question (idempotency key) or one lifetime attempt per learner/question before choosing a schema/API fix. Do not silently impose a unique learner/question constraint. |
+| T-EDGE-3 | Topic archived while old page is open | “This lesson is no longer available.” | Remove from lists and route to S5. | Lesson/question RPCs filter published topic and lesson status; an archived topic should no longer return lesson/question data. | No dedicated race test was identified for archive-after-load-before-next-request. Add a database/API test that changes topic status after lesson load and verifies subsequent read/submit is denied; add a UI test for exact copy and route to S5. |
+| T-EDGE-4 | Caregiver unlinks learner while S9 open | “You no longer have access to this learner.” | Recheck permission per request and clear learner data from view. | Caregiver progress/home-activity RPCs and learner session checks include active-link predicates; unlink revokes the learner session. | Existing `guardian_consent_behavior.sql` tests unlink/session revocation and unrelated-caregiver denial. It does not prove an already-open S9 view clears cached data or displays the exact message after a subsequent request. Add API/UI stale-view test. |
+| T-EDGE-5 | Published lesson has no questions | “Practice questions are not available for this lesson yet.” | Return option to S6; do not show broken question. | `learner.questions` returns a questions array; an empty result is possible when no published questions exist. | No explicit empty-question UI or integration test was identified. Add empty-array test, exact message assertion, and navigation back to S6. |
+| T-EDGE-6 | Feedback request fails | “Feedback wasn’t sent. Try again.” | Preserve category and note. | `learner.submitFeedback` validates category and note length and returns a generic error on request failure. | No test was identified for failed network/server submission preserving the selected category and note. Add component/API failure test and verify retry does not clear the form or create duplicate feedback. |
+| T-EDGE-7 | Pairing code expired/used | “This code has expired or has already been used. Ask for a new code.” | Do not create a link. | `mb_redeem_pairing_session` rejects expired/consumed pairing rows; successful redemption clears the stored digest and expiry. | Existing `guardian_consent_behavior.sql` verifies successful redemption consumes the digest and validates lockout behaviour. Add explicit second-redemption and expired-code assertions verifying zero additional learner sessions/links and exact API copy. |
+
+## Phase 2 implementation notes
+
+1. The current CI suite passed on the proposal branch, but it does not close all seven PRD edge cases. Keep this matrix as a separate acceptance gate.
+2. T-EDGE-2 requires a product-rule reconciliation before implementation. The duplicate-tap protection should ideally distinguish a retry of the same submission from an intentional later attempt, while retaining the PRD's attempt-history model. No new entity is approved; do not add one.
+3. Preserve the nine approved data entities. Any idempotency design must first be evaluated against the existing Attempt entity and current schema.
+4. Keep the exact PRD messages; do not substitute generic errors where the PRD defines exact copy.
+5. Use fictional fixtures only. Do not run destructive resets or apply migrations to local/hosted databases as part of this review.
+
+## Acceptance closure checklist
+
+- [ ] T-EDGE-1 offline lesson-load test
+- [ ] T-EDGE-2 clarified rule, duplicate-submit protection and concurrency test
+- [ ] T-EDGE-3 archive-after-load test
+- [ ] T-EDGE-4 unlink-while-view-open API/UI test
+- [ ] T-EDGE-5 empty-question state test
+- [ ] T-EDGE-6 feedback-failure state-preservation test
+- [ ] T-EDGE-7 expired and second-use pairing tests
