@@ -99,7 +99,7 @@ export function CaregiverPage() {
   const [name,setName]=useState(""); const [grade,setGrade]=useState("4");
   const [pairing,setPairing]=useState<Pairing|null>(null); const [learners,setLearners]=useState<Learner[]>([]);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  const [consentAccepted,setConsentAccepted]=useState(false);
+  const [consentAccepted,setConsentAccepted]=useState(session?.consent_accepted===true);
   useEffect(()=>{ if(!session) navigate("/login"); },[session,navigate]);
   useEffect(()=>{ if(session && consentAccepted) learnerApi<{learners:Learner[]}>({action:"caregiver.learners"}).then(result=>setLearners(result.learners)).catch(()=>undefined); },[session,consentAccepted]);
   if (!session) return null;
