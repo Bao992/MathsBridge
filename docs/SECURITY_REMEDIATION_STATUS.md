@@ -16,6 +16,7 @@
 - Caregiver registration with adult/guardian attestation, confirmed password, ten-character minimum and email verification; login, password recovery, explicit consent acceptance, learner creation and pairing-code screens.
 - Learner device pairing, PIN login, topic/lesson browsing, practice-answer submission, progress summaries, at-home activities, and lesson feedback.
 - Caregiver linked-learner list, overall and topic-level practice progress, at-home support activities, PIN reset and unlink controls.
+- Caregiver settings page with verified email-change request and privacy/data-retention information.
 - Learner topic progress, at-home activities, lesson feedback and refresh-after-answer progress updates.
 - Authenticated consent-status lookup so returning caregivers do not have to record duplicate acceptance receipts.
 - Caregiver and learner credentials are isolated at the frontend API boundary; learner actions send only the scoped learner-session token.
@@ -38,7 +39,8 @@
 4. **Content readiness:** starter content is intentionally Draft. A qualified Sepedi educator and Mathematics/CAPS reviewer must approve the translations and curriculum alignment before content is published to learners.
 5. **Consent legal review:** confirm the notice text, versioning, retention, withdrawal/re-consent policy, and age-appropriate caregiver requirements with the appropriate reviewer.
 6. **End-to-end authorization:** exercise caregiver ownership, active caregiver-learner links, unlinking, revoked sessions, PIN reset, expiry, and lockout behavior with integration tests.
-7. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
+7. **Account lifecycle:** implement and independently test caregiver account deletion, learner-data retention/deletion, and email-change confirmation lifecycle. Self-service deletion is deliberately not exposed until the retention policy and cascading deletion behavior are approved.
+8. **Production configuration:** review secrets, origins, rate-limit persistence, monitoring, backups, and deployment settings before any production rollout.
 
 ## Safety boundary
 
