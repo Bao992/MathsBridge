@@ -49,7 +49,7 @@ The local Supabase stack can be started with `npx supabase start` when Docker De
 - Learner PINs and session tokens are stored as hashes; pairing redemption is performed through service-role-only database functions.
 - Practice question answer keys and explanations are restricted from browser roles; answer submission uses a trusted database function.
 - The legacy pairing redemption RPC is removed by migration `20261201120000_remove_legacy_pairing_rpc.sql`.
-- Migration `20261201130000_server_recorded_privacy_consent.sql` adds an authenticated acceptance action and private consent receipts; see `docs/PRIVACY_CONSENT_IMPLEMENTATION.md`.
+- Migration `20261201130000_server_recorded_privacy_consent.sql` adds authenticated acceptance and private receipts. Migration `20261201150000_guardian_attestation_receipts.sql` requires and records the adult parent/legal-guardian attestation; see `docs/PRIVACY_CONSENT_IMPLEMENTATION.md`.
 - Local security assertions and five learner API smoke checks passed during remediation. GitHub Actions passed lint, type-check, unit tests and production build for the current frontend implementation. These checks do not replace full integration, deployment, or independent security review.
 
 ## Application routes
