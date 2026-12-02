@@ -38,7 +38,7 @@ begin
 
   insert into public.practice_questions(lesson_id,question_text,options,correct_option,explanation,status)
   select v_lesson,'A shape is divided into 4 equal parts. Three parts are shaded. Which fraction is shaded?','["1/4","2/4","3/4","4/3"]'::jsonb,'3/4','Three of the four equal parts are shaded, so the fraction is 3/4.','Draft'
-  where not exists(select 1 from public.practice_questions where lesson_id=v_lesson and question_text='A shape is divided into 4 equal parts. Three parts are shaded?');
+  where not exists(select 1 from public.practice_questions where lesson_id=v_lesson and question_text='A shape is divided into 4 equal parts. Three parts are shaded. Which fraction is shaded?');
 
   insert into public.practice_questions(lesson_id,question_text,options,correct_option,explanation,status)
   select v_lesson,'Which fraction is greater: 1/2 or 1/4?','["1/2","1/4","They are equal","Cannot tell"]'::jsonb,'1/2','One half is greater than one quarter because the same whole is divided into fewer equal parts.','Draft'
