@@ -21,7 +21,7 @@ async function post(path, body, extraHeaders = {}) {
   return data;
 }
 
-async function waitForMessage(subject, recipient) {
+async function waitForMessage(subject, recipient, requiredText = null) {
   const deadline = Date.now() + 45_000;
   while (Date.now() < deadline) {
     const response = await fetch(mailpit + "/api/v1/messages");
@@ -33,7 +33,7 @@ async function waitForMessage(subject, recipient) {
       if (!detailResponse.ok) continue;
       const detail = await detailResponse.json();
       const body = String(detail.Subject || "") + "\n" + String(detail.Text || "") + "\n" + String(detail.HTML || "");
-      if (body.toLowerCase().includes(subject.toLowerCase())) return body;
+      if (body.toLowerCase().includes(subject.toLowerCase()) && (!requiredText || body.toLowerCase().includes(requiredText.toLowerCase()))) return body;
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
@@ -114,8 +114,8 @@ const changeResponse = await fetch(api + "/auth/v1/user?redirect_to=" + redirect
 const changeResult = await changeResponse.json().catch(() => ({}));
 if (!changeResponse.ok) throw new Error("Email change request failed: HTTP " + changeResponse.status + " " + JSON.stringify(changeResult));
 
-const oldConfirmation = await waitForMessage("confirm", oldEmail);
-const newConfirmation = await waitForMessage("confirm", newEmail);
+const oldConfirmation = await waitForMessage("confirm", oldEmail, newEmail);
+const newConfirmation = await waitForMessage("confirm", newEmail, newEmail);
 const oldCallback = await followVerification(oldConfirmation, "http://localhost:5173/auth/callback");
 const newCallback = await followVerification(newConfirmation, "http://localhost:5173/auth/callback");
 
