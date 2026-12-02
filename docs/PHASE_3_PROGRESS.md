@@ -56,3 +56,27 @@ GitHub Actions run [46801627002](https://github.com/Bao992/MathsBridge/actions/r
 - Concurrent topic-archive/learner-read test: passed.
 
 This run validates the code at the recorded commit in an isolated CI environment. It did not modify the user's local or hosted database and is not production certification.
+
+## Follow-up acceptance work — 2 December 2026
+
+### Consent-status failure handling
+- Caregiver dashboard now fails closed when the server-side Privacy Notice receipt cannot be verified.
+- A temporary API/network failure no longer gets presented as if the caregiver has not accepted the notice.
+- Learner creation and learner-management data remain gated until the authoritative status check succeeds.
+- Added a retry action and a component acceptance test covering transient failure followed by successful verification.
+
+### Approved-screen visual inspection
+The six committed reference images under `docs/designs/` were retrieved and inspected directly:
+- **S2 (caregiver signup):** current form has the required guardian attestation and explicit privacy acceptance, but the implementation is denser than the reference and uses a generic caregiver shell rather than the reference's compact branded header and language control.
+- **S3 (learner overview):** reference calls for learner-specific cards, last-topic context and a primary learning action. The current caregiver dashboard exposes linked-learner management and aggregate progress, but does not yet present that card hierarchy. The action needs a safe, correctly scoped learner entry flow before it can be implemented as a real CTA.
+- **S10 (profile/settings):** current screen supports email changes and privacy information. The reference additionally shows a language pair and instruction-mode preferences with a save action. No persisted caregiver/learner preference schema or API exists in the current branch; these controls must not be rendered as editable until persistence and scope are defined.
+- **S11 (caregiver login):** authentication and recovery navigation are implemented; visual hierarchy and header treatment remain simpler than the reference.
+- **S12 (forgot password):** dedicated screen, generic privacy-safe response and reset email flow are implemented; visual layout remains simpler than the reference.
+- **M1 (logout confirmation):** confirmation/cancel behavior is implemented and covered by tests; visual treatment remains simpler than the reference modal.
+
+### Remaining Phase 3 acceptance gates
+1. Complete S2/S3/S10/S11/S12/M1 visual alignment with responsive browser screenshots at reference-sized viewports.
+2. Define and implement a persisted language/instruction preference model before adding editable settings controls.
+3. Define the safe learner-specific entry action and align S3 cards to actual supported flows.
+4. Re-run full CI on the latest commits and review the complete PR diff.
+5. Keep PR #7 draft and PR #6 unmerged until review and explicit approval. No hosted database mutation or deployment is authorised by this work.
