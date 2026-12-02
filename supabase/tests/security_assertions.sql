@@ -11,6 +11,16 @@ begin
     or has_column_privilege('authenticated','public.learners','learner_session_token_hash','SELECT') then
     raise exception 'Learner session digest is readable by a browser role';
   end if;
+  if has_column_privilege('anon','public.learners','learner_session_revoked_token_hash','SELECT')
+    or has_column_privilege('authenticated','public.learners','learner_session_revoked_token_hash','SELECT')
+    or has_column_privilege('anon','public.learners','learner_session_revocation_reason','SELECT')
+    or has_column_privilege('authenticated','public.learners','learner_session_revocation_reason','SELECT') then
+    raise exception 'Learner session revocation metadata is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.lesson_feedback','submission_key','SELECT')
+    or has_column_privilege('authenticated','public.lesson_feedback','submission_key','SELECT') then
+    raise exception 'Feedback idempotency key is readable by a browser role';
+  end if;
   if has_column_privilege('anon','public.caregiver_learners','pairing_code_digest','SELECT')
     or has_column_privilege('authenticated','public.caregiver_learners','pairing_code_digest','SELECT') then
     raise exception 'Pairing digest is readable by a browser role';
