@@ -28,10 +28,11 @@ begin
     'public.mb_create_learner_pairing(uuid,text,smallint,text)',
     'public.mb_issue_learner_session(uuid,text)',
     'public.mb_validate_learner_session(text)',
+    'public.mb_learner_session_failure(text)',
     'public.mb_record_pin_failure(uuid)',
     'public.mb_revoke_learner_session(uuid,text)',
     'public.mb_submit_answer(uuid,uuid,text,uuid)',
-    'public.mb_submit_lesson_feedback(uuid,uuid,text,text)',
+    'public.mb_submit_lesson_feedback(uuid,uuid,text,text,uuid)',
     'public.mb_get_learner_auth(uuid)',
     'public.mb_learner_lessons(uuid,uuid)',
     'public.mb_learner_questions(uuid,uuid)',
@@ -124,6 +125,15 @@ BEGIN
   END IF;
   IF to_regprocedure('public.mb_revoke_learner_session(uuid,text)') IS NULL THEN
     RAISE EXCEPTION 'Token-specific learner logout RPC is missing';
+  END IF;
+  IF to_regprocedure('public.mb_learner_session_failure(text)') IS NULL THEN
+    RAISE EXCEPTION 'Token-bound learner session failure diagnostic is missing';
+  END IF;
+  IF to_regprocedure('public.mb_submit_lesson_feedback(uuid,uuid,text,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy non-idempotent feedback RPC must not exist';
+  END IF;
+  IF to_regprocedure('public.mb_submit_lesson_feedback(uuid,uuid,text,text,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Idempotent feedback RPC is missing';
   END IF;
 END;
 $$;
