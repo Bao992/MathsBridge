@@ -49,7 +49,11 @@ This validates the recorded commit in an isolated CI environment. It did not mod
 
 - Complete a browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for this browser-level acceptance.
 - Define and implement a persisted language/instruction preference model before adding editable settings controls.
-- Align the S3 learner overview card hierarchy and last-topic context with the approved reference; the safe learner-specific sign-in handoff is now implemented and covered by a regression test.
+- S3 learner overview implementation: linked learner cards now show the latest topic (by `last_attempt_at`), last activity date, and practice accuracy, with a primary learner sign-in action and secondary PIN-reset/unlink controls. A regression test covers the displayed context and action hierarchy. Pending browser-level screenshot comparison against the reference.
+
+## Latest learner-overview implementation
+
+The isolated branch `phase3/learner-overview-acceptance` adds a caregiver learner overview card that combines the existing caregiver learner, aggregate progress, and topic-progress API responses. The most recent topic is selected by timestamp; no additional server action or database schema is introduced. Profile ID and account-management controls are behind a disclosure, while learner sign-in remains prominent and still requires the learner PIN. Regression coverage asserts topic context, last activity, accuracy, and the primary action. CI is required before this change can be considered accepted.
 
 ## Approved-screen visual inspection
 
