@@ -117,7 +117,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     fireEvent.change(screen.getByLabelText("Create a 4-digit PIN"), { target: { value: "1234" } });
     fireEvent.click(screen.getByRole("button", { name: "Pair learner device" }));
 
-    expect(await screen.findByText("Welcome, Lerato!")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Dumela, Lerato!" })).toBeTruthy();
     expect(sessionStorage.getItem("mathsbridge-learner-session")).toBe("l".repeat(64));
     expect(actions).toContain("caregiver.createLearner");
     expect(actions).toContain("learner.redeemPairing");
