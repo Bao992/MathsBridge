@@ -1,80 +1,66 @@
-# Phase 3 progress — caregiver authentication and profile shell
+# Phase 3 progress — caregiver authentication and learner overview
 
-**Status:** In progress. Work is isolated on `phase3/caregiver-auth-profile-shell`, based on the Phase 2 integration proposal. Draft PR: https://github.com/Bao992/MathsBridge/pull/7.
+**Current status:** Implementation and automated validation are complete for the current Phase 3 caregiver shell and learner overview. Real-user acceptance and visual comparison remain in progress. Work is isolated on the stacked branches below; neither pull request is merged.
 
-## Phase 3 scope
+- PR #7 — caregiver authentication/profile shell: https://github.com/Bao992/MathsBridge/pull/7
+- PR #8 — learner overview acceptance, stacked on PR #7: https://github.com/Bao992/MathsBridge/pull/8
 
-Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up and email verification, login, password reset, caregiver home/profile shell, settings, logout confirmation, and protected navigation.
+## Implemented scope
 
-## Existing implementation inspected
+- Caregiver signup with full name, email, password confirmation, adult/guardian attestation and explicit Privacy Notice acceptance.
+- Email confirmation callback, caregiver login, refresh handling, password recovery and password update.
+- Caregiver dashboard/settings, linked learner management, logout confirmation and protected navigation.
+- Server-authoritative consent checks and guardian attestation receipts.
+- Secure email-change callback handling with both-address confirmation.
+- Learner overview cards showing latest attempted topic, last activity and practice accuracy.
+- Learner-specific sign-in handoff remains PIN-protected; PIN reset, unlink and profile ID controls are secondary.
+- SPA fallback routing for direct navigation on Vercel.
 
-- Caregiver sign-up with full name, email, password confirmation, adult/guardian attestation and explicit Privacy Notice acceptance.
-- Email confirmation callback and authenticated caregiver session storage.
-- Password sign-in, refresh handling, recovery email and password update.
-- Caregiver dashboard with server-authoritative consent status and linked learner management.
-- Caregiver settings and verified email-change request.
-- Logout confirmation and local session cleanup.
-- Redirects from caregiver dashboard/settings when no caregiver session exists.
+## Automated validation — latest PR #8 head
 
-## Phase 3 work added in this branch
+Latest head: `79796c990e364c76e8473e9d16bc2116ed59c4b2`.
 
-- `tests/components/Phase3Acceptance.test.tsx`: acceptance tests for successful login, generic signup errors, email-change callback, generic login errors, password-reset privacy messaging, logout cancel/confirm, protected caregiver routes, and consent-status failure/retry.
-- `tests/unit/auth-lifecycle.test.ts`: coverage for email-change callback session refresh, secure two-step confirmation, and email-change redirect target.
-- `tests/components/AccountPages.test.tsx`: verifies the email-change request points back to the application callback.
-- `src/app/auth.ts`: accepts signup and final email-change session callbacks, and treats Supabase's first secure-email-change confirmation message as a pending step without creating a session.
-- `src/pages/AccountPages.tsx`: shows clear guidance to check the other inbox after the first email-change confirmation; it only routes to the caregiver dashboard after final confirmation. Consent verification fails closed and offers retry after a transient error.
-- `scripts/verify-auth-email.mjs`: isolated Auth/Mailpit integration test for signup confirmation, password recovery, and secure email change with confirmation messages delivered to both old and new addresses.
-- `.github/workflows/ci.yml`: enables CI for this Phase 3 branch and pull requests based on the Phase 2 proposal, including isolated Supabase Auth/Mailpit verification.
+GitHub Actions run [46841553051](https://github.com/Bao992/MathsBridge/actions/runs/46841553051) passed both required jobs:
+- Application: dependency audit, lint, TypeScript type-check, unit/component tests and production build.
+- Database/security: isolated clean database startup, all migrations, database security assertions, Supabase Auth confirmation/recovery/secure email-change tests, and concurrency tests for answer submissions and topic archive/learner reads.
 
-## Validation — caregiver shell branch
+This is automated validation against an isolated CI database. It is not production certification.
 
-GitHub Actions run [46827680255](https://github.com/Bao992/MathsBridge/actions/runs/46827680255) passed on the PR #7 head `62a91e9f0799ebd19536b25c25ae193f516c9ae3`. The follow-up learner-overview head has its own full validation recorded below.
+## Development backend and preview
 
-The latest commit includes a regression test for the learner-specific caregiver handoff: selecting a linked learner opens the learner login route with that profile ID prefilled while still requiring the learner PIN. It also covers the immediate-signup consent write occurring before the caregiver dashboard is mounted.
+- Supabase project `MathsBridge-Dev` (`dffcsmeewndzatxhfort`) is `ACTIVE_HEALTHY`.
+- All 27 repository migrations are recorded in the development project.
+- The `learner-api` Edge Function is deployed and active (version 1).
+- Function smoke tests confirmed CORS preflight succeeds, unauthenticated caregiver access returns 401, and unknown actions return 404.
+- Vercel project `mathsbridge` is linked to `Bao992/MathsBridge`.
+- Latest known preview deployment is READY at https://mathsbridge-git-phase3-learner-ove-5be8a4-bao-kekana-s-projects.vercel.app and was built from the latest PR #8 head.
+- Preview environment has the public Supabase URL and publishable/anon key; privileged service-role credentials are not exposed in the browser.
+- User configured the Edge Function-only `MATHSBRIDGE_PAIRING_PEPPER` and `APP_ORIGIN` secrets in Supabase. Supabase-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are not manually duplicated.
+- Live smoke tests confirmed the Edge Function is reachable and rejects unauthenticated caregiver requests as expected.
 
-- Dependency audit: passed with zero reported vulnerabilities.
-- ESLint: passed.
-- TypeScript type-check: passed.
-- Vitest unit/component tests: passed.
-- Production build: passed.
-- Clean migration application to an isolated Supabase database: passed.
-- All six database security/lifecycle assertion files: passed.
-- Supabase Auth signup confirmation, password recovery, and secure two-address email-change integration through Mailpit: passed.
-- Concurrent idempotent answer-submission test: passed.
-- Concurrent topic-archive/learner-read test: passed.
+## Real-user acceptance still required
 
-This validates the recorded commit in an isolated CI environment. It did not modify the user's local or hosted database and is not production certification.
+- One caregiver account exists in MathsBridge-Dev and is confirmed (`email_confirmed_at` is set). A subsequent manual login attempt showed “Email or password is incorrect”; the account/password combination still needs a successful user sign-in test.
+- A password-reset attempt hit Supabase's built-in email rate limit. Do not repeatedly request reset messages. The development email-confirmation setting has not yet been changed; the user was asked to switch off Confirm email in the MathsBridge-Dev Email provider for development testing only.
+- After the caregiver signs in, test authoritative privacy consent, caregiver dashboard, learner creation, pairing-code issue/redeem, four-digit learner PIN login, practice submission and caregiver progress.
+- Complete responsive browser screenshot comparison against S2, S3, S10, S11, S12 and M1. User screenshots confirm several routes render, but automated screenshot comparison is not yet complete.
+- S10 editable language/instruction-mode preferences remain out of v1 scope because the approved PRD does not define ownership, options or persistence. Do not add editable controls without an approved product change.
 
-## Remaining Phase 3 acceptance work
+## Visual and product acceptance notes
 
-- Complete one browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for browser-level acceptance. The S3 learner overview implementation is present, but its screenshot comparison remains outstanding.
-- The current PRD does not define editable language or instruction-mode preferences. These appear in the draft S10 design export, not in the approved v1 requirements. They remain excluded from implementation unless the product owner/facilitator approves a PRD change and defines preference ownership and persistence.
+- S2 signup contains guardian attestation and explicit privacy acceptance; visual density/header treatment still needs comparison.
+- S3 learner overview hierarchy and latest-topic context are implemented; screenshot comparison remains outstanding.
+- S10 supports email changes and privacy information; editable language/instruction preferences are excluded pending an approved PRD change.
+- S11 login and recovery navigation are implemented; visual comparison remains outstanding.
+- S12 has a dedicated privacy-safe password-reset flow; visual comparison remains outstanding.
+- M1 logout confirmation/cancel behavior is implemented and tested; visual comparison remains outstanding.
 
-## Latest learner-overview implementation
+## Safety and release gates
 
-The isolated branch `phase3/learner-overview-acceptance` adds a caregiver learner overview card that combines the existing caregiver learner, aggregate progress, and topic-progress API responses. The most recent topic is selected by timestamp; no additional server action or database schema is introduced. Profile ID and account-management controls are behind a disclosure, while learner sign-in remains prominent and still requires the learner PIN. Regression coverage asserts topic context, last activity, accuracy, and the primary action. Full application and isolated database/security CI passed on implementation commit `ee5c67c1783665de786dc8fae499b262c61053f1` and the later documentation-only head `81004bc7caed377b088d4cbc678c5ed971554e70`.
-
-## Approved-screen visual inspection
-
-The six committed reference images under `docs/designs/` were retrieved and inspected directly:
-- **S2 (caregiver signup):** current form has the required guardian attestation and explicit privacy acceptance, but the implementation is denser than the reference and uses a generic caregiver shell rather than the reference's compact branded header and language control.
-- **S3 (learner overview):** the learner-specific card hierarchy is now implemented on `phase3/learner-overview-acceptance`: latest topic, last activity, practice accuracy and a primary learner sign-in action. PIN-reset/unlink/profile controls are secondary. The sign-in route remains PIN-protected. Browser screenshot comparison is still outstanding.
-- **S10 (profile/settings):** current screen supports email changes and privacy information. The draft reference additionally shows language and instruction-mode controls, but these are not specified in the current PRD's S10 requirements. Do not add them to v1 without an approved PRD change; the existing account/privacy scope remains authoritative.
-- **S11 (caregiver login):** authentication and recovery navigation are implemented; visual hierarchy and header treatment remain simpler than the reference.
-- **S12 (forgot password):** dedicated screen, generic privacy-safe response and reset email flow are implemented; visual layout remains simpler than the reference.
-- **M1 (logout confirmation):** confirmation/cancel behavior is implemented and covered by tests; visual treatment remains simpler than the reference modal.
-
-## Explicitly out of scope until separately approved
-
-- Hosted/production database migrations or changes.
-- Deployment or merging.
-- Caregiver account deletion or learner-data deletion semantics. These remain blocked on approved retention, ownership and safeguarding policy.
-- Publishing starter content before qualified Sepedi and Mathematics/CAPS review.
-
-## Follow-up acceptance branch
-
-PR #8 (`phase3/learner-overview-acceptance`) is stacked on PR #7 and contains the S3 learner overview improvement and its regression coverage. Both required CI jobs passed on current PR head `4b3b6e59776c92cd20c1fd20d19078c9286166a3` in [run 46830997623](https://github.com/Bao992/MathsBridge/actions/runs/46830997623): application audit/lint/type-check/tests/build and isolated database migration/security/Auth/concurrency checks. The preceding documentation-only head `81004bc7caed377b088d4cbc678c5ed971554e70` passed in [run 46830481554](https://github.com/Bao992/MathsBridge/actions/runs/46830481554), and implementation commit `ee5c67c1783665de786dc8fae499b262c61053f1` passed in [run 46830129567](https://github.com/Bao992/MathsBridge/actions/runs/46830129567). Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
-
-## Safety and review state
-
-PR #7 and PR #8 remain open, draft and unmerged; PR #6 remains unmerged pending local migration-history reconciliation and explicit approval. No hosted database mutation or deployment has been performed. No review submissions or inline review threads were present at the latest inspection.
+- PR #7 and PR #8 remain open, draft and unmerged.
+- No production deployment has been performed.
+- The development backend is separate from production; avoid production database changes.
+- Keep learner PIN protection and server-authoritative caregiver consent checks intact.
+- Caregiver account deletion and learner-data deletion remain out of scope until retention, ownership and safeguarding policy is approved.
+- Starter content must not be published before qualified Sepedi and Mathematics/CAPS review.
+- Do not claim final visual acceptance or production readiness until the remaining manual journey and product gates are complete.
