@@ -43,7 +43,7 @@ Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up 
 
 ## Current validation
 
-GitHub Actions run [46798235364](https://github.com/Bao992/MathsBridge/actions/runs/46798235364) passed on application commit `6408dd7dcff15d397023b655bd1682a1927123f2`. The secure two-address email-change integration test and first-confirmation UI handling were added after that run and still require a fresh CI result.
+GitHub Actions run [46798235364](https://github.com/Bao992/MathsBridge/actions/runs/46798235364) passed on application commit `6408dd7dcff15d397023b655bd1682a1927123f2`. The secure two-address email-change integration test, first-confirmation UI handling and dedicated forgot-password screen were added after that run and still require a fresh CI result.
 
 - Dependency audit: zero vulnerabilities.
 - ESLint and TypeScript type-check: passed.
