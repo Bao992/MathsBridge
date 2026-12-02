@@ -472,13 +472,13 @@ export function LearnerAccessPage() {
     if (sessionStorage.getItem("mathsbridge-learner-session") && !learner) {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
         .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
-        .catch(()=>{sessionStorage.removeItem("mathsbridge-learner-session");sessionStorage.removeItem("mathsbridge-learner-profile");});
+        .catch(e=>handleLearnerAccessError(e,"Could not restore learner session."));
     }
   },[learner]);
   useEffect(()=>{ if(learner) {
-    learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>setError(e instanceof Error?e.message:"Could not load topics."));
-    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(()=>undefined);
-    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(()=>undefined);
+    learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>handleLearnerAccessError(e,"Could not load topics."));
+    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });
+    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load home activities."); });
   } },[learner]);
 
   async function submit(event:FormEvent) {
@@ -552,7 +552,7 @@ export function LearnerAccessPage() {
       setHasAnswered(true);
       learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
         .then(updated=>setLearnerProgress(updated.topics))
-        .catch(()=>undefined);
+        .catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not refresh progress."); });
     }
     catch(e) { handleLearnerAccessError(e,"Could not submit answer."); }
     finally { setAnswerSubmitting(false); }
