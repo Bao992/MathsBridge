@@ -173,7 +173,9 @@ describe("Phase 3 caregiver authentication acceptance", () => {
       throw new Error("Unexpected request: " + target);
     }));
 
-    render(<BrowserRouter><SignUpPage /><PathProbe /></BrowserRouter>);
+    window.history.replaceState({}, "", "/sign-up");
+    render(<App />);
+    render(<BrowserRouter><PathProbe /></BrowserRouter>);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
