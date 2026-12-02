@@ -74,3 +74,20 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Learner overview: place the learning context and primary action before secondary controls. */
+.linked-learner-card{gap:14px!important;padding:18px 0!important}
+.linked-learner-heading>div{display:grid;gap:4px}
+.learner-card-grade{margin:0;color:#667085;font-size:13px}
+.learner-status{display:inline-flex;align-items:center;min-height:28px;padding:5px 10px;border-radius:999px;background:#eef4ff;color:#344f80;font-size:12px;font-weight:700}
+.learner-card-context{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:14px;border:1px solid #e7edf4;border-radius:10px;background:#f8fafc}
+.learner-card-context>div{display:grid;gap:5px;min-width:0}
+.learner-context-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#667085;font-weight:750}
+.learner-card-context strong{font-size:14px;color:#24334b;overflow-wrap:anywhere}
+.learner-card-primary{width:100%;max-width:320px}
+.learner-card-controls{border-top:1px solid #e7edf4;padding-top:10px}
+.learner-card-controls summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--color-primary);font-weight:700}
+.learner-card-controls[open] summary{margin-bottom:10px}
+.learner-card-controls .learner-profile-id{margin:10px 0}
+@media(max-width:560px){.learner-card-primary{max-width:none}.learner-card-context{grid-template-columns:1fr 1fr}}
