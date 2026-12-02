@@ -422,16 +422,36 @@ export function CaregiverPage() {
     {pairing && <section className="pairing-result"><h2>Pairing code created</h2><p>Enter this code and the pairing ID on the learner’s device. Choose a four-digit learner PIN there.</p><dl><dt>Pairing code</dt><dd>{pairing.pairingCode}</dd><dt>Pairing ID</dt><dd className="pairing-id">{pairing.pairingId}</dd><dt>Expires</dt><dd>{new Date(pairing.expiresAt).toLocaleString()}</dd></dl><button className="account-button account-button--light" onClick={()=>navigator.clipboard?.writeText(`Pairing code: ${pairing.pairingCode}\nPairing ID: ${pairing.pairingId}`)}>Copy pairing details</button></section>}
     {learners.length>0 && <section className="learner-list"><h2>Linked learners</h2>
       <ErrorMessage message={error}/>{controlMessage&&<p className="account-success" role="status">{controlMessage}</p>}
-      {learners.map(l=><article key={l.learner_id} className="linked-learner-card">
-        <div className="linked-learner-heading"><strong>{l.display_name}</strong><span>Grade {l.grade}</span></div>
-        <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
-        <button type="button" className="small-action" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
-        <div className="learner-controls">
-          <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
-          <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
-          <button type="button" className="small-action danger-action" disabled={busy} onClick={()=>unlinkLearner(l.learner_id)}>Unlink learner</button>
-        </div>
-      </article>)}
+      {learners.map(l=>{
+        const learnerProgress = progress.find(item=>item.learner_id===l.learner_id);
+        const latestTopic = topicProgress
+          .filter(item=>item.learner_id===l.learner_id && item.last_attempt_at)
+          .sort((a,b)=>new Date(b.last_attempt_at as string).getTime()-new Date(a.last_attempt_at as string).getTime())[0];
+        const lastActivity = learnerProgress?.last_activity ? new Date(learnerProgress.last_activity) : null;
+        const lastActivityLabel = lastActivity && !Number.isNaN(lastActivity.getTime())
+          ? lastActivity.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})
+          : "No practice yet";
+        const latestTopicLabel = latestTopic?.topic_title ?? "No topic activity yet";
+        const latestTopicStatus = latestTopic?.topic_status ?? "Ready to begin";
+        return <article key={l.learner_id} className="linked-learner-card">
+          <div className="linked-learner-heading"><div><strong>{l.display_name}</strong><p className="learner-card-grade">Grade {l.grade}</p></div><span className="learner-status">{latestTopicStatus}</span></div>
+          <div className="learner-card-context">
+            <div><span className="learner-context-label">Last topic</span><strong>{latestTopicLabel}</strong></div>
+            <div><span className="learner-context-label">Last activity</span><strong>{lastActivityLabel}</strong></div>
+            {learnerProgress&&<div><span className="learner-context-label">Practice accuracy</span><strong>{Number(learnerProgress.accuracy_percent).toFixed(1)}%</strong></div>}
+          </div>
+          <button type="button" className="account-button learner-card-primary" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
+          <details className="learner-card-controls">
+            <summary>Manage learner access</summary>
+            <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
+            <div className="learner-controls">
+              <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
+              <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
+              <button type="button" className="small-action danger-action" disabled={busy} onClick={()=>unlinkLearner(l.learner_id)}>Unlink learner</button>
+            </div>
+          </details>
+        </article>;
+      })}
     </section>}
     {consentAccepted && <section className="learner-list caregiver-progress"><h2>Learning progress</h2>
       {progress.length===0 ? <p>No practice activity has been recorded yet. Progress will appear after learners complete practice questions.</p> : progress.map(item=><article key={item.learner_id} className="progress-row">
