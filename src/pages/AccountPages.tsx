@@ -318,7 +318,7 @@ export function CaregiverPage() {
   const [topicProgress,setTopicProgress]=useState<CaregiverTopicProgress[]>([]);
   const [homeActivities,setHomeActivities]=useState<CaregiverHomeActivity[]>([]);
   const [resetPins,setResetPins]=useState<Record<string,string>>({});
-  const [controlMessage,setControlMessage]=useState("");
+  const [controlMessage,setControlMessage]=useState(""); const [controlError,setControlError]=useState("");
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   // Server consent status is authoritative; never trust a cached browser flag.
@@ -367,8 +367,8 @@ export function CaregiverPage() {
   }
   async function resetLearnerPin(learnerId:string) {
     const pin=resetPins[learnerId] ?? "";
-    if(!/^[0-9]{4}$/.test(pin)) { setError("Enter a new four-digit learner PIN."); return; }
-    setBusy(true); setError(""); setControlMessage("");
+    if(!/^[0-9]{4}$/.test(pin)) { setControlError("Enter a new four-digit learner PIN."); return; }
+    setBusy(true); setError(""); setControlError(""); setControlMessage("");
     try {
       await learnerApi({action:"caregiver.resetLearnerPin",learnerId,pin});
       setResetPins(current=>({...current,[learnerId]:""}));
@@ -444,9 +444,10 @@ export function CaregiverPage() {
           <button type="button" className="account-button learner-card-primary" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
           <details className="learner-card-controls">
             <summary>Manage learner access</summary>
+            <ErrorMessage message={controlError}/>
             <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
             <div className="learner-controls">
-              <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
+              <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>{setResetPins(current=>({...current,[l.learner_id]:e.target.value}));setControlError("");}}/></label>
               <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
               <button type="button" className="small-action danger-action" disabled={busy} onClick={()=>unlinkLearner(l.learner_id)}>Unlink learner</button>
             </div>
