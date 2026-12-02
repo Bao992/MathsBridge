@@ -73,3 +73,11 @@ This is automated validation against an isolated CI database. It is not producti
 - Extended `supabase/tests/security_assertions.sql` with regression assertions for those permissions and the pinned search path.
 - Supabase security findings reduced: browser-executable internal helper warnings are cleared. Remaining warnings are (1) leaked-password protection disabled (Auth dashboard setting) and (2) the authenticated SECURITY DEFINER consent RPC, which is intentionally callable by a signed-in caregiver and enforces the current notice version plus guardian attestation.
 - CI for the new migration and assertions is running on the updated Phase 3 branch. Do not treat the hosted development change as production deployment.
+
+
+## 2026-12-02 CI migration correction
+
+- Latest CI exposed a clean-database migration failure: `public.rls_auto_enable()` existed in the hosted development schema but is not created by any repository migration.
+- Updated `20261202140000_restrict_internal_function_execution.sql` so clean installs do not depend on that legacy schema object; when the optional legacy helper exists in an older development database, the migration revokes browser-role execution from it.
+- Updated `supabase/tests/security_assertions.sql` to validate the optional helper only when it exists, while continuing to require that `public.handle_new_caregiver()` is not executable by browser roles and remains executable by the database owner.
+- The latest application CI job passed. The preceding database job failed on the missing optional helper before migrations/tests could complete. The corrected files are committed to the PR #8 branch; a fresh full CI result for the corrected head is still pending and must be checked before claiming database validation passes.
