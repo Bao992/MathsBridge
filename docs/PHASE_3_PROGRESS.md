@@ -28,7 +28,9 @@ Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up 
 
 ## Validation — latest Phase 3 commit
 
-GitHub Actions run [46803257171](https://github.com/Bao992/MathsBridge/actions/runs/46803257171) passed on commit `88a1836e2752fb8d0e38c13bf9c41eab2d9d34f9`.
+GitHub Actions run [46827332027](https://github.com/Bao992/MathsBridge/actions/runs/46827332027) passed on commit `b16e58735b0ad7c02f7da2648775732bb2df3dbb`.
+
+The latest commit includes a regression test for the learner-specific caregiver handoff: selecting a linked learner opens the learner login route with that profile ID prefilled while still requiring the learner PIN. It also covers the immediate-signup consent write occurring before the caregiver dashboard is mounted.
 
 - Dependency audit: passed with zero reported vulnerabilities.
 - ESLint: passed.
@@ -47,7 +49,7 @@ This validates the recorded commit in an isolated CI environment. It did not mod
 
 - Complete a browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for this browser-level acceptance.
 - Define and implement a persisted language/instruction preference model before adding editable settings controls.
-- Define the safe learner-specific entry action and align S3 learner cards to actual supported flows.
+- Align the S3 learner overview card hierarchy and last-topic context with the approved reference; the safe learner-specific sign-in handoff is now implemented and covered by a regression test.
 
 ## Approved-screen visual inspection
 
