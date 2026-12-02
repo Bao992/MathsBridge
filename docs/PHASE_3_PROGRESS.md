@@ -64,3 +64,12 @@ This is automated validation against an isolated CI database. It is not producti
 - Caregiver account deletion and learner-data deletion remain out of scope until retention, ownership and safeguarding policy is approved.
 - Starter content must not be published before qualified Sepedi and Mathematics/CAPS review.
 - Do not claim final visual acceptance or production readiness until the remaining manual journey and product gates are complete.
+
+
+## Additional development security hardening — 2 Dec 2026
+
+- Added migration `20261202140000_restrict_internal_function_execution.sql` to revoke browser-role execution of internal caregiver/event-trigger helpers and pin `private.current_learner_id()` to an empty search path.
+- Applied the migration to MathsBridge-Dev and verified that anon/authenticated cannot execute either internal helper, the learner helper has a pinned search path, and authenticated caregivers can still call the privacy-consent RPC.
+- Extended `supabase/tests/security_assertions.sql` with regression assertions for those permissions and the pinned search path.
+- Supabase security findings reduced: browser-executable internal helper warnings are cleared. Remaining warnings are (1) leaked-password protection disabled (Auth dashboard setting) and (2) the authenticated SECURITY DEFINER consent RPC, which is intentionally callable by a signed-in caregiver and enforces the current notice version plus guardian attestation.
+- CI for the new migration and assertions is running on the updated Phase 3 branch. Do not treat the hosted development change as production deployment.
