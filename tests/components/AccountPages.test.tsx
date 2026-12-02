@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
 import { CaregiverPage, CaregiverSettingsPage, ForgotPasswordPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
@@ -107,11 +107,16 @@ describe("Caregiver learner management", () => {
 
     render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
     expect((await screen.findAllByText("Test learner")).length).toBeGreaterThan(0);
-    expect(await screen.findByText("80.0%")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
+    expect((await screen.findAllByText("80.0%")).length).toBeGreaterThan(0);
+    const learnerCard = screen.getByText("Test learner").closest("article");
+    expect(learnerCard).toBeTruthy();
+    const card = within(learnerCard as HTMLElement);
+    expect(card.getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
+    fireEvent.click(card.getByText("Manage learner access"));
+    expect(card.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
+    expect(card.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
+    fireEvent.change(card.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
     fireEvent.click(screen.getByRole("button", { name: "Reset PIN" }));
     await waitFor(() => expect(requests.some(item => item.action === "caregiver.resetLearnerPin" && item.pin === "1234")).toBe(true));
     expect(await screen.findByRole("status")).toBeTruthy();
