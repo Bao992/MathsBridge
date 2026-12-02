@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/app/App";
 import { getSession } from "../../src/app/auth";
@@ -124,7 +124,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     render(<BrowserRouter><CaregiverPage /><PathProbe /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
-    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Log out" }));
 
     await waitFor(() => expect(screen.getByLabelText("Current path").textContent).toBe("/"));
     expect(getSession()).toBeNull();
