@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/app/App";
 import { getSession } from "../../src/app/auth";
 import { BrowserRouter, useLocation } from "../../src/app/Router";
-import { CaregiverPage, LoginPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, EmailConfirmationPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
 
 function PathProbe() {
   const { pathname } = useLocation();
@@ -54,6 +54,43 @@ describe("Phase 3 caregiver authentication acceptance", () => {
       expect.stringContaining("/auth/v1/token?grant_type=password"),
       expect.objectContaining({ method: "POST" }),
     );
+  });
+
+  it("T-US1-2 shows a generic signup error without exposing provider account details", async () => {
+    configureAuth();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      msg: "User already registered",
+    }), { status: 400, headers: { "Content-Type": "application/json" } })));
+
+    render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
+    fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    expect(await screen.findByText("We couldn’t create your account. Check your details or try signing in.")).toBeTruthy();
+    expect(screen.queryByText("User already registered")).toBeNull();
+  });
+
+  it("T-AUTH-2 completes an email-change callback and returns to the caregiver dashboard", async () => {
+    configureAuth();
+    window.history.replaceState({}, "", "/auth/callback#access_token=email-change-access&refresh_token=email-change-refresh&expires_in=3600&type=email_change");
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      const data = String(url).includes("/auth/v1/user")
+        ? { id: "caregiver-1", email: "new-caregiver@example.test" }
+        : { accepted: false };
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+
+    render(<BrowserRouter><EmailConfirmationPage /><PathProbe /></BrowserRouter>);
+
+    await waitFor(() => expect(screen.getByLabelText("Current path").textContent).toBe("/caregiver"));
+    expect(getSession()?.user.email).toBe("new-caregiver@example.test");
+    expect(window.location.hash).toBe("");
   });
 
   it("T-US2-2 shows a generic login error and retains the email after invalid credentials", async () => {
