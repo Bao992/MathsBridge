@@ -14,7 +14,7 @@ describe("learner session failure and feedback idempotency contracts", () => {
   it("diagnoses unlink against the exact presented token without returning learner data", () => {
     expect(api).toContain("mb_learner_session_failure");
     expect(api).toContain("failure === 'CAREGIVER_UNLINKED'");
-    expect(api).toContain("fail('CAREGIVER_UNLINKED', 401)");
+    expect(api).toContain("return reject('CAREGIVER_UNLINKED', 401)");
     expect(migration).toContain("learner_session_revoked_token_hash = p_token_digest");
     expect(migration).toContain("THEN 'CAREGIVER_UNLINKED'");
     expect(migration).toContain("THEN 'SESSION_EXPIRED'");
