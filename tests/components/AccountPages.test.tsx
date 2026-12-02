@@ -24,6 +24,29 @@ describe("Account access screens", () => {
     expect(screen.getByRole("link", { name: "Forgot password?" })).toBeTruthy();
   });
 
+  it("submits a password recovery request on the dedicated screen", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const fetchMock = vi.fn(async () => new Response("{}", {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BrowserRouter><ForgotPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send reset instructions" }));
+
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeTruthy();
+    expect(screen.getByText("If an account exists for this email, a secure single-use recovery link has been sent.")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/auth/v1/recover?redirect_to="),
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "caregiver@example.test" }) }),
+    );
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
   it("shows learner pairing and learner login modes", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
