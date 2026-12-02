@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { argon2id, argon2Verify } from 'npm:hash-wasm@4.12.0';
+import { pairingFailure } from './pairing-error.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -107,9 +108,15 @@ async function learnerSession(req: Request) {
   const token = req.headers.get('X-Learner-Session');
   if (!token || !/^[A-Za-z0-9_-]{40,100}$/.test(token)) throw new Error('LEARNER_AUTH_REQUIRED');
   const tokenDigest = await digest(token);
-  const rows = await rpc<Array<{ learner_id: string; display_name: string; grade: number }>>('mb_validate_learner_session', { p_token_digest: tokenDigest });
-  if (!rows?.[0]) throw new Error('LEARNER_AUTH_REQUIRED');
-  return rows[0];
+  try {
+    const rows = await rpc<Array<{ learner_id: string; display_name: string; grade: number }>>('mb_validate_learner_session', { p_token_digest: tokenDigest });
+    if (rows?.[0]) return rows[0];
+  } catch {
+    // Diagnose only the exact presented token; the RPC returns no learner data.
+  }
+  const failure = await rpc<string>('mb_learner_session_failure', { p_token_digest: tokenDigest });
+  if (failure === 'CAREGIVER_UNLINKED') throw new Error('CAREGIVER_UNLINKED');
+  throw new Error('LEARNER_AUTH_REQUIRED');
 }
 
 type CaregiverLearnerRow = {
@@ -227,7 +234,17 @@ Deno.serve(async (req) => {
         p_pin_hash: pinHash,
         p_token_digest: await digest(sessionToken),
       });
-      if (!rows?.[0]) return fail('Pairing details are invalid, expired or temporarily locked.', 401);
+      if (!rows?.[0]) {
+        const { data: pairingState, error: pairingStateError } = await admin
+          .from('caregiver_learners')
+          .select('pairing_code_digest, code_expires_at, pairing_locked_until')
+          .eq('id', pairingId)
+          .maybeSingle();
+        if (pairingStateError) throw pairingStateError;
+
+        const failure = pairingFailure(pairingState);
+        return fail(failure.message, failure.status);
+      }
       return json(200, {
         learner: { learner_id: rows[0].learner_id, display_name: rows[0].display_name, grade: rows[0].grade },
         sessionToken,
@@ -260,7 +277,14 @@ Deno.serve(async (req) => {
 
     if (action === 'learner.logout') {
       const learner = await learnerSession(req);
-      await rpc('mb_revoke_learner_session', { p_learner_id: learner.learner_id });
+      const sessionToken = req.headers.get('X-Learner-Session');
+      if (!sessionToken) return fail('Learner session expired. Sign in again.', 401);
+
+      const tokenDigest = await digest(sessionToken);
+      await rpc('mb_revoke_learner_session', {
+        p_learner_id: learner.learner_id,
+        p_token_digest: tokenDigest,
+      });
       return json(200, { success: true });
     }
 
@@ -316,15 +340,16 @@ Deno.serve(async (req) => {
     if (action === 'learner.submitAnswer') {
       const learner = await learnerSession(req);
       if (!validUuid(body.questionId) || typeof body.selectedOption !== 'string' || body.selectedOption.length > 100) return fail('Invalid answer');
-      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption });
+      if (!validUuid(body.submissionKey)) return fail('Invalid answer submission key');
+      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption, p_submission_key: body.submissionKey });
       return json(200, { result: rows[0] });
     }
 
     if (action === 'learner.submitFeedback') {
       const learner = await learnerSession(req);
       const categories = ['Sepedi wording', 'Mathematics explanation', 'Other issue'];
-      if (!validUuid(body.lessonId) || typeof body.category !== 'string' || !categories.includes(body.category) || (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 300))) return fail('Invalid feedback details');
-      const feedbackId = await rpc<string>('mb_submit_lesson_feedback', { p_learner_id: learner.learner_id, p_lesson_id: body.lessonId, p_category: body.category, p_note: body.note ?? null });
+      if (!validUuid(body.lessonId) || !validUuid(body.submissionKey) || typeof body.category !== 'string' || !categories.includes(body.category) || (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 300))) return fail('Invalid feedback details');
+      const feedbackId = await rpc<string>('mb_submit_lesson_feedback', { p_learner_id: learner.learner_id, p_lesson_id: body.lessonId, p_category: body.category, p_note: body.note ?? null, p_submission_key: body.submissionKey });
       return json(200, { feedbackId });
     }
 
@@ -332,6 +357,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (message === 'AUTH_REQUIRED') return fail('Caregiver sign-in required', 401);
+    if (message === 'CAREGIVER_UNLINKED') return fail('CAREGIVER_UNLINKED', 401);
     if (message === 'LEARNER_AUTH_REQUIRED') return fail('Learner session expired. Sign in again.', 401);
     // Do not send database details or secrets to clients.
     console.error('MathsBridge learner API request failed', { action, category: 'request_error' });

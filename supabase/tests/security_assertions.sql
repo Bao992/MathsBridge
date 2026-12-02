@@ -11,6 +11,16 @@ begin
     or has_column_privilege('authenticated','public.learners','learner_session_token_hash','SELECT') then
     raise exception 'Learner session digest is readable by a browser role';
   end if;
+  if has_column_privilege('anon','public.learners','learner_session_revoked_token_hash','SELECT')
+    or has_column_privilege('authenticated','public.learners','learner_session_revoked_token_hash','SELECT')
+    or has_column_privilege('anon','public.learners','learner_session_revocation_reason','SELECT')
+    or has_column_privilege('authenticated','public.learners','learner_session_revocation_reason','SELECT') then
+    raise exception 'Learner session revocation metadata is readable by a browser role';
+  end if;
+  if has_column_privilege('anon','public.lesson_feedback','submission_key','SELECT')
+    or has_column_privilege('authenticated','public.lesson_feedback','submission_key','SELECT') then
+    raise exception 'Feedback idempotency key is readable by a browser role';
+  end if;
   if has_column_privilege('anon','public.caregiver_learners','pairing_code_digest','SELECT')
     or has_column_privilege('authenticated','public.caregiver_learners','pairing_code_digest','SELECT') then
     raise exception 'Pairing digest is readable by a browser role';
@@ -28,8 +38,11 @@ begin
     'public.mb_create_learner_pairing(uuid,text,smallint,text)',
     'public.mb_issue_learner_session(uuid,text)',
     'public.mb_validate_learner_session(text)',
-    'public.mb_submit_answer(uuid,uuid,text)',
-    'public.mb_submit_lesson_feedback(uuid,uuid,text,text)',
+    'public.mb_learner_session_failure(text)',
+    'public.mb_record_pin_failure(uuid)',
+    'public.mb_revoke_learner_session(uuid,text)',
+    'public.mb_submit_answer(uuid,uuid,text,uuid)',
+    'public.mb_submit_lesson_feedback(uuid,uuid,text,text,uuid)',
     'public.mb_get_learner_auth(uuid)',
     'public.mb_learner_lessons(uuid,uuid)',
     'public.mb_learner_questions(uuid,uuid)',
@@ -111,6 +124,26 @@ BEGIN
     'public.mb_has_current_privacy_consent(uuid)'::regprocedure
   )) = 0 THEN
     RAISE EXCEPTION 'Current consent status does not enforce guardian attestation';
+  END IF;
+END;
+$$;
+
+DO $$
+BEGIN
+  IF to_regprocedure('public.mb_revoke_learner_session(uuid)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy learner logout RPC must not exist';
+  END IF;
+  IF to_regprocedure('public.mb_revoke_learner_session(uuid,text)') IS NULL THEN
+    RAISE EXCEPTION 'Token-specific learner logout RPC is missing';
+  END IF;
+  IF to_regprocedure('public.mb_learner_session_failure(text)') IS NULL THEN
+    RAISE EXCEPTION 'Token-bound learner session failure diagnostic is missing';
+  END IF;
+  IF to_regprocedure('public.mb_submit_lesson_feedback(uuid,uuid,text,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Legacy non-idempotent feedback RPC must not exist';
+  END IF;
+  IF to_regprocedure('public.mb_submit_lesson_feedback(uuid,uuid,text,text,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Idempotent feedback RPC is missing';
   END IF;
 END;
 $$;

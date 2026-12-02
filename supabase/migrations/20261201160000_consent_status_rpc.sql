@@ -1,4 +1,7 @@
--- Query current consent state without exposing the private receipt table.
+-- MathsBridge Phase 2: trusted current-consent status check.
+-- Re-versioned to follow the locally applied 1300/1400 migrations.
+-- REVIEW ONLY: do not apply until migration-tree reconciliation is approved.
+
 begin;
 
 create or replace function public.mb_has_current_privacy_consent(p_caregiver_id uuid)

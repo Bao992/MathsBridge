@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
 import { acceptPrivacyNotice, completeEmailConfirmation, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
@@ -198,6 +198,70 @@ interface CaregiverHomeActivity {
   learner_id: string; learner_name: string; topic_title: string; activity_title: string; materials: string; steps: string;
 }
 interface Pairing { pairingId: string; learnerId: string; pairingCode: string; expiresAt: string; }
+function createSubmissionKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, "0"));
+  return `${hex.slice(0,4).join("")}-${hex.slice(4,6).join("")}-${hex.slice(6,8).join("")}-${hex.slice(8,10).join("")}-${hex.slice(10,16).join("")}`;
+}
+function pendingSubmissionStorageKey(learnerId: string, questionId: string): string {
+  return `mathsbridge-pending-answer:${learnerId}:${questionId}`;
+}
+function getOrCreateSubmissionKey(learnerId: string, questionId: string): string {
+  const storageKey = pendingSubmissionStorageKey(learnerId, questionId);
+  try {
+    const existing = sessionStorage.getItem(storageKey);
+    if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
+      return existing;
+    }
+    const created = createSubmissionKey();
+    sessionStorage.setItem(storageKey, created);
+    return created;
+  } catch {
+    return createSubmissionKey();
+  }
+}
+function clearPendingSubmissionKey(learnerId: string, questionId: string): void {
+  try { sessionStorage.removeItem(pendingSubmissionStorageKey(learnerId, questionId)); } catch { /* storage may be unavailable */ }
+}
+function pendingSubmissionOptionStorageKey(learnerId: string, questionId: string): string {
+  return `${pendingSubmissionStorageKey(learnerId, questionId)}:option`;
+}
+function getPendingSubmissionOption(learnerId: string, questionId: string): string {
+  try { return sessionStorage.getItem(pendingSubmissionOptionStorageKey(learnerId, questionId)) ?? ""; } catch { return ""; }
+}
+function savePendingSubmissionOption(learnerId: string, questionId: string, option: string): void {
+  try { sessionStorage.setItem(pendingSubmissionOptionStorageKey(learnerId, questionId), option); } catch { /* storage may be unavailable */ }
+}
+function pendingFeedbackStorageKey(learnerId: string, lessonId: string): string {
+  return `mathsbridge-pending-feedback:${learnerId}:${lessonId}`;
+}
+function getOrCreateFeedbackSubmissionKey(learnerId: string, lessonId: string, category: string, note: string): string {
+  const storageKey = pendingFeedbackStorageKey(learnerId, lessonId);
+  const payload = JSON.stringify({ category, note });
+  try {
+    const existing = sessionStorage.getItem(storageKey);
+    if (existing) {
+      const parsed = JSON.parse(existing) as { key?: string; payload?: string };
+      if (parsed.payload === payload && parsed.key && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.key)) {
+        return parsed.key;
+      }
+    }
+    const key = createSubmissionKey();
+    sessionStorage.setItem(storageKey, JSON.stringify({ key, payload }));
+    return key;
+  } catch {
+    return createSubmissionKey();
+  }
+}
+function clearPendingFeedbackSubmissionKey(learnerId: string, lessonId: string): void {
+  try { sessionStorage.removeItem(pendingFeedbackStorageKey(learnerId, lessonId)); } catch { /* storage may be unavailable */ }
+}
 
 export function CaregiverPage() {
   const { navigate } = useLocation();
@@ -396,23 +460,39 @@ export function LearnerAccessPage() {
   const [currentQuestionIndex,setCurrentQuestionIndex]=useState(0);
   const [selectedAnswer,setSelectedAnswer]=useState("");
   const [hasAnswered,setHasAnswered]=useState(false);
+  const [answerSubmitting,setAnswerSubmitting]=useState(false);
+  const [submissionKeys,setSubmissionKeys]=useState<Record<string,string>>({});
+  const [feedbackSubmitting,setFeedbackSubmitting]=useState(false);
   const [learnerProgress,setLearnerProgress]=useState<Array<{topic_id:string;topic_title:string;total_attempts:number;correct_attempts:number;accuracy_percent:number;topic_status:string;last_attempt_at:string|null}>>([]);
   const [homeActivities,setHomeActivities]=useState<Array<{topic_id:string;topic_title:string;title:string;materials:string;steps:string}>>([]);
   const [feedbackCategory,setFeedbackCategory]=useState("Sepedi wording"); const [feedbackNote,setFeedbackNote]=useState(""); const [feedbackMessage,setFeedbackMessage]=useState("");
   const [selectedTopic,setSelectedTopic]=useState(""); const [selectedLesson,setSelectedLesson]=useState("");
 
+  const handleLearnerAccessError = useCallback((error:unknown,fallback:string) => {
+    const message=error instanceof Error?error.message:fallback;
+    if(message==="CAREGIVER_UNLINKED" || message.includes("Learner session expired")) {
+      sessionStorage.removeItem("mathsbridge-learner-session");
+      sessionStorage.removeItem("mathsbridge-learner-profile");
+      setLearner(null); setTopics([]); setLessons([]); setQuestions([]);
+      setLearnerProgress([]); setHomeActivities([]); setSelectedTopic(""); setSelectedLesson("");
+      setError(message==="CAREGIVER_UNLINKED" ? "You no longer have access to this learner." : "Your learner session has expired. Sign in again.");
+      return;
+    }
+    setError(message);
+  }, []);
+
   useEffect(()=> {
     if (sessionStorage.getItem("mathsbridge-learner-session") && !learner) {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
         .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
-        .catch(()=>{sessionStorage.removeItem("mathsbridge-learner-session");sessionStorage.removeItem("mathsbridge-learner-profile");});
+        .catch(e=>handleLearnerAccessError(e,"Could not restore learner session."));
     }
-  },[learner]);
+  },[learner,handleLearnerAccessError]);
   useEffect(()=>{ if(learner) {
-    learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>setError(e instanceof Error?e.message:"Could not load topics."));
-    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(()=>undefined);
-    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(()=>undefined);
-  } },[learner]);
+    learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>handleLearnerAccessError(e,"Could not load topics."));
+    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });
+    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load home activities."); });
+  } },[learner,handleLearnerAccessError]);
 
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
@@ -428,36 +508,71 @@ export function LearnerAccessPage() {
     } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
     finally { setBusy(false); }
   }
+
   async function openTopic(topicId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedTopic(topicId); setSelectedLesson(""); setQuestions([]);
     try { const result=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId}); setLessons(result.lessons); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not load lessons."); }
+    catch(e) { handleLearnerAccessError(e,"Could not load lessons."); }
   }
   async function openLesson(lessonId:string) {
     setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
-    try { const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId}); setQuestions(result.questions); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not load practice."); }
+    try {
+      const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId});
+      if(result.questions.length===0) {
+        // Distinguish a published lesson with no questions from a topic archived
+        // after the learner opened its previous page.
+        const current=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId:selectedTopic});
+        if(!current.lessons.some(lesson=>lesson.id===lessonId)) {
+          setSelectedTopic(""); setLessons([]); setSelectedLesson(""); setQuestions([]);
+          setError("This lesson is no longer available.");
+          return;
+        }
+      }
+      setQuestions(result.questions);
+      setSubmissionKeys(Object.fromEntries(result.questions.map(question => [question.id, learner ? getOrCreateSubmissionKey(learner.learner_id, question.id) : createSubmissionKey()])));
+      setSelectedAnswer(result.questions[0] && learner ? getPendingSubmissionOption(learner.learner_id, result.questions[0].id) : "");
+    }
+    catch(e) {
+      if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load practice.");
+      else setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice.");
+    }
   }
   async function answer(questionId:string,option:string) {
-    setError(""); setAnswerResult("");
+    if(answerSubmitting || hasAnswered) return;
+    const submissionKey = submissionKeys[questionId];
+    if (!submissionKey) { setError("Could not prepare this answer. Please reopen the lesson and try again."); return; }
+    if (learner) savePendingSubmissionOption(learner.learner_id, questionId, option);
+    setAnswerSubmitting(true); setError(""); setAnswerResult("");
     try {
-      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option});
+      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
+      if (learner) {
+        clearPendingSubmissionKey(learner.learner_id, questionId);
+        try { sessionStorage.removeItem(pendingSubmissionOptionStorageKey(learner.learner_id, questionId)); } catch { /* storage may be unavailable */ }
+      }
       setHasAnswered(true);
       learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"})
         .then(updated=>setLearnerProgress(updated.topics))
-        .catch(()=>undefined);
+        .catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not refresh progress."); });
     }
-    catch(e) { setError(e instanceof Error?e.message:"Could not submit answer."); }
+    catch(e) { handleLearnerAccessError(e,"Could not submit answer."); }
+    finally { setAnswerSubmitting(false); }
   }
   async function submitFeedback() {
-    if(!selectedLesson) return;
-    setFeedbackMessage(""); setError("");
+    if(!selectedLesson || !learner || feedbackSubmitting) return;
+    const note = feedbackNote.trim();
+    const submissionKey = getOrCreateFeedbackSubmissionKey(learner.learner_id, selectedLesson, feedbackCategory, note);
+    setFeedbackSubmitting(true); setFeedbackMessage(""); setError("");
     try {
-      await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:feedbackNote.trim()||undefined});
+      await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:note||undefined,submissionKey});
+      clearPendingFeedbackSubmissionKey(learner.learner_id, selectedLesson);
       setFeedbackMessage("Thanks. Your feedback has been recorded.");
       setFeedbackNote("");
-    } catch(e) { setError(e instanceof Error?e.message:"Could not send feedback."); }
+    } catch(e) {
+      if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not send feedback.");
+      else setFeedbackMessage("Feedback wasn’t sent. Try again.");
+    }
+    finally { setFeedbackSubmitting(false); }
   }
   async function learnerLogout() {
     try { await learnerApi({action:"learner.logout"}); } catch { /* Clear local session even if it has expired. */ }
@@ -478,22 +593,22 @@ export function LearnerAccessPage() {
     <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
     {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
     {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>
-      {questions.length===0?<p>No practice questions are available yet.</p>:<article className="practice-question">
+      {questions.length===0?<div><p>Practice questions are not available for this lesson yet.</p><button type="button" className="small-action" onClick={()=>{setSelectedLesson("");setQuestions([]);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}>Back to lessons</button></div>:<article className="practice-question">
         <p className="question-count">Question {currentQuestionIndex+1} of {questions.length}</p>
         <h3>{questions[currentQuestionIndex]?.question_text}</h3>
         <div className="answer-choices">{questions[currentQuestionIndex]?.options.map(option=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
-          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered} onChange={()=>setSelectedAnswer(option)}/>{option}
+          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{option}
         </label>)}</div>
-        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>Check answer</button>:<>
+        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?"Checking…":"Check answer"}</button>:<>
           <p className="account-success" role="status">{answerResult}</p>
-          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
+          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
         </>}
       </article>}
       <section className="lesson-feedback"><h3>Help us improve this lesson</h3>
         <label>What needs attention?<select value={feedbackCategory} onChange={e=>setFeedbackCategory(e.target.value)}><option>Sepedi wording</option><option>Mathematics explanation</option><option>Other issue</option></select></label>
         <label>Optional note<textarea maxLength={300} value={feedbackNote} onChange={e=>setFeedbackNote(e.target.value)} placeholder="Tell us what was confusing (no personal information)." /></label>
-        <button type="button" className="small-action" onClick={submitFeedback}>Send feedback</button>
-        {feedbackMessage&&<p className="account-success" role="status">{feedbackMessage}</p>}
+        <button type="button" className="small-action" disabled={feedbackSubmitting} onClick={submitFeedback}>{feedbackSubmitting?"Sending…":"Send feedback"}</button>
+        {feedbackMessage&&<p className={feedbackMessage.startsWith("Feedback wasn’t sent")?"account-error":"account-success"} role={feedbackMessage.startsWith("Feedback wasn’t sent")?"alert":"status"}>{feedbackMessage}</p>}
       </section>
     </section>}
   </Shell>;

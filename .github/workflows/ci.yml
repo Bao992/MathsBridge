@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - security/remediation
+      - phase2/acl-consent-hardening
   pull_request:
     branches:
       - main
+      - security/remediation
 
 permissions:
   contents: read
@@ -53,6 +55,22 @@ jobs:
           --set ON_ERROR_STOP=1
           --file supabase/tests/security_assertions.sql
           --file supabase/tests/guardian_consent_behavior.sql
+          --file supabase/tests/learner_update_acl_assertions.sql
+          --file supabase/tests/phase2_final_security_invariants.sql
+          --file supabase/tests/pairing_atomicity_assertions.sql
+          --file supabase/tests/learner_auth_lifecycle_assertions.sql
+
+      - name: Verify concurrent idempotent answer submissions
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/concurrent_attempt_submission.sh
+
+      - name: Verify concurrent topic archive and learner reads
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/concurrent_topic_archive_read.sh
 
       - name: Stop isolated Supabase database
         if: always()
