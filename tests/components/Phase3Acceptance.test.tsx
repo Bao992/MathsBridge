@@ -184,7 +184,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
     fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
 
-    await waitFor(() => expect(screen.getByLabelText("Current path").textContent).toBe("/caregiver"));
+    await waitFor(() => expect(window.location.pathname).toBe("/caregiver"));
     expect(requestOrder.slice(0, 2)).toEqual(["signup", "consent"]);
     expect(requestOrder).toContain("consent-status");
     expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
