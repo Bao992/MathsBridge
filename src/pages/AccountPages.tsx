@@ -158,16 +158,23 @@ export function EmailConfirmationPage() {
   const { navigate } = useLocation();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [emailChangePending, setEmailChangePending] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function complete() {
       try {
-        await completeEmailConfirmation();
+        const result = await completeEmailConfirmation();
+        if (!active) return;
+        if (result === "email_change_pending") {
+          setEmailChangePending(true);
+          setBusy(false);
+          return;
+        }
         // Email verification establishes identity, not guardian status or
         // Privacy Notice consent. The dashboard obtains a fresh explicit
         // adult guardian attestation before recording the private receipt.
-        if (active) navigate("/caregiver");
+        navigate("/caregiver");
       } catch (e) {
         if (active) {
           setError(e instanceof Error ? e.message : "We could not confirm your email.");
@@ -179,8 +186,16 @@ export function EmailConfirmationPage() {
     return () => { active = false; };
   }, [navigate]);
 
-  return <Shell title="Confirming your email" subtitle="We are securely verifying your caregiver account.">
+  return <Shell
+    title={emailChangePending ? "One confirmation received" : "Confirming your email"}
+    subtitle={emailChangePending ? "Your email change needs confirmation from the other inbox." : "We are securely verifying your caregiver account."}
+  >
     {busy ? <p role="status">Please wait while we verify your email…</p> :
+      emailChangePending ? <div className="account-success" role="status">
+        <h2>Check your other inbox</h2>
+        <p>Supabase has accepted one confirmation. Open the confirmation message sent to your other email address to complete the change. Your account email will remain unchanged until both confirmations are complete.</p>
+        <Link to="/login" className="account-button">Return to log in</Link>
+      </div> :
       <div><ErrorMessage message={error} /><p>Return to log in after requesting a new confirmation link.</p><Link to="/login" className="account-button">Go to log in</Link></div>}
   </Shell>;
 }
