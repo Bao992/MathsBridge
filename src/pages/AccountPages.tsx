@@ -320,13 +320,15 @@ export function CaregiverPage() {
   // Server consent status is authoritative; never trust a cached browser flag.
   const [consentAccepted,setConsentAccepted]=useState(false);
   const [consentChecked,setConsentChecked]=useState(false);
+  const [consentLoadError,setConsentLoadError]=useState("");
   const [guardianAttested,setGuardianAttested]=useState(false);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
+    setConsentLoadError("");
     learnerApi<{accepted:boolean}>({action:"caregiver.consentStatus"})
       .then(result=>setConsentAccepted(result.accepted))
-      .catch(()=>setConsentAccepted(false))
+      .catch(e=>setConsentLoadError(e instanceof Error ? e.message : "We could not verify your Privacy Notice status."))
       .finally(()=>setConsentChecked(true));
   } },[signedIn,consentChecked]);
   useEffect(()=>{ if(signedIn && consentAccepted) {
@@ -392,7 +394,13 @@ export function CaregiverPage() {
       <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
     </section></div>}
     {!consentChecked && <p className="account-subtitle" role="status">Checking your Privacy Notice acceptance…</p>}
-    {consentChecked && !consentAccepted && <section className="notice-panel">
+    {consentChecked && consentLoadError && <section className="notice-panel" aria-labelledby="consent-check-title">
+      <h2 id="consent-check-title">Could not verify your account status</h2>
+      <p>We could not confirm whether you have accepted the Privacy Notice. For your protection, learner profiles remain unavailable until this check succeeds.</p>
+      <ErrorMessage message={consentLoadError}/>
+      <button type="button" className="account-button" onClick={()=>setConsentChecked(false)}>Retry verification</button>
+    </section>}
+    {consentChecked && !consentLoadError && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
       <p><strong>Version:</strong> mathsbridge-privacy-notice-v1</p>
       <p>MathsBridge uses the information you provide to create and manage your caregiver account, link learner profiles, and support Mathematics learning for Grades 4–7. Learner information may include a display name, grade, learning activity, practice answers and progress.</p>
@@ -402,7 +410,7 @@ export function CaregiverPage() {
       <button type="button" className="account-button" disabled={busy||!guardianAttested} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
       <ErrorMessage message={error} />
     </section>}
-    {consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
+    {consentChecked && !consentLoadError && consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
       <h2>Add a learner</h2>
       <label>Learner display name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={60} placeholder="Learner name" /></label>
       <label>Grade<select value={grade} onChange={e=>setGrade(e.target.value)}>{[4,5,6,7].map(g=><option key={g} value={g}>Grade {g}</option>)}</select></label>
