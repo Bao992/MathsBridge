@@ -18,7 +18,7 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
     <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
     {offline&&<p className="account-offline-banner" role="status">You’re offline. Reconnect before changing account details or submitting learning activity.</p>}
     <section className="account-card">
-      <p className="account-eyebrow">MATHSBRIDGE CAREGIVER</p>
+      <p className="account-eyebrow">{title === "Learner access" ? "MATHSBRIDGE LEARNER" : "MATHSBRIDGE CAREGIVER"}</p>
       <h1>{title}</h1><p className="account-subtitle">{subtitle}</p>
       {children}
     </section>
