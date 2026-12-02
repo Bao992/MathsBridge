@@ -5,13 +5,13 @@ REVOKE ALL ON FUNCTION public.handle_new_caregiver() FROM PUBLIC, anon, authenti
 -- Older development databases may contain this obsolete helper even though
 -- no repository migration creates it. Revoke it when present without making
 -- clean database builds depend on schema drift.
-DO $
+DO $body$
 BEGIN
   IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
     EXECUTE 'REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated';
   END IF;
 END;
-$;
+$body$;
 
 -- All referenced objects/functions are schema-qualified; pin the path to prevent
 -- search_path-based object shadowing if the function is ever modified later.
