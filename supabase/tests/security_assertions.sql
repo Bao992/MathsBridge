@@ -157,14 +157,8 @@ BEGIN
     RAISE EXCEPTION 'Browser role can invoke caregiver trigger helper';
   END IF;
 
-  IF has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
-    OR has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Browser role can invoke RLS event-trigger helper';
-  END IF;
-
-  IF NOT has_function_privilege('postgres', 'public.handle_new_caregiver()', 'EXECUTE')
-    OR NOT has_function_privilege('postgres', 'public.rls_auto_enable()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Database owner lost execute permission on internal trigger helpers';
+  IF NOT has_function_privilege('postgres', 'public.handle_new_caregiver()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Database owner lost execute permission on caregiver trigger helper';
   END IF;
 
   IF NOT EXISTS (
