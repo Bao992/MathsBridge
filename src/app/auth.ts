@@ -155,15 +155,27 @@ export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T
 }
 
 
-export async function completeEmailConfirmation() {
+export async function completeEmailConfirmation(): Promise<"complete" | "email_change_pending"> {
   ensureOnline();
+  const query = new URLSearchParams(window.location.search);
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const accessToken = params.get("access_token");
   const refreshToken = params.get("refresh_token");
   const type = params.get("type");
-  const authError = params.get("error_description") || params.get("error");
+  const authError = params.get("error_description") || params.get("error") || query.get("error_description") || query.get("error");
+  const message = params.get("message") || query.get("message") || "";
 
   if (authError) throw new Error("Your email confirmation link is invalid or has expired. Please request a new one.");
+
+  // With secure email change enabled, Supabase accepts the first of the two
+  // confirmation links without creating a session. It redirects with a
+  // message asking the user to confirm the other inbox. Do not treat this as
+  // an error and do not grant a caregiver session yet.
+  if (type === "email_change" && message.toLowerCase().includes("confirmation link accepted")) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return "email_change_pending";
+  }
+
   if (!accessToken || !refreshToken || (type !== "signup" && type !== "email_change")) {
     throw new Error("This email confirmation link is invalid or has expired. Please request a new one.");
   }
@@ -186,6 +198,7 @@ export async function completeEmailConfirmation() {
     user: { id: user.id, email: user.email },
   });
   window.history.replaceState({}, document.title, window.location.pathname);
+  return "complete";
 }
 
 export async function requestPasswordReset(email: string) {
