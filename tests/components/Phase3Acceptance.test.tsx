@@ -33,6 +33,96 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     window.history.replaceState({}, "", "/");
   });
 
+  it("completes the browser journey from caregiver signup through learner device pairing", async () => {
+    configureAuth();
+    window.history.replaceState({}, "", "/sign-up");
+    const actions: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      const target = String(url);
+      if (target.includes("/auth/v1/signup")) {
+        return new Response(JSON.stringify({ user: { id: "caregiver-1", email: "caregiver@example.test" } }), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (target.includes("/auth/v1/user")) {
+        return new Response(JSON.stringify({ id: "caregiver-1", email: "caregiver@example.test" }), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (target.includes("/rest/v1/rpc/mb_accept_privacy_notice")) {
+        return new Response("{}", { status: 200 });
+      }
+      if (target.includes("/functions/v1/learner-api")) {
+        const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+        const action = String(payload.action ?? "");
+        actions.push(action);
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: false },
+          "caregiver.learners": { learners: [] },
+          "caregiver.progress": { learners: [] },
+          "caregiver.topicProgress": { topics: [] },
+          "caregiver.homeActivities": { activities: [] },
+          "caregiver.createLearner": {
+            pairingId: "pairing-1",
+            learnerId: "learner-1",
+            pairingCode: "ABCD1234",
+            expiresAt: "2026-12-03T12:00:00.000Z",
+          },
+          "learner.redeemPairing": {
+            learner: { id: "learner-1", display_name: "Lerato", grade: 5 },
+            sessionToken: "l".repeat(64),
+            expiresAt: "2026-12-03T12:00:00.000Z",
+          },
+          "learner.topics": { topics: [] },
+          "learner.progress": { topics: [] },
+          "learner.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[action] ?? {}), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw new Error("Unexpected request: " + target);
+    }));
+
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
+    fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeTruthy();
+
+    window.history.replaceState({}, "", "/auth/callback#access_token=signup-access&refresh_token=signup-refresh&expires_in=3600&type=signup");
+    fireEvent(window, new PopStateEvent("popstate"));
+    expect(await screen.findByRole("heading", { name: "Privacy Notice acceptance required" })).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByRole("button", { name: "I have read and accept the Privacy Notice" }));
+    expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Learner display name"), { target: { value: "Lerato" } });
+    fireEvent.change(screen.getByLabelText("Grade"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create learner & pairing code" }));
+    expect(await screen.findByRole("heading", { name: "Pairing code created" })).toBeTruthy();
+    expect(screen.getByText("ABCD1234")).toBeTruthy();
+
+    window.history.pushState({}, "", "/learner");
+    fireEvent(window, new PopStateEvent("popstate"));
+    fireEvent.change(screen.getByLabelText("Pairing ID"), { target: { value: "pairing-1" } });
+    fireEvent.change(screen.getByLabelText("8-character pairing code"), { target: { value: "ABCD1234" } });
+    fireEvent.change(screen.getByLabelText("Create a 4-digit PIN"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Pair learner device" }));
+
+    expect(await screen.findByText("Welcome, Lerato!")).toBeTruthy();
+    expect(sessionStorage.getItem("mathsbridge-learner-session")).toBe("l".repeat(64));
+    expect(actions).toContain("caregiver.createLearner");
+    expect(actions).toContain("learner.redeemPairing");
+  });
+
   it("T-US2-1 signs in a caregiver and stores the verified session", async () => {
     configureAuth();
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
