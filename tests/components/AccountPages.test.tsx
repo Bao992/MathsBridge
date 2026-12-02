@@ -108,7 +108,9 @@ describe("Caregiver learner management", () => {
     render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
     expect((await screen.findAllByText("Test learner")).length).toBeGreaterThan(0);
     expect((await screen.findAllByText("80.0%")).length).toBeGreaterThan(0);
-    const learnerCard = screen.getByText("Test learner").closest("article");
+    const linkedLearners = screen.getByRole("heading", { name: "Linked learners" }).closest("section");
+    expect(linkedLearners).toBeTruthy();
+    const learnerCard = within(linkedLearners as HTMLElement).getByText("Test learner").closest("article");
     expect(learnerCard).toBeTruthy();
     const card = within(learnerCard as HTMLElement);
     expect(card.getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
