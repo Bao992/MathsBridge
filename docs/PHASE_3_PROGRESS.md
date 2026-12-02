@@ -40,4 +40,16 @@ Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up 
 
 ## Current validation
 
-CI is triggered on the Phase 3 branch. Record the exact run and final result here after it completes; do not treat a queued or running check as a pass.
+GitHub Actions run [46797686163](https://github.com/Bao992/MathsBridge/actions/runs/46797686163) passed on application commit `8b9b32a4e13da76eb76502e0dece42b1950b366e`.
+
+- Dependency audit: zero vulnerabilities.
+- ESLint and TypeScript type-check: passed.
+- Vitest: 12 test files and 67 tests passed.
+- Production build: passed.
+- Clean isolated Supabase migration application: passed.
+- All six database security/lifecycle assertion files: passed.
+- Real Supabase Auth confirmation and password-recovery emails through Mailpit: passed.
+- Concurrent idempotent answer-submission test: passed.
+- Concurrent topic-archive/learner-read test: passed.
+
+This run validates the code at the recorded commit in an isolated CI environment. It did not modify the user's local or hosted database and is not production certification.
