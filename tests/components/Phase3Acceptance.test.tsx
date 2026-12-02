@@ -138,7 +138,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    await waitFor(() => expect(screen.getByLabelText("Current path").textContent).toBe("/caregiver"));
+    await waitFor(() => expect(window.location.pathname).toBe("/caregiver"));
     expect(getSession()?.user.id).toBe("caregiver-1");
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/auth/v1/token?grant_type=password"),
@@ -175,7 +175,6 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     window.history.replaceState({}, "", "/sign-up");
     render(<App />);
-    render(<BrowserRouter><PathProbe /></BrowserRouter>);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
