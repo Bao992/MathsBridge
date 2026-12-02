@@ -123,6 +123,38 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(actions).toContain("learner.redeemPairing");
   });
 
+  it("opens the selected learner sign-in with the learner profile prefilled and still requires a PIN", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url).includes("/functions/v1/learner-api")) {
+        const payload = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: true },
+          "caregiver.learners": { learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5 }] },
+          "caregiver.progress": { learners: [] },
+          "caregiver.topicProgress": { topics: [] },
+          "caregiver.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[payload.action ?? ""] ?? {}), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("{}", { status: 200 });
+    }));
+
+    window.history.replaceState({}, "", "/caregiver");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open learner sign-in" }));
+
+    await waitFor(() => expect(window.location.pathname).toBe("/learner"));
+    const learnerId = screen.getByLabelText("Learner profile ID") as HTMLInputElement;
+    expect(learnerId.value).toBe("learner-42");
+    expect(screen.getByLabelText("4-digit PIN")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pair learner device" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Log in as learner" })).toBeTruthy();
+  });
+
   it("T-US2-1 signs in a caregiver and stores the verified session", async () => {
     configureAuth();
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
