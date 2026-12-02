@@ -85,6 +85,18 @@ describe("caregiver authentication lifecycle", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("treats the first secure email-change confirmation as pending and does not create a session", async () => {
+    configure();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState({}, "", "/auth/callback#message=Confirmation+link+accepted.+Please+proceed+to+confirm+link+sent+to+the+other+email&sb=");
+    
+    await expect(completeEmailConfirmation()).resolves.toBe("email_change_pending");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getSession()).toBeNull();
+    expect(window.location.hash).toBe("");
+  });
+
   it("accepts a verified email-change callback and refreshes the caregiver identity", async () => {
     configure();
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
