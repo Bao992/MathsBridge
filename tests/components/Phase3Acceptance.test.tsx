@@ -183,6 +183,22 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("shows the secure email-change pending state after the first inbox confirms", async () => {
+    configureAuth();
+    window.history.replaceState({}, "", "/auth/callback#message=Confirmation+link+accepted.+Please+proceed+to+confirm+link+sent+to+the+other+email&sb=");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BrowserRouter><EmailConfirmationPage /><PathProbe /></BrowserRouter>);
+
+    expect(await screen.findByRole("heading", { name: "One confirmation received" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Check your other inbox" })).toBeTruthy();
+    expect(screen.getByText(/Your account email will remain unchanged until both confirmations are complete/)).toBeTruthy();
+    expect(screen.getByLabelText("Current path").textContent).toBe("/auth/callback");
+    expect(getSession()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("T-US2-2 shows a generic login error and retains the email after invalid credentials", async () => {
     configureAuth();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
