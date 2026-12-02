@@ -55,8 +55,11 @@ export function SignUpPage() {
       const result = await signUp(email.trim(), password, name.trim());
       accountCreated = true;
       if (result.signedIn) {
-        navigate("/caregiver");
+        // Record consent before mounting the caregiver dashboard. Otherwise its
+        // first authoritative consent-status read can race this write and show
+        // the acceptance prompt immediately after signup.
         await acceptPrivacyNotice(true);
+        navigate("/caregiver");
       } else {
         setPendingConfirmation(true);
       }
