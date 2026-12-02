@@ -13,7 +13,8 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
     window.addEventListener("offline",update);
     return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
   },[]);
-  return <main className="account-page">
+  const authScreen = ["Create your caregiver account", "Welcome back", "Forgot password?", "Choose a new password"].includes(title);
+  return <main className={`account-page${authScreen ? " account-page--auth" : ""}`}>
     <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
     {offline&&<p className="account-offline-banner" role="status">You’re offline. Reconnect before changing account details or submitting learning activity.</p>}
     <section className="account-card">
