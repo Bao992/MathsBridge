@@ -1,0 +1,43 @@
+# Phase 3 progress — caregiver authentication and profile shell
+
+**Status:** In progress. Work is isolated on `phase3/caregiver-auth-profile-shell`, based on the Phase 2 integration proposal. Draft PR: https://github.com/Bao992/MathsBridge/pull/7.
+
+## Phase 3 scope
+
+Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up and email verification, login, password reset, caregiver home/profile shell, settings, logout confirmation, and protected navigation.
+
+## Existing implementation inspected
+
+- Caregiver sign-up with full name, email, password confirmation, adult/guardian attestation and explicit Privacy Notice acceptance.
+- Email confirmation callback and authenticated caregiver session storage.
+- Password sign-in, refresh handling, recovery email and password update.
+- Caregiver dashboard with server-authoritative consent status and linked learner management.
+- Caregiver settings and verified email-change request.
+- Logout confirmation and local session cleanup.
+- Redirects from caregiver dashboard/settings when no caregiver session exists.
+
+## Phase 3 work added in this branch
+
+- `tests/components/Phase3Acceptance.test.tsx`: acceptance tests for successful login, generic signup errors, email-change callback, generic login errors, password-reset privacy messaging, logout cancel/confirm, and protected caregiver routes.
+- `tests/unit/auth-lifecycle.test.ts`: coverage for email-change callback session refresh and email-change redirect target.
+- `tests/components/AccountPages.test.tsx`: verifies the email-change request points back to the application callback.
+- `src/app/auth.ts`: accepts both signup and email-change confirmation callback types and directs email-change requests to the application callback.
+- `.github/workflows/ci.yml`: enables CI for this Phase 3 branch and pull requests based on the Phase 2 proposal.
+
+## Remaining Phase 3 verification
+
+- Run and pass lint, type-check, full unit/component tests, production build, and inherited Phase 2 database/security CI on the latest Phase 3 commit.
+- Verify the complete browser-driven journey: signup → email confirmation → fresh guardian attestation and consent → learner creation/pairing → learner PIN login.
+- Verify email-change confirmation using the isolated Supabase Auth/Mailpit environment.
+- Manually inspect S2, S3, S10, S11, S12 and M1 at mobile and desktop widths against approved designs.
+
+## Explicitly out of scope until separately approved
+
+- Hosted/production database migrations or changes.
+- Deployment or merging.
+- Caregiver account deletion or learner-data deletion semantics. These remain blocked on approved retention, ownership and safeguarding policy.
+- Publishing starter content before qualified Sepedi and Mathematics/CAPS review.
+
+## Current validation
+
+CI is triggered on the Phase 3 branch. Record the exact run and final result here after it completes; do not treat a queued or running check as a pass.
