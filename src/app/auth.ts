@@ -171,7 +171,7 @@ export async function completeEmailConfirmation(): Promise<"complete" | "email_c
   // confirmation links without creating a session. It redirects with a
   // message asking the user to confirm the other inbox. Do not treat this as
   // an error and do not grant a caregiver session yet.
-  if (type === "email_change" && message.toLowerCase().includes("confirmation link accepted")) {
+  if (message.toLowerCase().includes("confirmation link accepted")) {
     window.history.replaceState({}, document.title, window.location.pathname);
     return "email_change_pending";
   }
