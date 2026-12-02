@@ -155,14 +155,16 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     render(<App />);
 
     expect(await screen.findByText("Last topic")).toBeTruthy();
-    const learnerCard = screen.getByText("Lerato").closest("article");
-    expect(learnerCard).toBeTruthy();
-    const card = within(learnerCard as HTMLElement);
+    const linkedLearnerSection = screen.getByRole("heading", { name: "Linked learners" }).closest("section");
+    expect(linkedLearnerSection).toBeTruthy();
+    const card = within(linkedLearnerSection as HTMLElement);
     expect(card.getByText("Fractions")).toBeTruthy();
     expect(card.getByText("Last activity")).toBeTruthy();
     expect(card.getByText("Practice accuracy")).toBeTruthy();
-    expect(card.getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
-    expect(card.getByText("Manage learner access")).toBeTruthy();
+    const learnerCard = card.getByText("Open learner sign-in").closest("article");
+    expect(learnerCard).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByText("Manage learner access")).toBeTruthy();
   });
 
   it("opens the selected learner sign-in with the learner profile prefilled and still requires a PIN", async () => {
