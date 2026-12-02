@@ -48,8 +48,8 @@ This validates the recorded commit in an isolated CI environment. It did not mod
 ## Remaining Phase 3 acceptance work
 
 - Complete a browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for this browser-level acceptance.
-- Define and implement a persisted language/instruction preference model before adding editable settings controls.
-- S3 learner overview implementation: linked learner cards now show the latest topic (by `last_attempt_at`), last activity date, and practice accuracy, with a primary learner sign-in action and secondary PIN-reset/unlink controls. A regression test covers the displayed context and action hierarchy. Pending browser-level screenshot comparison against the reference.
+- Complete browser-driven visual comparison for the six reference screens. The S3 learner overview implementation is now present; screenshot comparison remains outstanding.
+- The current PRD does not define editable language or instruction-mode preferences. These appear in the draft S10 design export, not in the approved v1 requirements. They remain excluded from implementation unless the product owner/facilitator approves a PRD change and defines preference ownership and persistence.
 
 ## Latest learner-overview implementation
 
@@ -59,8 +59,8 @@ The isolated branch `phase3/learner-overview-acceptance` adds a caregiver learne
 
 The six committed reference images under `docs/designs/` were retrieved and inspected directly:
 - **S2 (caregiver signup):** current form has the required guardian attestation and explicit privacy acceptance, but the implementation is denser than the reference and uses a generic caregiver shell rather than the reference's compact branded header and language control.
-- **S3 (learner overview):** reference calls for learner-specific cards, last-topic context and a primary learning action. The current caregiver dashboard exposes linked-learner management and aggregate progress, but does not yet present that card hierarchy. The action needs a safe, correctly scoped learner entry flow before it can be implemented as a real CTA.
-- **S10 (profile/settings):** current screen supports email changes and privacy information. The reference additionally shows a language pair and instruction-mode preferences with a save action. No persisted caregiver/learner preference schema or API exists in the current branch; these controls must not be rendered as editable until persistence and scope are defined.
+- **S3 (learner overview):** the learner-specific card hierarchy is now implemented on `phase3/learner-overview-acceptance`: latest topic, last activity, practice accuracy and a primary learner sign-in action. PIN-reset/unlink/profile controls are secondary. The sign-in route remains PIN-protected. Browser screenshot comparison is still outstanding.
+- **S10 (profile/settings):** current screen supports email changes and privacy information. The draft reference additionally shows language and instruction-mode controls, but these are not specified in the current PRD's S10 requirements. Do not add them to v1 without an approved PRD change; the existing account/privacy scope remains authoritative.
 - **S11 (caregiver login):** authentication and recovery navigation are implemented; visual hierarchy and header treatment remain simpler than the reference.
 - **S12 (forgot password):** dedicated screen, generic privacy-safe response and reset email flow are implemented; visual layout remains simpler than the reference.
 - **M1 (logout confirmation):** confirmation/cancel behavior is implemented and covered by tests; visual treatment remains simpler than the reference modal.
@@ -72,6 +72,10 @@ The six committed reference images under `docs/designs/` were retrieved and insp
 - Caregiver account deletion or learner-data deletion semantics. These remain blocked on approved retention, ownership and safeguarding policy.
 - Publishing starter content before qualified Sepedi and Mathematics/CAPS review.
 
+## Follow-up acceptance branch
+
+PR #8 (`phase3/learner-overview-acceptance`) contains the S3 learner overview improvement and its regression coverage. Its application CI has passed on commit `2e7e44ac689cb573d744939796e0f622d81bd139`; isolated database/security CI is still running. Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
+
 ## Safety and review state
 
-PR #7 remains open, draft and unmerged; PR #6 remains unmerged pending local migration-history reconciliation and explicit approval. No hosted database mutation or deployment has been performed. No review submissions or inline review threads were present at the latest inspection.
+PR #7 and PR #8 remain open, draft and unmerged; PR #6 remains unmerged pending local migration-history reconciliation and explicit approval. No hosted database mutation or deployment has been performed. No review submissions or inline review threads were present at the latest inspection.
