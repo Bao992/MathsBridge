@@ -60,14 +60,14 @@ This initial variant was not merged or applied. Its changes to migrations 1500/1
 - PR #3: ACL and guardian-consent hardening proposal, draft.
 - PR #4: adapted disposable migration validation, draft, do not merge.
 - PR #5: exact uploaded local migration validation, draft, do not merge.
-- Proposal branch: local migration history aligned through 2600; token-specific learner logout wired through the Edge Function; CI run #370 passed on the integration commit.
+- Proposal branch: local migration history aligned through 2700; token-specific learner logout wired through the Edge Function; unlink-vs-idle session diagnostics and idempotent lesson feedback added; CI run #372 passed on the prior edge-case-free head.
 
 ## Next verification sequence
 
 1. Require a successful CI run on the exact final proposal head.
 2. Compare the local applied migration files and local working-tree status before checkout; do not overwrite untracked files.
 3. Keep the app and learner API unavailable while the full migration sequence is applied, then run final-state assertions before enabling traffic.
-4. Complete the remaining seven PRD edge-case gaps documented in PHASE2_PRD_EDGE_CASE_TRACEABILITY.md.
+4. Review the PRD edge-case traceability matrix and complete any remaining acceptance gaps.
 5. Obtain the required privacy, safeguarding, hosting-region, Sepedi and Mathematics/CAPS reviews before production release.
 
 
@@ -87,8 +87,9 @@ The local database has advanced beyond the original fourteen-migration checkpoin
 | 20261201240000 | finalize_guardian_consent_invariant.sql |
 | 20261201250000 | restrict_learner_profile_updates.sql |
 | 20261201260000 | attempt_submission_idempotency.sql |
+| 20261201270000 | session_reason_and_feedback_idempotency.sql |
 
-The proposal-only migrations formerly numbered 2000, 2100 and 2200 are moved to 2500, 2400 and 2600 respectively. Local applied migrations at 2000–2300 are preserved. Versions 1500 and 1600 are restored to the exact uploaded local versions validated by PR #5; 1700–1900 remain unchanged.
+The proposal-only migrations formerly numbered 2000, 2100 and 2200 are moved to 2500, 2400 and 2600 respectively. Local applied migrations at 2000–2300 are preserved. The new 2700 migration adds a digest-bound revocation reason for caregiver unlink versus idle expiry and a unique per-learner feedback submission key. Versions 1500 and 1600 are restored to the exact uploaded local versions validated by PR #5; 1700–1900 remain unchanged.
 
 The 1500–1800 sequence contains an intermediate consent transition state: 1500/1600 alone do not yet require guardian attestation, while 1700/1800 complete that restriction. Deployment must therefore keep the application and learner API unavailable for the entire migration sequence and enable traffic only after every migration and final-state assertion succeeds. CI applies the complete chain to an isolated disposable database before running tests. This is a deployment gate, not permission to migrate the user's local or hosted database.
 
@@ -97,3 +98,6 @@ The Edge Function logout action hashes the presented learner-session token and c
 No local database, hosted Supabase project or deployment is changed by this GitHub proposal.
 
 A green CI result is required on the final proposal head after these migration and logout changes; earlier successful runs validate only their own commit.
+
+
+The 2700 migration and associated API/UI/test changes implement the two previously open traceability items: T-EDGE-4 now distinguishes caregiver unlink from idle expiry for the exact session token, and T-EDGE-6 now makes same-key feedback retries idempotent. These changes remain proposal-only until CI passes on the exact head; no local or hosted database has been changed.
