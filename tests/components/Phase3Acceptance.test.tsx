@@ -199,6 +199,16 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("navigates from caregiver login to the dedicated forgot-password screen", async () => {
+    window.history.replaceState({}, "", "/login");
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Forgot password?" }));
+    expect(await screen.findByRole("heading", { name: "Forgot password?" })).toBeTruthy();
+    expect(window.location.pathname).toBe("/forgot-password");
+    expect(screen.getByRole("button", { name: "Send reset instructions" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "← Back to log in" })).toBeTruthy();
+  });
+
   it("T-US2-2 shows a generic login error and retains the email after invalid credentials", async () => {
     configureAuth();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
