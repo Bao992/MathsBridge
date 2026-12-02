@@ -19,22 +19,21 @@
 
 ## Automated validation
 
-- Latest CI run: [GitHub Actions run 46905128080](https://github.com/Bao992/MathsBridge/actions/runs/46905128080), completed successfully on `2026-12-02` for the current documentation head `4742545b397339df318c03b25056d92fda1f8c78`.
-- Both required jobs passed: **Verify application** and **Verify database migrations and security**. The latest application-code validation was run 46904460877 on `6a2d269856aa6bb33ddb4e6fcc82d14b6339b6c8`; the intervening commit was documentation-only.
-- Local checks on the application-code checkpoint passed lint, type-check, automated tests and production build.
-- Application checks include dependency audit, lint, TypeScript type-check, unit/component tests and production build.
-- Database checks include isolated clean database startup, repository migrations, security assertions, Auth confirmation/recovery/email-change tests and concurrency tests.
-- This validates the tested commit in CI, not production certification. Any subsequent documentation-only commit should receive its own CI check before the new head is described as fully green.
+- Latest successful GitHub Actions run: [46905128080](https://github.com/Bao992/MathsBridge/actions/runs/46905128080), on documentation commit `4742545b397339df318c03b25056d92fda1f8c78`; both **Verify application** and **Verify database migrations and security** passed.
+- Latest application-code CI validation: run `46904460877` on `6a2d269856aa6bb33ddb4e6fcc82d14b6339b6c8`; both required jobs passed. The later commits `4742545...` and `17fc1f...` are documentation-only; no workflow run was returned for the current docs head `17fc1f89a5cc25de5b6925d59da77e5d399b359b`.
+- Independent local validation on the current PR #8 head `17fc1f89a5cc25de5b6925d59da77e5d399b359b`: `npm ci`, lint, TypeScript type-check, 76 tests across 12 files, and production build all passed; dependency audit reported zero vulnerabilities.
+- Nine local Vite routes returned HTTP 200: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`, and `/auth/callback`.
+- These checks validate the tested code in local/isolated environments, not production certification. Do not describe the current docs head as having a fresh CI run.
 
 ## Development environment and preview
 
 - Supabase project `MathsBridge-Dev` (`dffcsmeewndzatxhfort`) was rechecked on 2026-12-02 and is `ACTIVE_HEALTHY`.
 - `learner-api` Edge Function is deployed and active. Smoke tests confirmed CORS preflight, unauthenticated caregiver rejection (401), and unknown-action rejection (404).
 - Vercel project `mathsbridge` is linked to `Bao992/MathsBridge`.
-- Latest checked preview deployment (READY, preview target; not production): https://mathsbridge-ii0po170a-bao-kekana-s-projects.vercel.app
+- Latest checked preview deployment for current PR #8 head `17fc1f89a5cc25de5b6925d59da77e5d399b359b` (READY, preview target; not production): https://mathsbridge-bzglanxn0-bao-kekana-s-projects.vercel.app
 - Stable preview alias used for Auth redirect allowlisting: https://mathsbridge-git-phase3-learner-ove-5be8a4-bao-kekana-s-projects.vercel.app
-- HTTP checks returned 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/caregiver/settings`, and `/auth/callback`. These checks verify route serving, not authenticated browser journeys.
-- Browser viewport checks at 390×844, 768×1024 and 1440×900 found no horizontal overflow on signup, login, recovery and learner-access routes. Unauthenticated caregiver access redirected to login. The learner-access page label was corrected to `MATHSBRIDGE LEARNER` and covered by a regression assertion. These checks do not establish pixel-level design matching.
+- Local route checks returned HTTP 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`, and `/auth/callback`. These were local Vite checks, not remote authenticated browser journeys.
+- Remote preview requests were redirected to Vercel Authentication, so authenticated browser acceptance has not been completed. No pixel-level comparison against the supplied design references has been completed.
 - Public Supabase URL and publishable/anon key are used in the browser. The service-role key must remain server-side only.
 - No production deployment or production database change has been made.
 
