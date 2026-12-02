@@ -129,10 +129,6 @@ type CaregiverLearnerRow = {
   learner_id: string;
   status: string;
   created_at: string;
-  learners: {
-    display_name: string;
-    grade: number;
-  };
 };
 
 Deno.serve(async (req) => {
@@ -164,14 +160,27 @@ Deno.serve(async (req) => {
 
     if (action === 'caregiver.learners') {
       const user = await caregiver(req);
-      const { data, error } = await admin.from('caregiver_learners')
-        .select('learner_id,status,created_at,learners!inner(display_name,grade)')
+      // Fetch caregiver links and learner profiles separately. This avoids relying
+      // on PostgREST's embedded relationship inference for this join.
+      const { data: links, error: linksError } = await admin.from('caregiver_learners')
+        .select('learner_id,status,created_at')
         .eq('caregiver_id', user.id).eq('status', 'Active').order('created_at', { ascending: false });
-      if (error) throw error;
-      const learners = (data ?? []).map((row: CaregiverLearnerRow) => ({
-        learner_id: row.learner_id, status: row.status, created_at: row.created_at,
-        display_name: row.learners.display_name, grade: row.learners.grade,
-      }));
+      if (linksError) throw linksError;
+      const rows = (links ?? []) as CaregiverLearnerRow[];
+      const learnerIds = [...new Set(rows.map((row) => row.learner_id))];
+      if (learnerIds.length === 0) return respond(200, { learners: [] });
+      const { data: profiles, error: profilesError } = await admin.from('learners')
+        .select('id,display_name,grade')
+        .in('id', learnerIds);
+      if (profilesError) throw profilesError;
+      const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+      const learners = rows.flatMap((row) => {
+        const profile = profilesById.get(row.learner_id);
+        return profile ? [{
+          learner_id: row.learner_id, status: row.status, created_at: row.created_at,
+          display_name: profile.display_name, grade: profile.grade,
+        }] : [];
+      });
       return respond(200, { learners });
     }
 
