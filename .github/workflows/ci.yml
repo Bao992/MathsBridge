@@ -6,10 +6,12 @@ on:
       - main
       - security/remediation
       - phase2/acl-consent-hardening
+      - phase3/caregiver-auth-profile-shell
   pull_request:
     branches:
       - main
       - security/remediation
+      - proposal/phase2-consent-transition-hardening
 
 permissions:
   contents: read
