@@ -18,6 +18,7 @@ describe("learner session failure and feedback idempotency contracts", () => {
     expect(migration).toContain("learner_session_revoked_token_hash = p_token_digest");
     expect(migration).toContain("THEN 'CAREGIVER_UNLINKED'");
     expect(migration).toContain("THEN 'SESSION_EXPIRED'");
+    expect(migration).toContain("THEN 'SESSION_REVOKED'");
   });
 
   it("requires a feedback submission key and binds retries to the original payload", () => {
