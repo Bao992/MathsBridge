@@ -147,3 +147,32 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Internal trigger helpers must not be callable through the exposed Data API.
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.handle_new_caregiver()', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.handle_new_caregiver()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Browser role can invoke caregiver trigger helper';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Browser role can invoke RLS event-trigger helper';
+  END IF;
+
+  IF NOT has_function_privilege('postgres', 'public.handle_new_caregiver()', 'EXECUTE')
+    OR NOT has_function_privilege('postgres', 'public.rls_auto_enable()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Database owner lost execute permission on internal trigger helpers';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    WHERE p.oid = 'private.current_learner_id()'::regprocedure
+      AND coalesce(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'private.current_learner_id must pin an empty search_path';
+  END IF;
+END;
+$$;
