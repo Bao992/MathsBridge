@@ -164,7 +164,7 @@ export async function completeEmailConfirmation() {
   const authError = params.get("error_description") || params.get("error");
 
   if (authError) throw new Error("Your email confirmation link is invalid or has expired. Please request a new one.");
-  if (!accessToken || !refreshToken || type !== "signup") {
+  if (!accessToken || !refreshToken || (type !== "signup" && type !== "email_change")) {
     throw new Error("This email confirmation link is invalid or has expired. Please request a new one.");
   }
 
@@ -218,7 +218,8 @@ export async function requestCaregiverEmailChange(email: string) {
   const session = await freshSession();
   if (!session) throw new Error("Please log in again.");
   const { url, key } = configuration();
-  const response = await fetch(`${url}/auth/v1/user`, {
+  const redirectTo = `${window.location.origin}/auth/callback`;
+  const response = await fetch(`${url}/auth/v1/user?redirect_to=${encodeURIComponent(redirectTo)}`, {
     method: "PUT",
     headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ email: email.trim() }),
