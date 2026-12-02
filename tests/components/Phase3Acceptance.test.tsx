@@ -292,6 +292,41 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
   });
 
+  it("fails closed and offers retry when caregiver consent status cannot be verified", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    let consentChecks = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(url).includes("/functions/v1/learner-api")) {
+        throw new Error("Unexpected request: " + String(url));
+      }
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+      if (payload.action === "caregiver.consentStatus") {
+        consentChecks += 1;
+        if (consentChecks === 1) {
+          return new Response(JSON.stringify({ error: "Temporary service failure" }), {
+            status: 503, headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ accepted: true }), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ learners: [], topics: [], activities: [] }), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    expect(await screen.findByRole("heading", { name: "Could not verify your account status" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Privacy Notice acceptance required" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Add a learner" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry verification" }));
+    expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
+    expect(consentChecks).toBe(2);
+  });
+
   it("T-NAV-2 redirects unauthenticated users away from caregiver settings", async () => {
     window.history.replaceState({}, "", "/settings");
     render(<App />);
