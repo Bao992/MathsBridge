@@ -532,7 +532,7 @@ export function LearnerAccessPage() {
       setSelectedAnswer(result.questions[0] && learner ? getPendingSubmissionOption(learner.learner_id, result.questions[0].id) : "");
     }
     catch(e) {
-      if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not load practice.");
+      if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load practice.");
       else setError(typeof navigator!=="undefined"&&!navigator.onLine?"You’re offline. Reconnect to load this lesson.":e instanceof Error?e.message:"Could not load practice.");
     }
   }
