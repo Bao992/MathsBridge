@@ -146,6 +146,50 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     );
   });
 
+  it("records guardian consent before mounting the caregiver dashboard after immediate signup", async () => {
+    configureAuth();
+    const requestOrder: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      const target = String(url);
+      if (target.includes("/auth/v1/signup")) {
+        requestOrder.push("signup");
+        return new Response(JSON.stringify({
+          access_token: "signup-access-token",
+          refresh_token: "signup-refresh-token",
+          expires_in: 3600,
+          user: { id: "caregiver-1", email: "caregiver@example.test" },
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      if (target.includes("/rest/v1/rpc/mb_accept_privacy_notice")) {
+        requestOrder.push("consent");
+        return new Response("{}", { status: 200 });
+      }
+      if (target.includes("/functions/v1/learner-api")) {
+        requestOrder.push("consent-status");
+        return new Response(JSON.stringify({ accepted: true }), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw new Error("Unexpected request: " + target);
+    }));
+
+    render(<BrowserRouter><SignUpPage /><PathProbe /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
+    fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
+    fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
+    fireEvent.click(screen.getByRole("button", { name: "Create caregiver account" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Current path").textContent).toBe("/caregiver"));
+    expect(requestOrder.slice(0, 2)).toEqual(["signup", "consent"]);
+    expect(requestOrder).toContain("consent-status");
+    expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Privacy Notice acceptance required" })).toBeNull();
+  });
+
   it("T-US1-2 shows a generic signup error without exposing provider account details", async () => {
     configureAuth();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
