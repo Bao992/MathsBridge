@@ -56,8 +56,11 @@ async function followVerification(message, expectedRedirect) {
   const location = response.headers.get("location");
   if (!location) throw new Error("Verification response omitted redirect location.");
   const callback = new URL(location, api);
-  if (expectedRedirect && !callback.toString().startsWith(expectedRedirect)) {
-    throw new Error("Verification redirected to an unexpected URL: " + callback.toString());
+  if (expectedRedirect) {
+    const expected = new URL(expectedRedirect);
+    if (callback.origin !== expected.origin || callback.pathname !== expected.pathname) {
+      throw new Error("Verification redirected to an unexpected origin or path.");
+    }
   }
   return callback;
 }
@@ -83,7 +86,7 @@ async function verifySignup(recipient) {
 }
 
 console.log("Testing caregiver signup confirmation and password recovery.");
-const recoveryAccessToken = await verifySignup(email);
+await verifySignup(email);
 await post("recover?redirect_to=http%3A%2F%2Flocalhost%3A5173%2Freset-password", { email });
 const recoveryCallback = await followVerification(await waitForMessage("reset", email), "http://localhost:5173/reset-password");
 const recoveryToken = new URLSearchParams(recoveryCallback.hash.slice(1)).get("access_token");
@@ -128,5 +131,8 @@ if (currentUser.email?.toLowerCase() !== newEmail.toLowerCase()) {
   throw new Error("Secure email change did not complete after both confirmations. Current email: " + currentUser.email);
 }
 console.log("Secure email change passed: both old/new inboxes received confirmation messages, both links were accepted, and Auth now reports the new email.");
-console.log("Observed old-email callback: " + oldCallback.toString());
-console.log("Observed new-email callback: " + newCallback.toString());
+// Never print callback URLs: Supabase may place temporary access tokens in the URL fragment.
+for (const [label, callback] of [["old-email", oldCallback], ["new-email", newCallback]]) {
+  const callbackType = new URLSearchParams(callback.hash.slice(1)).get("type") || "none";
+  console.log("Observed " + label + " callback at " + callback.origin + callback.pathname + " (type=" + callbackType + "; token values redacted).");
+}
