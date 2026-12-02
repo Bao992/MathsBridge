@@ -325,7 +325,6 @@ export function CaregiverPage() {
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
-    setConsentLoadError("");
     learnerApi<{accepted:boolean}>({action:"caregiver.consentStatus"})
       .then(result=>setConsentAccepted(result.accepted))
       .catch(e=>setConsentLoadError(e instanceof Error ? e.message : "We could not verify your Privacy Notice status."))
@@ -398,7 +397,7 @@ export function CaregiverPage() {
       <h2 id="consent-check-title">Could not verify your account status</h2>
       <p>We could not confirm whether you have accepted the Privacy Notice. For your protection, learner profiles remain unavailable until this check succeeds.</p>
       <ErrorMessage message={consentLoadError}/>
-      <button type="button" className="account-button" onClick={()=>setConsentChecked(false)}>Retry verification</button>
+      <button type="button" className="account-button" onClick={()=>{setConsentLoadError("");setConsentChecked(false);}}>Retry verification</button>
     </section>}
     {consentChecked && !consentLoadError && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
