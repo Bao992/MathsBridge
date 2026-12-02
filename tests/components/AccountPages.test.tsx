@@ -50,6 +50,8 @@ describe("Account access screens", () => {
   it("shows learner pairing and learner login modes", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
+    expect(screen.getByText("MATHSBRIDGE LEARNER")).toBeTruthy();
+    expect(screen.queryByText("MATHSBRIDGE CAREGIVER")).toBeNull();
     expect(screen.getByRole("button", { name: "Pair this device" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Learner log in" })).toBeTruthy();
   });
