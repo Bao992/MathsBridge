@@ -98,18 +98,11 @@ export function SignUpPage() {
 
 export function LoginPage() {
   const { navigate } = useLocation();
-  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [resetSent,setResetSent]=useState(false); const [showPassword,setShowPassword]=useState(false);
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [showPassword,setShowPassword]=useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try { await signIn(email.trim(),password); navigate("/caregiver"); }
     catch(e) { setError(e instanceof Error ? e.message : "Could not log in."); }
-    finally { setBusy(false); }
-  }
-  async function sendReset() {
-    if(!email.trim()) { setError("Enter your email address first."); return; }
-    setBusy(true); setError("");
-    try { await requestPasswordReset(email); setResetSent(true); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not send password reset email."); }
     finally { setBusy(false); }
   }
   return <Shell title="Welcome back" subtitle="Log in to manage your learner’s Mathematics journey.">
@@ -118,14 +111,48 @@ export function LoginPage() {
       <label>Password<input type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
       <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <ErrorMessage message={error} />
-      {resetSent&&<p className="account-success" role="status">If an account exists for this email, a password reset link has been sent.</p>}
       <button className="account-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
-      <button type="button" className="account-link reset-link" disabled={busy} onClick={sendReset}>Forgot password?</button>
+      <Link to="/forgot-password" className="account-link reset-link">Forgot password?</Link>
     </form>
     <p className="account-switch">New to MathsBridge? <Link to="/sign-up">Create an account</Link></p>
   </Shell>;
 }
 
+
+export function ForgotPasswordPage() {
+  const [email,setEmail]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [resetSent,setResetSent]=useState(false);
+
+  async function submit(event:FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await requestPasswordReset(email);
+      setResetSent(true);
+    } catch(e) {
+      setError(e instanceof Error ? e.message : "Could not send password reset instructions.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <Shell title="Forgot password?" subtitle="Enter your email address and we’ll send you instructions to reset your password.">
+    {resetSent ? <div className="account-success" role="status">
+      <h2>Check your email</h2>
+      <p>If an account exists for this email, a secure single-use recovery link has been sent.</p>
+      <Link to="/login" className="account-button">Back to log in</Link>
+    </div> : <form className="account-form" onSubmit={submit}>
+      <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+      <p className="account-help">We’ll send a secure single-use recovery link.</p>
+      <ErrorMessage message={error}/>
+      <button className="account-button" disabled={busy||!email.trim()}>{busy?"Sending…":"Send reset instructions"}</button>
+    </form>}
+    {!resetSent&&<p className="account-switch"><Link to="/login">← Back to log in</Link></p>}
+  </Shell>;
+}
 
 export function ResetPasswordPage() {
   const { navigate } = useLocation();
