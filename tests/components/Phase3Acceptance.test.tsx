@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/app/App";
 import { getSession } from "../../src/app/auth";
 import { BrowserRouter, useLocation } from "../../src/app/Router";
-import { CaregiverPage, EmailConfirmationPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, EmailConfirmationPage, ForgotPasswordPage, LoginPage, SignUpPage } from "../../src/pages/AccountPages";
 
 function PathProbe() {
   const { pathname } = useLocation();
@@ -216,7 +216,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(getSession()).toBeNull();
   });
 
-  it("T-AUTH-1 requests password recovery without disclosing whether an account exists", async () => {
+  it("T-AUTH-1 requests password recovery on the dedicated screen without disclosing whether an account exists", async () => {
     configureAuth();
     const fetchMock = vi.fn(async () => new Response("{}", {
       status: 200,
@@ -224,12 +224,12 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     }));
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<BrowserRouter><LoginPage /></BrowserRouter>);
+    render(<BrowserRouter><ForgotPasswordPage /></BrowserRouter>);
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send reset instructions" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
-    expect(screen.getByText("If an account exists for this email, a password reset link has been sent.")).toBeTruthy();
+    expect(screen.getByText("If an account exists for this email, a secure single-use recovery link has been sent.")).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/auth/v1/recover?redirect_to="),
       expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "caregiver@example.test" }) }),
