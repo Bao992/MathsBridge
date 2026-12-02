@@ -1,6 +1,6 @@
 # Phase 3 progress — caregiver authentication and learner overview
 
-**Status:** Phase 3 implementation and automated validation are complete for the current scope. Real-user authentication acceptance and visual comparison remain outstanding. PRs remain separate, open, draft and unmerged.
+**Status:** Phase 3 implementation and automated validation are complete for the current scope. Basic responsive overflow checks are complete; authenticated caregiver acceptance and pixel-level visual comparison remain outstanding. PRs remain separate, open, draft and unmerged.
 
 - PR #7 — caregiver authentication/profile shell: https://github.com/Bao992/MathsBridge/pull/7
 - PR #8 — learner overview acceptance, stacked on PR #7: https://github.com/Bao992/MathsBridge/pull/8
@@ -19,7 +19,8 @@
 
 ## Automated validation
 
-- Latest fully verified Phase 3 CI checkpoint: [GitHub Actions run 46897714324](https://github.com/Bao992/MathsBridge/actions/runs/46897714324).
+- Latest fully verified Phase 3 CI checkpoint: [GitHub Actions run 46904460877](https://github.com/Bao992/MathsBridge/actions/runs/46904460877) on commit `6a2d269856aa6bb33ddb4e6fcc82d14b6339b6c8`.
+- Both required jobs passed: **Verify application** and **Verify database migrations and security**. The latest branch was also pulled into the development workspace and passed lint, type-check, automated tests and production build.
 - Both required jobs passed: **Verify application** and **Verify database migrations and security**.
 - Application checks include dependency audit, lint, TypeScript type-check, unit/component tests and production build.
 - Database checks include isolated clean database startup, repository migrations, security assertions, Auth confirmation/recovery/email-change tests and concurrency tests.
@@ -30,8 +31,9 @@
 - Supabase project `MathsBridge-Dev` (`dffcsmeewndzatxhfort`) was previously verified `ACTIVE_HEALTHY`.
 - `learner-api` Edge Function is deployed and active. Smoke tests confirmed CORS preflight, unauthenticated caregiver rejection (401), and unknown-action rejection (404).
 - Vercel project `mathsbridge` is linked to `Bao992/MathsBridge`.
-- Latest checked preview: https://mathsbridge-rmmq4qscc-bao-kekana-s-projects.vercel.app
+- Latest checked preview: https://mathsbridge-4g0884uaj-bao-kekana-s-projects.vercel.app
 - HTTP checks returned 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/caregiver/settings`, and `/auth/callback`. These checks verify route serving, not authenticated browser journeys.
+- Browser viewport checks at 390×844, 768×1024 and 1440×900 found no horizontal overflow on signup, login, recovery and learner-access routes. Unauthenticated caregiver access redirected to login. The learner-access page label was corrected to `MATHSBRIDGE LEARNER` and covered by a regression assertion. These checks do not establish pixel-level design matching.
 - Public Supabase URL and publishable/anon key are used in the browser. The service-role key must remain server-side only.
 - No production deployment or production database change has been made.
 
