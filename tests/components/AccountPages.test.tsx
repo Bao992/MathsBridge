@@ -322,15 +322,35 @@ describe("Learner edge-case feedback", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
-    expect(await screen.findByText("You no longer have access to this learner.")).toBeTruthy();
+    expect(await screen.findByText("Your learner session has expired. Sign in again.")).toBeTruthy();
     expect(sessionStorage.getItem("mathsbridge-learner-session")).toBeNull();
     expect(sessionStorage.getItem("mathsbridge-learner-profile")).toBeNull();
     expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
   });
 
+  it("shows the specific access message when a caregiver unlinks the learner", async () => {
+    prepareLearner();
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "learner.topics") return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), { status: 200 });
+      if (payload.action === "learner.progress") return new Response(JSON.stringify({ topics: [] }), { status: 200 });
+      if (payload.action === "learner.homeActivities") return new Response(JSON.stringify({ activities: [] }), { status: 200 });
+      if (payload.action === "learner.lessons") return new Response(JSON.stringify({ lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }), { status: 200 });
+      if (payload.action === "learner.questions") return new Response(JSON.stringify({ error: "CAREGIVER_UNLINKED" }), { status: 401 });
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }));
+    render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Karolwana/ }));
+    expect(await screen.findByText("You no longer have access to this learner.")).toBeTruthy();
+    expect(sessionStorage.getItem("mathsbridge-learner-session")).toBeNull();
+    expect(sessionStorage.getItem("mathsbridge-learner-profile")).toBeNull();
+  });
+
   it("preserves feedback category and note when the request fails and allows retry", async () => {
     prepareLearner();
     let feedbackCalls = 0;
+    const feedbackKeys: unknown[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
       if (payload.action === "learner.topics") return new Response(JSON.stringify({ topics: [{ id: "topic-1", grade: 4, title: "Fractions", description: "Equal parts", topic_order: 1 }] }), { status: 200 });
@@ -338,7 +358,7 @@ describe("Learner edge-case feedback", () => {
       if (payload.action === "learner.homeActivities") return new Response(JSON.stringify({ activities: [] }), { status: 200 });
       if (payload.action === "learner.lessons") return new Response(JSON.stringify({ lessons: [{ id: "lesson-1", topic_id: "topic-1", sepedi_explanation: "Karolwana", english_terms: "Fraction", worked_example: "1/2" }] }), { status: 200 });
       if (payload.action === "learner.questions") return new Response(JSON.stringify({ questions: [] }), { status: 200 });
-      if (payload.action === "learner.submitFeedback") { feedbackCalls += 1; return new Response(JSON.stringify({ error: "temporary failure" }), { status: 500 }); }
+      if (payload.action === "learner.submitFeedback") { feedbackCalls += 1; feedbackKeys.push(payload.submissionKey); return new Response(JSON.stringify({ error: "temporary failure" }), { status: 500 }); }
       return new Response(JSON.stringify({ success: true }), { status: 200 });
     }));
 
@@ -356,6 +376,8 @@ describe("Learner edge-case feedback", () => {
     expect(note.value).toBe("The worked example skips a step.");
     fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
     await waitFor(() => expect(feedbackCalls).toBe(2));
+    expect(feedbackKeys[0]).toBeTruthy();
+    expect(feedbackKeys[1]).toBe(feedbackKeys[0]);
     expect(note.value).toBe("The worked example skips a step.");
   });
 });
