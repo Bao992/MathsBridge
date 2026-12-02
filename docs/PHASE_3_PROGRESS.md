@@ -52,7 +52,7 @@ This validates the recorded commit in an isolated CI environment. It did not mod
 
 ## Latest learner-overview implementation
 
-The isolated branch `phase3/learner-overview-acceptance` adds a caregiver learner overview card that combines the existing caregiver learner, aggregate progress, and topic-progress API responses. The most recent topic is selected by timestamp; no additional server action or database schema is introduced. Profile ID and account-management controls are behind a disclosure, while learner sign-in remains prominent and still requires the learner PIN. Regression coverage asserts topic context, last activity, accuracy, and the primary action. CI is required before this change can be considered accepted.
+The isolated branch `phase3/learner-overview-acceptance` adds a caregiver learner overview card that combines the existing caregiver learner, aggregate progress, and topic-progress API responses. The most recent topic is selected by timestamp; no additional server action or database schema is introduced. Profile ID and account-management controls are behind a disclosure, while learner sign-in remains prominent and still requires the learner PIN. Regression coverage asserts topic context, last activity, accuracy, and the primary action. Full application and isolated database/security CI passed on the current PR head.
 
 ## Approved-screen visual inspection
 
@@ -73,7 +73,7 @@ The six committed reference images under `docs/designs/` were retrieved and insp
 
 ## Follow-up acceptance branch
 
-PR #8 (`phase3/learner-overview-acceptance`) is stacked on PR #7 and contains the S3 learner overview improvement and its regression coverage. Both required CI jobs passed on the current head `de79bcad75d974431a722753cf6bdde6cfcba795` in [run 46829618566](https://github.com/Bao992/MathsBridge/actions/runs/46829618566): application audit/lint/type-check/tests/build and isolated database migration/security/Auth/concurrency checks. Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
+PR #8 (`phase3/learner-overview-acceptance`) is stacked on PR #7 and contains the S3 learner overview improvement and its regression coverage. Both required CI jobs passed on the current head `ee5c67c1783665de786dc8fae499b262c61053f1` in [run 46830129567](https://github.com/Bao992/MathsBridge/actions/runs/46830129567): application audit/lint/type-check/tests/build and isolated database migration/security/Auth/concurrency checks. Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
 
 ## Safety and review state
 
