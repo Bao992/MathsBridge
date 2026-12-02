@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
 import { acceptPrivacyNotice, completeEmailConfirmation, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
@@ -468,18 +468,31 @@ export function LearnerAccessPage() {
   const [feedbackCategory,setFeedbackCategory]=useState("Sepedi wording"); const [feedbackNote,setFeedbackNote]=useState(""); const [feedbackMessage,setFeedbackMessage]=useState("");
   const [selectedTopic,setSelectedTopic]=useState(""); const [selectedLesson,setSelectedLesson]=useState("");
 
+  const handleLearnerAccessError = useCallback((error:unknown,fallback:string) => {
+    const message=error instanceof Error?error.message:fallback;
+    if(message==="CAREGIVER_UNLINKED" || message.includes("Learner session expired")) {
+      sessionStorage.removeItem("mathsbridge-learner-session");
+      sessionStorage.removeItem("mathsbridge-learner-profile");
+      setLearner(null); setTopics([]); setLessons([]); setQuestions([]);
+      setLearnerProgress([]); setHomeActivities([]); setSelectedTopic(""); setSelectedLesson("");
+      setError(message==="CAREGIVER_UNLINKED" ? "You no longer have access to this learner." : "Your learner session has expired. Sign in again.");
+      return;
+    }
+    setError(message);
+  }, []);
+
   useEffect(()=> {
     if (sessionStorage.getItem("mathsbridge-learner-session") && !learner) {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
         .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
         .catch(e=>handleLearnerAccessError(e,"Could not restore learner session."));
     }
-  },[learner]);
+  },[learner,handleLearnerAccessError]);
   useEffect(()=>{ if(learner) {
     learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>handleLearnerAccessError(e,"Could not load topics."));
     learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });
     learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load home activities."); });
-  } },[learner]);
+  } },[learner,handleLearnerAccessError]);
 
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
@@ -494,18 +507,6 @@ export function LearnerAccessPage() {
       setLearner(profile); setSuccess("Welcome, "+profile.display_name+"!"); setPin("");
     } catch(e) { setError(e instanceof Error ? e.message : "Learner access failed."); }
     finally { setBusy(false); }
-  }
-  function handleLearnerAccessError(error:unknown,fallback:string) {
-    const message=error instanceof Error?error.message:fallback;
-    if(message==="CAREGIVER_UNLINKED" || message.includes("Learner session expired")) {
-      sessionStorage.removeItem("mathsbridge-learner-session");
-      sessionStorage.removeItem("mathsbridge-learner-profile");
-      setLearner(null); setTopics([]); setLessons([]); setQuestions([]);
-      setLearnerProgress([]); setHomeActivities([]); setSelectedTopic(""); setSelectedLesson("");
-      setError(message==="CAREGIVER_UNLINKED" ? "You no longer have access to this learner." : "Your learner session has expired. Sign in again.");
-      return;
-    }
-    setError(message);
   }
 
   async function openTopic(topicId:string) {
