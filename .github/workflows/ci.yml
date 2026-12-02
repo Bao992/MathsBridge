@@ -62,7 +62,7 @@ jobs:
           --file supabase/tests/pairing_atomicity_assertions.sql
           --file supabase/tests/learner_auth_lifecycle_assertions.sql
 
-      - name: Verify Supabase Auth confirmation and password recovery emails
+      - name: Verify Supabase Auth confirmation, recovery and secure email-change emails
         run: |
           npx supabase status -o env > /tmp/supabase.env
           set -a
