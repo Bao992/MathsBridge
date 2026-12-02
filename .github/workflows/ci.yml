@@ -12,6 +12,7 @@ on:
       - main
       - security/remediation
       - proposal/phase2-consent-transition-hardening
+      - phase3/caregiver-auth-profile-shell
 
 permissions:
   contents: read
