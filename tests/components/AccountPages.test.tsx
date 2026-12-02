@@ -409,7 +409,7 @@ describe("Caregiver settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Request email change" }));
     await waitFor(() => expect(request.method).toBe("PUT"));
     expect(request.url).toContain("/auth/v1/user?redirect_to=");
-    expect(decodeURIComponent(request.url)).toContain(`${window.location.origin}/auth/callback`);
+    expect(decodeURIComponent(request.url ?? "")).toContain(`${window.location.origin}/auth/callback`);
     expect(request.body).toContain("new-caregiver@example.test");
     expect(await screen.findByRole("status")).toBeTruthy();
   });
