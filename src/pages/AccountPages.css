@@ -18,3 +18,59 @@
 .caregiver-toolbar>div{display:flex;align-items:center;gap:12px}.settings-section{display:grid;gap:12px}.settings-section>p{margin:0;color:#526078;font-size:14px;line-height:1.6}.settings-section .account-form{margin-top:4px}
 
 .account-offline-banner{width:min(100%,760px);margin:0 auto;padding:10px 14px;border:1px solid #e8c77b;border-radius:9px;background:#fff8e8;color:#805b13;font-size:13px;line-height:1.5;text-align:center}
+
+.account-help{margin:-6px 0 2px;color:#526078;font-size:13px;line-height:1.5}
+
+
+/* Phase 3 visual acceptance: give caregiver workspaces room to breathe while
+   keeping the authentication screens deliberately narrow. */
+.account-card:has(.caregiver-toolbar){max-width:920px}
+.account-card:has(.caregiver-toolbar)>h1{max-width:760px}
+.account-card:has(.caregiver-toolbar)>.account-subtitle{max-width:720px}
+.caregiver-toolbar{flex-wrap:wrap;min-width:0}
+.caregiver-toolbar>span{min-width:0;overflow-wrap:anywhere}
+.caregiver-toolbar>div{flex-wrap:wrap}
+.learner-create{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.35fr);align-items:end;gap:14px}
+.learner-create h2,.learner-create .account-error,.learner-create>.account-button{grid-column:1/-1}
+.learner-create h2{margin:0}
+.learner-create label{display:grid;gap:7px;font-size:14px;font-weight:700}
+.learner-create input,.learner-create select{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:8px;padding:11px 12px;font:inherit;color:var(--color-text);background:#fff}
+.learner-create input:focus-visible,.learner-create select:focus-visible,.small-action:focus-visible,.account-link:focus-visible,.account-button:focus-visible{outline:3px solid #99efe5;outline-offset:2px}
+.caregiver-progress,.caregiver-topic-progress,.caregiver-home-activities{padding:18px;border:1px solid #e3eaf2;border-radius:12px;background:#fff}
+.caregiver-progress article,.caregiver-topic-progress article{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #e7edf4}
+.caregiver-progress article:last-child,.caregiver-topic-progress article:last-child{border-bottom:0}
+.caregiver-home-activities article{padding:14px 0;border-bottom:1px solid #e7edf4}
+.caregiver-home-activities article:last-child{border-bottom:0}
+.linked-learner-card{border-bottom:1px solid #e7edf4}
+.linked-learner-card:last-child{border-bottom:0}
+.pairing-result{overflow:hidden}
+.pairing-result dd{overflow-wrap:anywhere}
+@media(min-width:760px){
+  .account-card:has(.caregiver-toolbar){padding:36px 44px}
+  .account-card:has(.caregiver-toolbar)>.learner-create{grid-template-columns:minmax(0,1fr) 180px minmax(210px,.7fr);align-items:end}
+  .account-card:has(.caregiver-toolbar)>.learner-create h2{grid-column:1/-1}
+  .account-card:has(.caregiver-toolbar)>.learner-create .account-button{grid-column:3;grid-row:2}
+  .account-card:has(.caregiver-toolbar)>.learner-create .account-error{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .account-page{padding:16px 12px 28px;gap:20px}
+  .account-header{align-items:flex-start;gap:12px}
+  .account-brand{font-size:18px}
+  .account-grade{padding:8px 10px;font-size:12px;white-space:nowrap}
+  .account-card{padding:20px 16px;border-radius:13px}
+  .caregiver-toolbar{align-items:flex-start;flex-direction:column}
+  .caregiver-toolbar>div{width:100%;justify-content:flex-start}
+  .learner-create{grid-template-columns:1fr}
+  .learner-create h2,.learner-create .account-error,.learner-create>.account-button{grid-column:1}
+  .linked-learner-heading{align-items:flex-start;gap:8px}
+  .learner-controls{align-items:stretch}
+  .learner-controls label{flex:1 1 100%}
+  .learner-controls input{width:100%}
+  .caregiver-progress article,.caregiver-topic-progress article{align-items:flex-start}
+  .caregiver-progress .progress-metric,.caregiver-topic-progress .progress-metric{max-width:105px}
+  .confirm-dialog{padding:20px}
+  .confirm-dialog>div{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

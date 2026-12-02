@@ -55,8 +55,11 @@ export function SignUpPage() {
       const result = await signUp(email.trim(), password, name.trim());
       accountCreated = true;
       if (result.signedIn) {
-        navigate("/caregiver");
+        // Record consent before mounting the caregiver dashboard. Otherwise its
+        // first authoritative consent-status read can race this write and show
+        // the acceptance prompt immediately after signup.
         await acceptPrivacyNotice(true);
+        navigate("/caregiver");
       } else {
         setPendingConfirmation(true);
       }
@@ -98,18 +101,11 @@ export function SignUpPage() {
 
 export function LoginPage() {
   const { navigate } = useLocation();
-  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [resetSent,setResetSent]=useState(false); const [showPassword,setShowPassword]=useState(false);
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [showPassword,setShowPassword]=useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try { await signIn(email.trim(),password); navigate("/caregiver"); }
     catch(e) { setError(e instanceof Error ? e.message : "Could not log in."); }
-    finally { setBusy(false); }
-  }
-  async function sendReset() {
-    if(!email.trim()) { setError("Enter your email address first."); return; }
-    setBusy(true); setError("");
-    try { await requestPasswordReset(email); setResetSent(true); }
-    catch(e) { setError(e instanceof Error?e.message:"Could not send password reset email."); }
     finally { setBusy(false); }
   }
   return <Shell title="Welcome back" subtitle="Log in to manage your learner’s Mathematics journey.">
@@ -118,14 +114,48 @@ export function LoginPage() {
       <label>Password<input type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
       <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <ErrorMessage message={error} />
-      {resetSent&&<p className="account-success" role="status">If an account exists for this email, a password reset link has been sent.</p>}
       <button className="account-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
-      <button type="button" className="account-link reset-link" disabled={busy} onClick={sendReset}>Forgot password?</button>
+      <Link to="/forgot-password" className="account-link reset-link">Forgot password?</Link>
     </form>
     <p className="account-switch">New to MathsBridge? <Link to="/sign-up">Create an account</Link></p>
   </Shell>;
 }
 
+
+export function ForgotPasswordPage() {
+  const [email,setEmail]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [resetSent,setResetSent]=useState(false);
+
+  async function submit(event:FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await requestPasswordReset(email);
+      setResetSent(true);
+    } catch(e) {
+      setError(e instanceof Error ? e.message : "Could not send password reset instructions.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <Shell title="Forgot password?" subtitle="Enter your email address and we’ll send you instructions to reset your password.">
+    {resetSent ? <div className="account-success" role="status">
+      <h2>Check your email</h2>
+      <p>If an account exists for this email, a secure single-use recovery link has been sent.</p>
+      <Link to="/login" className="account-button">Back to log in</Link>
+    </div> : <form className="account-form" onSubmit={submit}>
+      <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+      <p className="account-help">We’ll send a secure single-use recovery link.</p>
+      <ErrorMessage message={error}/>
+      <button className="account-button" disabled={busy||!email.trim()}>{busy?"Sending…":"Send reset instructions"}</button>
+    </form>}
+    {!resetSent&&<p className="account-switch"><Link to="/login">← Back to log in</Link></p>}
+  </Shell>;
+}
 
 export function ResetPasswordPage() {
   const { navigate } = useLocation();
@@ -158,16 +188,23 @@ export function EmailConfirmationPage() {
   const { navigate } = useLocation();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [emailChangePending, setEmailChangePending] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function complete() {
       try {
-        await completeEmailConfirmation();
+        const result = await completeEmailConfirmation();
+        if (!active) return;
+        if (result === "email_change_pending") {
+          setEmailChangePending(true);
+          setBusy(false);
+          return;
+        }
         // Email verification establishes identity, not guardian status or
         // Privacy Notice consent. The dashboard obtains a fresh explicit
         // adult guardian attestation before recording the private receipt.
-        if (active) navigate("/caregiver");
+        navigate("/caregiver");
       } catch (e) {
         if (active) {
           setError(e instanceof Error ? e.message : "We could not confirm your email.");
@@ -179,8 +216,16 @@ export function EmailConfirmationPage() {
     return () => { active = false; };
   }, [navigate]);
 
-  return <Shell title="Confirming your email" subtitle="We are securely verifying your caregiver account.">
+  return <Shell
+    title={emailChangePending ? "One confirmation received" : "Confirming your email"}
+    subtitle={emailChangePending ? "Your email change needs confirmation from the other inbox." : "We are securely verifying your caregiver account."}
+  >
     {busy ? <p role="status">Please wait while we verify your email…</p> :
+      emailChangePending ? <div className="account-success" role="status">
+        <h2>Check your other inbox</h2>
+        <p>Supabase has accepted one confirmation. Open the confirmation message sent to your other email address to complete the change. Your account email will remain unchanged until both confirmations are complete.</p>
+        <Link to="/login" className="account-button">Return to log in</Link>
+      </div> :
       <div><ErrorMessage message={error} /><p>Return to log in after requesting a new confirmation link.</p><Link to="/login" className="account-button">Go to log in</Link></div>}
   </Shell>;
 }
@@ -278,13 +323,14 @@ export function CaregiverPage() {
   // Server consent status is authoritative; never trust a cached browser flag.
   const [consentAccepted,setConsentAccepted]=useState(false);
   const [consentChecked,setConsentChecked]=useState(false);
+  const [consentLoadError,setConsentLoadError]=useState("");
   const [guardianAttested,setGuardianAttested]=useState(false);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
     learnerApi<{accepted:boolean}>({action:"caregiver.consentStatus"})
       .then(result=>setConsentAccepted(result.accepted))
-      .catch(()=>setConsentAccepted(false))
+      .catch(e=>setConsentLoadError(e instanceof Error ? e.message : "We could not verify your Privacy Notice status."))
       .finally(()=>setConsentChecked(true));
   } },[signedIn,consentChecked]);
   useEffect(()=>{ if(signedIn && consentAccepted) {
@@ -350,7 +396,13 @@ export function CaregiverPage() {
       <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
     </section></div>}
     {!consentChecked && <p className="account-subtitle" role="status">Checking your Privacy Notice acceptance…</p>}
-    {consentChecked && !consentAccepted && <section className="notice-panel">
+    {consentChecked && consentLoadError && <section className="notice-panel" aria-labelledby="consent-check-title">
+      <h2 id="consent-check-title">Could not verify your account status</h2>
+      <p>We could not confirm whether you have accepted the Privacy Notice. For your protection, learner profiles remain unavailable until this check succeeds.</p>
+      <ErrorMessage message={consentLoadError}/>
+      <button type="button" className="account-button" onClick={()=>{setConsentLoadError("");setConsentChecked(false);}}>Retry verification</button>
+    </section>}
+    {consentChecked && !consentLoadError && !consentAccepted && <section className="notice-panel">
       <h2>Privacy Notice acceptance required</h2>
       <p><strong>Version:</strong> mathsbridge-privacy-notice-v1</p>
       <p>MathsBridge uses the information you provide to create and manage your caregiver account, link learner profiles, and support Mathematics learning for Grades 4–7. Learner information may include a display name, grade, learning activity, practice answers and progress.</p>
@@ -360,7 +412,7 @@ export function CaregiverPage() {
       <button type="button" className="account-button" disabled={busy||!guardianAttested} onClick={recordConsent}>{busy ? "Recording…" : "I have read and accept the Privacy Notice"}</button>
       <ErrorMessage message={error} />
     </section>}
-    {consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
+    {consentChecked && !consentLoadError && consentAccepted && <form className="account-form learner-create" onSubmit={createLearner}>
       <h2>Add a learner</h2>
       <label>Learner display name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={60} placeholder="Learner name" /></label>
       <label>Grade<select value={grade} onChange={e=>setGrade(e.target.value)}>{[4,5,6,7].map(g=><option key={g} value={g}>Grade {g}</option>)}</select></label>
@@ -373,6 +425,7 @@ export function CaregiverPage() {
       {learners.map(l=><article key={l.learner_id} className="linked-learner-card">
         <div className="linked-learner-heading"><strong>{l.display_name}</strong><span>Grade {l.grade}</span></div>
         <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
+        <button type="button" className="small-action" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
         <div className="learner-controls">
           <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
           <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
@@ -449,8 +502,8 @@ interface Lesson { id: string; topic_id: string; sepedi_explanation: string; eng
 interface Question { id: string; lesson_id: string; question_text: string; options: string[]; }
 
 export function LearnerAccessPage() {
-  const [mode,setMode]=useState<"pair"|"login">("pair");
-  const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState("");
+  const [mode,setMode]=useState<"pair"|"login">(()=>new URLSearchParams(window.location.search).has("learnerId")?"login":"pair");
+  const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState(()=>new URLSearchParams(window.location.search).get("learnerId")??"");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
   const [learner,setLearner]=useState<{learner_id:string;display_name:string;grade:number}|null>(()=> {
     try { const raw=sessionStorage.getItem("mathsbridge-learner-profile"); return raw ? JSON.parse(raw) : null; } catch { return null; }

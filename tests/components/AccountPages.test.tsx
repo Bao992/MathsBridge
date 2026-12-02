@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
-import { CaregiverPage, CaregiverSettingsPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
+import { CaregiverPage, CaregiverSettingsPage, ForgotPasswordPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
 
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
@@ -21,7 +21,30 @@ describe("Account access screens", () => {
     render(<BrowserRouter><LoginPage /></BrowserRouter>);
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Forgot password?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toBeTruthy();
+  });
+
+  it("submits a password recovery request on the dedicated screen", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+    const fetchMock = vi.fn(async () => new Response("{}", {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BrowserRouter><ForgotPasswordPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send reset instructions" }));
+
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeTruthy();
+    expect(screen.getByText("If an account exists for this email, a secure single-use recovery link has been sent.")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/auth/v1/recover?redirect_to="),
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "caregiver@example.test" }) }),
+    );
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("shows learner pairing and learner login modes", () => {
@@ -408,7 +431,8 @@ describe("Caregiver settings", () => {
     fireEvent.change(screen.getByLabelText("New email address"), { target: { value: "new-caregiver@example.test" } });
     fireEvent.click(screen.getByRole("button", { name: "Request email change" }));
     await waitFor(() => expect(request.method).toBe("PUT"));
-    expect(request.url).toContain("/auth/v1/user");
+    expect(request.url).toContain("/auth/v1/user?redirect_to=");
+    expect(decodeURIComponent(request.url ?? "")).toContain(`${window.location.origin}/auth/callback`);
     expect(request.body).toContain("new-caregiver@example.test");
     expect(await screen.findByRole("status")).toBeTruthy();
   });

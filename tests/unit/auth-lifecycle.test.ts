@@ -4,6 +4,7 @@ import {
   completeEmailConfirmation,
   getSession,
   learnerApi,
+  requestCaregiverEmailChange,
   requestPasswordReset,
   saveSession,
   signIn,
@@ -82,6 +83,53 @@ describe("caregiver authentication lifecycle", () => {
       user: { id: "caregiver-1", email: "guardian@example.test" },
     });
     expect(window.location.hash).toBe("");
+  });
+
+  it("treats the first secure email-change confirmation as pending and does not create a session", async () => {
+    configure();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState({}, "", "/auth/callback#message=Confirmation+link+accepted.+Please+proceed+to+confirm+link+sent+to+the+other+email&sb=");
+    
+    await expect(completeEmailConfirmation()).resolves.toBe("email_change_pending");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getSession()).toBeNull();
+    expect(window.location.hash).toBe("");
+  });
+
+  it("accepts a verified email-change callback and refreshes the caregiver identity", async () => {
+    configure();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      id: "caregiver-1", email: "new-guardian@example.test",
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState({}, "", "/auth/callback#access_token=email-change-access&refresh_token=email-change-refresh&expires_in=3600&type=email_change");
+
+    await completeEmailConfirmation();
+
+    expect(getSession()).toMatchObject({
+      access_token: "email-change-access",
+      refresh_token: "email-change-refresh",
+      user: { id: "caregiver-1", email: "new-guardian@example.test" },
+    });
+    expect(window.location.hash).toBe("");
+  });
+
+  it("sends email-change requests back to the application confirmation route", async () => {
+    configure();
+    saveSession(session);
+    const fetchMock = vi.fn(async () => new Response("{}", {
+      status: 200, headers: { "Content-Type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await requestCaregiverEmailChange("new-guardian@example.test");
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(decodeURIComponent(url)).toContain("/auth/v1/user?redirect_to=");
+    expect(decodeURIComponent(url)).toContain(`${window.location.origin}/auth/callback`);
+    expect(init.method).toBe("PUT");
+    expect(init.headers).toMatchObject({ Authorization: "Bearer caregiver-access" });
   });
 
   it("rejects callback links that are not signup confirmations", async () => {

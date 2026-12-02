@@ -155,16 +155,28 @@ export async function learnerApi<T>(payload: Record<string, unknown>): Promise<T
 }
 
 
-export async function completeEmailConfirmation() {
+export async function completeEmailConfirmation(): Promise<"complete" | "email_change_pending"> {
   ensureOnline();
+  const query = new URLSearchParams(window.location.search);
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const accessToken = params.get("access_token");
   const refreshToken = params.get("refresh_token");
   const type = params.get("type");
-  const authError = params.get("error_description") || params.get("error");
+  const authError = params.get("error_description") || params.get("error") || query.get("error_description") || query.get("error");
+  const message = params.get("message") || query.get("message") || "";
 
   if (authError) throw new Error("Your email confirmation link is invalid or has expired. Please request a new one.");
-  if (!accessToken || !refreshToken || type !== "signup") {
+
+  // With secure email change enabled, Supabase accepts the first of the two
+  // confirmation links without creating a session. It redirects with a
+  // message asking the user to confirm the other inbox. Do not treat this as
+  // an error and do not grant a caregiver session yet.
+  if (message.toLowerCase().includes("confirmation link accepted")) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return "email_change_pending";
+  }
+
+  if (!accessToken || !refreshToken || (type !== "signup" && type !== "email_change")) {
     throw new Error("This email confirmation link is invalid or has expired. Please request a new one.");
   }
 
@@ -186,6 +198,7 @@ export async function completeEmailConfirmation() {
     user: { id: user.id, email: user.email },
   });
   window.history.replaceState({}, document.title, window.location.pathname);
+  return "complete";
 }
 
 export async function requestPasswordReset(email: string) {
@@ -218,7 +231,8 @@ export async function requestCaregiverEmailChange(email: string) {
   const session = await freshSession();
   if (!session) throw new Error("Please log in again.");
   const { url, key } = configuration();
-  const response = await fetch(`${url}/auth/v1/user`, {
+  const redirectTo = `${window.location.origin}/auth/callback`;
+  const response = await fetch(`${url}/auth/v1/user?redirect_to=${encodeURIComponent(redirectTo)}`, {
     method: "PUT",
     headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ email: email.trim() }),
