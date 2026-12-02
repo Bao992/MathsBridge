@@ -39,7 +39,7 @@ jobs:
         run: npm ci
 
       - name: Start isolated Supabase database
-        run: npx supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Apply every migration to a clean local database
         run: npx supabase db reset --local
@@ -61,6 +61,14 @@ jobs:
           --file supabase/tests/phase2_final_security_invariants.sql
           --file supabase/tests/pairing_atomicity_assertions.sql
           --file supabase/tests/learner_auth_lifecycle_assertions.sql
+
+      - name: Verify Supabase Auth confirmation and password recovery emails
+        run: |
+          npx supabase status -o env > /tmp/supabase.env
+          set -a
+          . /tmp/supabase.env
+          set +a
+          SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" node scripts/verify-auth-email.mjs
 
       - name: Verify concurrent idempotent answer submissions
         env:
