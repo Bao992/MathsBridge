@@ -26,9 +26,9 @@ Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up 
 - `scripts/verify-auth-email.mjs`: isolated Auth/Mailpit integration test for signup confirmation, password recovery, and secure email change with confirmation messages delivered to both old and new addresses.
 - `.github/workflows/ci.yml`: enables CI for this Phase 3 branch and pull requests based on the Phase 2 proposal, including isolated Supabase Auth/Mailpit verification.
 
-## Validation — latest Phase 3 commit
+## Validation — caregiver shell branch
 
-GitHub Actions run [46827332027](https://github.com/Bao992/MathsBridge/actions/runs/46827332027) passed on commit `b16e58735b0ad7c02f7da2648775732bb2df3dbb`.
+GitHub Actions run [46827680255](https://github.com/Bao992/MathsBridge/actions/runs/46827680255) passed on the PR #7 head `62a91e9f0799ebd19536b25c25ae193f516c9ae3`. The follow-up learner-overview head has its own full validation recorded below.
 
 The latest commit includes a regression test for the learner-specific caregiver handoff: selecting a linked learner opens the learner login route with that profile ID prefilled while still requiring the learner PIN. It also covers the immediate-signup consent write occurring before the caregiver dashboard is mounted.
 
@@ -47,8 +47,7 @@ This validates the recorded commit in an isolated CI environment. It did not mod
 
 ## Remaining Phase 3 acceptance work
 
-- Complete a browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for this browser-level acceptance.
-- Complete browser-driven visual comparison for the six reference screens. The S3 learner overview implementation is now present; screenshot comparison remains outstanding.
+- Complete one browser-driven journey and responsive screenshot comparison against S2, S3, S10, S11, S12 and M1 at reference-sized mobile and desktop viewports. The current end-to-end component test is mocked; it is not a substitute for browser-level acceptance. The S3 learner overview implementation is present, but its screenshot comparison remains outstanding.
 - The current PRD does not define editable language or instruction-mode preferences. These appear in the draft S10 design export, not in the approved v1 requirements. They remain excluded from implementation unless the product owner/facilitator approves a PRD change and defines preference ownership and persistence.
 
 ## Latest learner-overview implementation
@@ -74,7 +73,7 @@ The six committed reference images under `docs/designs/` were retrieved and insp
 
 ## Follow-up acceptance branch
 
-PR #8 (`phase3/learner-overview-acceptance`) contains the S3 learner overview improvement and its regression coverage. Its application CI has passed on commit `2e7e44ac689cb573d744939796e0f622d81bd139`; isolated database/security CI is still running. Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
+PR #8 (`phase3/learner-overview-acceptance`) is stacked on PR #7 and contains the S3 learner overview improvement and its regression coverage. Both required CI jobs passed on the current head `de79bcad75d974431a722753cf6bdde6cfcba795` in [run 46829618566](https://github.com/Bao992/MathsBridge/actions/runs/46829618566): application audit/lint/type-check/tests/build and isolated database migration/security/Auth/concurrency checks. Browser screenshot comparison remains outstanding because no linked preview deployment is available. The branch introduces no database migration.
 
 ## Safety and review state
 
