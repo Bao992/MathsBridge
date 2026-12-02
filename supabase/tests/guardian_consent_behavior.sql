@@ -434,8 +434,8 @@ begin
       if sqlerrm = 'Old learner session remained valid after PIN reset' then raise; end if;
       if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
   end;
-  IF public.mb_learner_session_failure(repeat('f', 64)) <> 'SESSION_EXPIRED' THEN
-    RAISE EXCEPTION 'PIN reset did not produce a generic revoked-session result';
+  IF public.mb_learner_session_failure(repeat('f', 64)) <> 'SESSION_REVOKED' THEN
+    RAISE EXCEPTION 'PIN reset did not produce a revoked-session result';
   END IF;
 
   -- Session revocation is also enforced when the caregiver unlinks the learner.
