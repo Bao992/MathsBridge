@@ -104,6 +104,9 @@ AS $function$
     WHEN l.learner_session_revoked_token_hash = p_token_digest
       AND l.learner_session_revocation_reason = 'caregiver_unlinked'
       THEN 'CAREGIVER_UNLINKED'
+    WHEN l.learner_session_revoked_token_hash = p_token_digest
+      AND l.learner_session_revocation_reason = 'pin_reset'
+      THEN 'SESSION_REVOKED'
     WHEN l.learner_session_token_hash = p_token_digest
       AND (
         l.learner_session_expires_at <= now()
