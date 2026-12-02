@@ -123,6 +123,47 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(actions).toContain("learner.redeemPairing");
   });
 
+  it("shows each linked learner's latest topic and last activity with a primary learner sign-in action", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url).includes("/functions/v1/learner-api")) {
+        const payload = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: true },
+          "caregiver.learners": { learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5 }] },
+          "caregiver.progress": { learners: [{
+            learner_id: "learner-42", display_name: "Lerato", grade: 5,
+            total_attempts: 8, correct_attempts: 6, accuracy_percent: 75,
+            last_activity: "2026-12-01T10:30:00.000Z",
+          }] },
+          "caregiver.topicProgress": { topics: [{
+            learner_id: "learner-42", topic_id: "topic-1", topic_title: "Fractions",
+            total_attempts: 4, correct_attempts: 3, accuracy_percent: 75,
+            topic_status: "In progress", last_attempt_at: "2026-12-01T10:30:00.000Z",
+          }] },
+          "caregiver.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[payload.action ?? ""] ?? {}), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("{}", { status: 200 });
+    }));
+
+    window.history.replaceState({}, "", "/caregiver");
+    render(<App />);
+
+    expect(await screen.findByText("Fractions")).toBeTruthy();
+    expect(screen.getByText("Last topic")).toBeTruthy();
+    expect(screen.getByText("Last activity")).toBeTruthy();
+    expect(screen.getByText("Practice accuracy")).toBeTruthy();
+    const learnerCard = screen.getByText("Lerato").closest("article");
+    expect(learnerCard).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByText("Manage learner access")).toBeTruthy();
+  });
+
   it("opens the selected learner sign-in with the learner profile prefilled and still requires a PIN", async () => {
     configureAuth();
     seedCaregiverSession();
