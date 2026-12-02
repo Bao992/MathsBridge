@@ -40,11 +40,11 @@ Phase 3 follows the approved MathsBridge Implementation Plan: caregiver sign-up 
 
 ## Current validation
 
-GitHub Actions run [46797686163](https://github.com/Bao992/MathsBridge/actions/runs/46797686163) passed on application commit `8b9b32a4e13da76eb76502e0dece42b1950b366e`.
+GitHub Actions run [46798235364](https://github.com/Bao992/MathsBridge/actions/runs/46798235364) passed on application commit `6408dd7dcff15d397023b655bd1682a1927123f2`.
 
 - Dependency audit: zero vulnerabilities.
 - ESLint and TypeScript type-check: passed.
-- Vitest: 12 test files and 67 tests passed.
+- Vitest: 12 test files and 68 tests passed, including the complete mocked browser journey.
 - Production build: passed.
 - Clean isolated Supabase migration application: passed.
 - All six database security/lifecycle assertion files: passed.
