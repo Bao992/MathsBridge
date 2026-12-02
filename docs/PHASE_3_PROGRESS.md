@@ -81,3 +81,13 @@ This is automated validation against an isolated CI database. It is not producti
 - Updated `20261202140000_restrict_internal_function_execution.sql` so clean installs do not depend on that legacy schema object; when the optional legacy helper exists in an older development database, the migration revokes browser-role execution from it.
 - Updated `supabase/tests/security_assertions.sql` to validate the optional helper only when it exists, while continuing to require that `public.handle_new_caregiver()` is not executable by browser roles and remains executable by the database owner.
 - The latest application CI job passed. The preceding database job failed on the missing optional helper before migrations/tests could complete. The corrected files are committed to the PR #8 branch; a fresh full CI result for the corrected head is still pending and must be checked before claiming database validation passes.
+
+
+## 2026-12-02 final verification checkpoint
+
+- Corrected clean-database compatibility for the optional legacy `public.rls_auto_enable()` helper and its regression assertion.
+- Latest PR #8 head `b9c564c7eb09db0101881b19a2415a63872e8c7d` passed both GitHub Actions jobs in [run 46897714324](https://github.com/Bao992/MathsBridge/actions/runs/46897714324): `Verify database migrations and security` and `Verify application`.
+- Latest Vercel preview `https://mathsbridge-rmmq4qscc-bao-kekana-s-projects.vercel.app` is READY. HTTP route checks returned 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/caregiver/settings`, and `/auth/callback`. These are route-serving checks, not end-to-end authenticated browser tests.
+- PR #7 and PR #8 remain open, draft, and unmerged. No production deployment or production database change was made.
+- Remaining hosted development Auth warnings: leaked-password protection is disabled; `public.mb_accept_privacy_notice(text, boolean)` is SECURITY DEFINER and executable by authenticated users by design because the signed-in caregiver must submit an attested consent receipt. Keep the RPC's internal validation and ownership checks; do not revoke it without replacing the consent flow.
+- Caregiver password recovery still needs one successful end-to-end test after the Supabase email rate limit clears. The reset request redirects to the app's `/reset-password` route; the reset handler accepts only a recovery token and updates the password through Supabase Auth. Do not repeatedly request emails while rate-limited.
