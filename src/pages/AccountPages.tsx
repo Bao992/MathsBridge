@@ -238,6 +238,30 @@ function getPendingSubmissionOption(learnerId: string, questionId: string): stri
 function savePendingSubmissionOption(learnerId: string, questionId: string, option: string): void {
   try { sessionStorage.setItem(pendingSubmissionOptionStorageKey(learnerId, questionId), option); } catch { /* storage may be unavailable */ }
 }
+function pendingFeedbackStorageKey(learnerId: string, lessonId: string): string {
+  return `mathsbridge-pending-feedback:${learnerId}:${lessonId}`;
+}
+function getOrCreateFeedbackSubmissionKey(learnerId: string, lessonId: string, category: string, note: string): string {
+  const storageKey = pendingFeedbackStorageKey(learnerId, lessonId);
+  const payload = JSON.stringify({ category, note });
+  try {
+    const existing = sessionStorage.getItem(storageKey);
+    if (existing) {
+      const parsed = JSON.parse(existing) as { key?: string; payload?: string };
+      if (parsed.payload === payload && parsed.key && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.key)) {
+        return parsed.key;
+      }
+    }
+    const key = createSubmissionKey();
+    sessionStorage.setItem(storageKey, JSON.stringify({ key, payload }));
+    return key;
+  } catch {
+    return createSubmissionKey();
+  }
+}
+function clearPendingFeedbackSubmissionKey(learnerId: string, lessonId: string): void {
+  try { sessionStorage.removeItem(pendingFeedbackStorageKey(learnerId, lessonId)); } catch { /* storage may be unavailable */ }
+}
 
 export function CaregiverPage() {
   const { navigate } = useLocation();
@@ -473,12 +497,12 @@ export function LearnerAccessPage() {
   }
   function handleLearnerAccessError(error:unknown,fallback:string) {
     const message=error instanceof Error?error.message:fallback;
-    if(message.includes("Learner session expired")) {
+    if(message==="CAREGIVER_UNLINKED" || message.includes("Learner session expired")) {
       sessionStorage.removeItem("mathsbridge-learner-session");
       sessionStorage.removeItem("mathsbridge-learner-profile");
       setLearner(null); setTopics([]); setLessons([]); setQuestions([]);
       setLearnerProgress([]); setHomeActivities([]); setSelectedTopic(""); setSelectedLesson("");
-      setError("You no longer have access to this learner.");
+      setError(message==="CAREGIVER_UNLINKED" ? "You no longer have access to this learner." : "Your learner session has expired. Sign in again.");
       return;
     }
     setError(message);
@@ -534,14 +558,17 @@ export function LearnerAccessPage() {
     finally { setAnswerSubmitting(false); }
   }
   async function submitFeedback() {
-    if(!selectedLesson || feedbackSubmitting) return;
+    if(!selectedLesson || !learner || feedbackSubmitting) return;
+    const note = feedbackNote.trim();
+    const submissionKey = getOrCreateFeedbackSubmissionKey(learner.learner_id, selectedLesson, feedbackCategory, note);
     setFeedbackSubmitting(true); setFeedbackMessage(""); setError("");
     try {
-      await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:feedbackNote.trim()||undefined});
+      await learnerApi({action:"learner.submitFeedback",lessonId:selectedLesson,category:feedbackCategory,note:note||undefined,submissionKey});
+      clearPendingFeedbackSubmissionKey(learner.learner_id, selectedLesson);
       setFeedbackMessage("Thanks. Your feedback has been recorded.");
       setFeedbackNote("");
     } catch(e) {
-      if(e instanceof Error && e.message.includes("Learner session expired")) handleLearnerAccessError(e,"Could not send feedback.");
+      if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not send feedback.");
       else setFeedbackMessage("Feedback wasn’t sent. Try again.");
     }
     finally { setFeedbackSubmitting(false); }
