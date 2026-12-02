@@ -161,12 +161,12 @@ BEGIN
     RAISE EXCEPTION 'Database owner lost execute permission on caregiver trigger helper';
   END IF;
 
-  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL AND (
-    has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
-    OR has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE')
-    OR NOT has_function_privilege('postgres', 'public.rls_auto_enable()', 'EXECUTE')
-  ) THEN
-    RAISE EXCEPTION 'Obsolete RLS event-trigger helper retains unsafe browser privileges';
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    IF has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+      OR has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE')
+      OR NOT has_function_privilege('postgres', 'public.rls_auto_enable()', 'EXECUTE') THEN
+      RAISE EXCEPTION 'Obsolete RLS event-trigger helper retains unsafe browser privileges';
+    END IF;
   END IF;
 
   IF NOT EXISTS (
