@@ -29,6 +29,10 @@ declare
   v_replayed_attempt_id uuid;
   v_new_attempt_id uuid;
   v_attempt_count integer;
+  v_feedback_key uuid := gen_random_uuid();
+  v_feedback_id uuid;
+  v_feedback_replayed_id uuid;
+  v_feedback_count integer;
 begin
   -- Deliberately spoof consent in user-controlled signup metadata. The Auth
   -- trigger must ignore it and must not create a consent receipt.
@@ -343,6 +347,33 @@ begin
     raise exception 'A later intentional attempt was not preserved in Attempt history';
   end if;
 
+  -- A feedback retry with the same key and payload must return one receipt.
+  SELECT public.mb_submit_lesson_feedback(
+    v_learner_id, v_lesson_id, 'Sepedi wording', 'Example note', v_feedback_key
+  ) INTO v_feedback_id;
+  SELECT public.mb_submit_lesson_feedback(
+    v_learner_id, v_lesson_id, 'Sepedi wording', 'Example note', v_feedback_key
+  ) INTO v_feedback_replayed_id;
+  IF v_feedback_id IS NULL OR v_feedback_replayed_id <> v_feedback_id THEN
+    RAISE EXCEPTION 'Feedback retry did not return the original feedback receipt';
+  END IF;
+  SELECT count(*) INTO v_feedback_count
+  FROM public.lesson_feedback
+  WHERE learner_id = v_learner_id AND submission_key = v_feedback_key;
+  IF v_feedback_count <> 1 THEN
+    RAISE EXCEPTION 'Feedback retry created duplicate feedback rows';
+  END IF;
+  BEGIN
+    PERFORM public.mb_submit_lesson_feedback(
+      v_learner_id, v_lesson_id, 'Other issue', 'Different payload', v_feedback_key
+    );
+    RAISE EXCEPTION 'Feedback key was accepted with a different payload';
+  EXCEPTION
+    WHEN raise_exception THEN
+      IF SQLERRM = 'Feedback key was accepted with a different payload' THEN RAISE; END IF;
+      IF position('reused with different content' IN SQLERRM) = 0 THEN RAISE; END IF;
+  END;
+
   -- Idle learner sessions expire after the inactivity window.
   update public.learners
   set learner_session_last_seen_at = now() - interval '31 minutes'
@@ -403,6 +434,9 @@ begin
       if sqlerrm = 'Old learner session remained valid after PIN reset' then raise; end if;
       if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
   end;
+  IF public.mb_learner_session_failure(repeat('f', 64)) <> 'SESSION_EXPIRED' THEN
+    RAISE EXCEPTION 'PIN reset did not produce a generic revoked-session result';
+  END IF;
 
   -- Session revocation is also enforced when the caregiver unlinks the learner.
   perform public.mb_issue_learner_session(v_learner_id, repeat('e', 64));
@@ -427,6 +461,9 @@ begin
       if sqlerrm = 'Unlinked learner session remained valid' then raise; end if;
       if position('session expired' in lower(sqlerrm)) = 0 then raise; end if;
   end;
+  IF public.mb_learner_session_failure(repeat('e', 64)) <> 'CAREGIVER_UNLINKED' THEN
+    RAISE EXCEPTION 'Caregiver unlink was not distinguishable from idle expiry';
+  END IF;
 
   -- An unrelated caregiver must not be able to unlink another caregiver's learner.
   v_other_caregiver := gen_random_uuid();
