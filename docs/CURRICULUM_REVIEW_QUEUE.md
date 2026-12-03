@@ -249,3 +249,67 @@ This section supersedes earlier statements in this document that the dual-review
 - Post-test read-only audit confirmed zero disposable fixture topics and zero approval records remain. The live curriculum is unchanged: 14 Draft topics, 14 Draft lessons, 91 Draft questions, 14 Draft home activities and zero Published topics.
 
 **Disposition:** the hosted dual-review gate and its rejection/acceptance paths are verified on MathsBridge-Dev. The behavioural approval records were synthetic and rolled back; no real reviewer approval has been recorded, and no curriculum was published. The separate draft content-gap migration `20261203021000_close_curriculum_review_gaps.sql` is not present in the hosted migration history and remains a separate pending deployment decision.
+
+
+## Hosted content-gap migration and final independent-work pass — 2026-12-03
+
+This section supersedes the earlier statement that the separate content-gap migration was still awaiting deployment approval.
+
+### MathsBridge-Dev migration
+
+The owner authorised deployment to MathsBridge-Dev only. Applied the repository migration `20261203021000_close_curriculum_review_gaps.sql` to project `dffcsmeewndzatxhfort`. Supabase recorded the hosted migration as `20261203102114_close_curriculum_review_gaps`.
+
+The migration:
+- Added worked examples to the Grade 5 fractions draft for comparing unlike denominators using equivalent fractions (2/3 = 8/12; 3/4 = 9/12), and for same-denominator mixed-number addition and subtraction.
+- Clarified the Grade 4 quadrilateral practice question by specifying a closed shape.
+- Preserved Draft status. It did not create approvals or publish curriculum.
+
+Post-migration read-only verification confirmed:
+- The Grade 5 worked-example additions are present.
+- The Grade 4 question wording is updated.
+- 14 topics remain Draft; zero are Published.
+- 14 lessons, 91 questions and 14 home activities remain.
+- The dual-review approvals table contains zero real approval records.
+- No production project was accessed or changed.
+
+### Automated content-integrity checks
+
+A hosted read-only audit confirmed all 91 practice questions have exactly four options, every configured correct answer is present in its option list, and every question has non-empty question text and explanation. All 14 lessons have non-empty worked examples and English terminology. All 14 home activities have a title, materials and steps. No legacy reviewer metadata or dual-review approvals are present.
+
+These checks are structural and do not replace a qualified teacher checking the mathematics, teaching level, distractors, CAPS scope or assessment quality. They also do not approve any Sepedi translation.
+
+### 2027 source reconciliation — updated evidence
+
+The WCED ePortal search index confirms 2027 Mathematics ATP resource listings for Grades 4–7, each showing revision date 17 November 2026. SAOU's 1 December 2026 announcement reports that Circular S19 of 2026 amended the 2027 Mathematics ATPs for Grades 6–8 and that amended files are available to SAOU-Online members. The public DBE National Circulars index checked on 3 December 2026 still does not expose Circular S19 of 2026.
+
+The actual 2027 ATP PDF contents were not accessible for full page-by-page extraction in this session, and the amended Grade 6/7 source PDFs and Circular S19 were not obtained from an authoritative public source. Consequently:
+- The 14-topic crosswalk remains a provisional 2026-baseline crosswalk, not a completed 2027 reconciliation.
+- Grade 4/5 2027 listings are identified, but their precise term/week/hour/assessment tables still need direct extraction and mapping.
+- Grade 6/7 must additionally be checked against the later S19 amendments; the 17 November listing alone is not proof that it includes them.
+- No 2027 term, week, hour or formal assessment alignment is being certified here.
+
+Sources:
+- [2027 Grade 4 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-4)
+- [2027 Grade 5 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-5)
+- [2027 Grade 6 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6)
+- [2027 Grade 7 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7)
+- [SAOU Circular S19 notice](https://www.saou.co.za/veranderinge-en-aankondigings-changes-and-announcements)
+- [DBE National Circulars index](https://www.education.gov.za/Curriculum/NationalCirculars.aspx)
+
+### Reviewer handoff prepared
+
+Created [`docs/PHASE_3_REVIEWER_PACK.md`](PHASE_3_REVIEWER_PACK.md) with:
+- The 14-topic / 91-question / 14-activity inventory.
+- Separate Mathematics/CAPS and Sepedi moderation criteria.
+- Independence and qualification expectations.
+- Per-topic approval templates and source/fingerprint requirements.
+- 2027 source links and known dependencies.
+- Automated QA evidence and explicit non-approval/release boundaries.
+
+### Phase 3 disposition after this pass
+
+**Completed without owner input:** Dev-only content-gap migration; hosted post-migration verification; structural content-integrity audit; updated source research; reviewer pack preparation.
+
+**Still requires external human input:** authoritative copies of Circular S19 and the amended Grade 6/7 ATPs (or authenticated access to them); direct page-by-page 2027 mapping for all 14 topics; qualified independent Mathematics/CAPS moderation; qualified Sepedi translation/moderation; and genuine dual-review approvals recorded against the final content fingerprints.
+
+No reviewer approval has been invented, no curriculum was published, and no production change was made.
