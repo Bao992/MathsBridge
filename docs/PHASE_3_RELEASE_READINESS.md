@@ -376,3 +376,14 @@ This does not constitute screen-reader acceptance or full visual design sign-off
 Ran axe-core 4.10.3 against the exact current Preview using Chromium at a 1280×900 viewport, covering all eight public SPA routes: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`. The route audit reported **zero axe violations on all eight routes**. The homepage returned one inconclusive/manual-review item: `.language-pill` used `aria-label` on a plain `span`, which is not a supported ARIA naming target. Removed the redundant label because the visible text `Sepedi + English` already provides its accessible name, and added a component test asserting that visible label. Fix commit `6f7296b11e1f8f0ad599db0c2dc448ea151677dc`; test commit `44c776db75f252f3dfe4c56e454877b50eb1a098`.
 
 The axe audit is an automated DOM-level check only; it does not replace screen-reader testing, keyboard-only acceptance, contrast assessment in context, authenticated workflow review, or human accessibility sign-off. The latest two commits require fresh exact-head CI and Preview verification.
+
+
+## Latest automated accessibility audit and exact-head verification — 2026-12-03
+
+- On exact PR #8 head `86f52df4136b229857c13ca0d6dbdfee8c392bc7`, axe-core 4.10.3 was run against its READY Vercel Preview in Chromium at 1280×900 on all eight routes: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`.
+- All eight routes reported **zero axe violations and zero incomplete checks** (passes: 28, 32, 27, 26, 31, 25, 27, 27 respectively).
+- The audit follow-up removed a redundant unsupported `aria-label` from the plain-text `.language-pill` span; visible `Sepedi + English` is its accessible name. A component assertion was added and its selector was narrowed to the header badge to avoid matching the same text in a second content location.
+- Exact-head GitHub Actions run [47064158543](https://github.com/Bao992/MathsBridge/actions/runs/47064158543) passed both required jobs: **Verify application** and **Verify database migrations and security**.
+- Exact-head Vercel Preview is READY: https://mathsbridge-er11lz3cp-bao-kekana-s-projects.vercel.app (deployment `dpl_78fBc3B51NUWY27dXFNbudSPrsK6`).
+
+**Boundary:** axe is automated DOM-level evidence only. It does not replace manual keyboard-only testing, screen-reader testing, contrast review, authenticated learner/caregiver workflows, approved-design sign-off, or human accessibility approval. The outstanding release gates in this document remain open; this does not authorize merge or Production release.
