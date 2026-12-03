@@ -310,3 +310,20 @@ The remaining items are not software tasks that can be truthfully completed by a
 - 2027 ATP page listings are public for Grades 4–7, but the embedded ATP PDFs and the amended Grade 6/7 documents under Circular S19 of 2026 were not retrievable page-by-page in this session. Exact 2027 term/week/hour/assessment reconciliation therefore remains incomplete and is not claimed as complete.
 - The current schema has one Sepedi lesson-explanation field. Worked examples and practice question stems/options/feedback remain English-only; complete bilingual assessment coverage would require a separate schema/UI change.
 - All content remains Draft. No qualified Mathematics/CAPS or Sepedi approvals were created. No Production database, deployment or content changes were made. PR #8 remains open and unmerged.
+
+
+## Bilingual learner interface engineering update — 2026-12-03
+
+- Added bilingual storage columns for topic titles/descriptions, lesson worked examples, question stems/options/feedback, and home-activity titles/materials/steps on MathsBridge-Dev.
+- Extended the lesson content SHA-256 fingerprint to include all bilingual fields. Any subsequent edits to those fields therefore invalidate previously recorded review fingerprints.
+- Added a database publication trigger that rejects publication while any required Sepedi topic, worked-example, question, option, feedback or home-activity field is missing or structurally incomplete.
+- Extended the trusted learner lesson/question RPCs to return the Sepedi fields without returning the correct answer to the learner API.
+- Kept scoring tied to the canonical English option value. Sepedi option labels are display-only and are aligned by array position; answer submission and idempotency still use the canonical option value.
+- Extended answer feedback and learner home-activity RPCs to return Sepedi fields.
+- Added a persistent English/Sepedi learner selector. Switching language does not reset the selected topic, lesson, current question, chosen answer, submission key or attempt state.
+- Deployed learner-api version 4 to MathsBridge-Dev. No Production project was changed.
+- Added a component test for switching language while an answer is selected and verifying that the canonical answer identifier is submitted.
+
+**Important remaining limitation:** the new Sepedi fields have been added to the schema and API, but the current hosted inventory shows 0/91 translated question stems, 0/91 translated option sets, 0/91 translated feedback explanations, 0/14 translated worked examples, and 0/14 translated home activities. The interface safely falls back to English for fields not yet translated. This work therefore does not yet satisfy full bilingual content coverage and Phase 3 must not be marked complete.
+
+All content remains Draft; no approvals or publication were created. Exact 2027 ATP reconciliation and independent Mathematics/CAPS and Sepedi review remain separate release gates.
