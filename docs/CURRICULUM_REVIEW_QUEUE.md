@@ -66,10 +66,25 @@ For each topic, a qualified Mathematics teacher / CAPS reviewer and a qualified 
 
 ## ATP source and school-year baseline check — 2026-12-03
 
-The intended school year must be confirmed before any curriculum approval. The draft migration reviewer notes predominantly cite 2026 ATPs; they must not be treated as evidence of 2027 alignment.
+The intended school year must be confirmed before curriculum approval. Existing draft migration reviewer notes cite earlier ATP versions; they are not evidence of alignment to the 2027 school-year plans.
 
-- The DBE's official **2026 Grade 5 Mathematics ATP** confirms Whole Numbers: Division in Term 2 (Weeks 1–3, 12 hours) and Length plus Perimeter, Area and Volume in Term 3 (Length, Week 6; Perimeter/Area/Volume, Weeks 7–8). The Grade 5 Measurement draft's Term 3 placement is consistent with that plan. Its content still needs teacher review. Source: [DBE 2026 Grade 5 Mathematics ATP](https://www.education.gov.za/Portals/0/Documents/Recovery%20plan%20page/2026%20ATPs/2026_ATP_Mathematics_Grade%205.pdf?ver=2026-01-20-202040-100), pp. 3–7.
-- The Western Cape Education Department ePortal lists **2027 Mathematics ATPs for Grades 6 and 7**, both revised 17 November 2026. This means the Grade 6 and Grade 7 drafts should be checked against the 2027 plans if MathsBridge is intended for the 2027 school year, not approved solely from their 2026 reviewer notes. Sources: [2027 Grade 6 Mathematics ATP listing](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6) and [2027 Grade 7 Mathematics ATP listing](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7).
-- Before sign-off, retrieve the applicable 2027 ATPs for all target grades, record the exact document versions/pages, and reconcile topic selection, sequencing, hours, scope and assessment expectations. Where a 2027 plan is not yet available or accessible, record that limitation and have the curriculum owner decide the applicable baseline.
+### 2027 source inventory
 
-**Review finding:** no curriculum record was changed or published during this source check. The 14 topics, 14 lessons, 91 questions and 14 home activities remain Draft. This source check narrows one factual question about the Grade 5 2026 placement; it does not constitute CAPS/ATP or teacher approval.
+The WCED ePortal currently lists 2027 Mathematics ATP resources, all showing a revision date of 17 November 2026, for each target grade:
+
+- [Grade 4 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-4) — DBE-authored resource.
+- [Grade 5 Mathematics JOP (Afrikaans listing)](https://wcedeportal.westerncape.gov.za/eresource/jop-wiskunde-gr-5) — WCED portal labels this as a 2027 Grade 5 Mathematics JOP and attributes it to DBE. The English-language Grade 5 counterpart was not confirmed in this source check; obtain the authoritative English version or confirm the applicable language/version with the curriculum owner.
+- [Grade 6 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6) — DBE-mediated ATP.
+- [Grade 7 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7) — DBE-authored ATP.
+
+A December 2026 SAOU notice reports that Circular S19 of 2026 amended 2027 Mathematics ATPs for Grades 6–8. Treat that as a signal to verify the latest official versions and any amendment/circular, not as a substitute for the DBE source document. In particular, Grade 6 and Grade 7 drafts must be checked against the amended 2027 plans where applicable. The official WCED listings establish that 2027 grade-specific resources are posted; this review has not yet extracted and compared every page, week, teaching hour or assessment requirement.
+
+### Earlier 2026 cross-check
+
+The DBE's official [2026 Grade 5 Mathematics ATP](https://www.education.gov.za/Portals/0/Documents/Recovery%20plan%20page/2026%20ATPs/2026_ATP_Mathematics_Grade%205.pdf?ver=2026-01-20-202040-100) confirms Whole Numbers: Division in Term 2 (Weeks 1–3, 12 hours) and Length plus Perimeter, Area and Volume in Term 3 (Length, Week 6; Perimeter/Area/Volume, Weeks 7–8), pp. 3–7. The Grade 5 Measurement draft's stated Term 3 placement is consistent with this 2026 plan only; it does not establish 2027 alignment.
+
+### Required action before sign-off
+
+Retrieve and archive the exact applicable 2027 ATP PDF for each grade, including amendments/circulars; record title, issuing authority, revision date, language, URL and page references. Then reconcile every draft topic against grade, term, week, allocated hours, prerequisite knowledge, content scope and prescribed assessment. If the authoritative Grade 5 English version cannot be confirmed, record the curriculum owner's decision on the source language/version rather than silently relying on the Afrikaans listing.
+
+**Review finding:** no curriculum record was changed or published during this source check. The 14 topics, 14 lessons, 91 questions and 14 home activities remain Draft. This is a source inventory and review instruction, not a CAPS/ATP or teacher approval.
