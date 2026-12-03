@@ -357,3 +357,15 @@ A real Chromium session was opened against the current PR Preview using a tempor
 - No application page errors or console errors were observed during the authenticated-by-share-link route sweep.
 
 **Scope limits:** this was a limited unauthenticated browser smoke check, not full keyboard-only acceptance, screen-reader testing, visual comparison against approved design references, authenticated learner/caregiver workflows, or verification of logout-dialog focus behavior in a live session. Those gates remain open. Do not mark full accessibility acceptance complete.
+
+
+### Narrow-phone responsive correction and design-reference comparison — 2026-12-03
+
+- Expanded the responsive sweep to 40 combinations: eight SPA routes at 320, 375, 768, 1024 and 1280 CSS pixels. This found a 35px horizontal overflow at 320px on caregiver account routes, caused by the non-wrapping brand/grade-badge header.
+- Fixed the narrow-screen account header with wrapping and right-aligned grade badge. The exact CSS fix commit is `ef757c09912cab6b7ef9fe53dc5e7880ed47ccdf`.
+- Re-ran the full 40-combination matrix against the fix Preview: **40/40 passed**, with no horizontal document overflow. A 320px caregiver signup screenshot confirmed the badge stays within the viewport.
+- Compared current signup, login and recovery screenshots at 487px against approved exports S2, S11 and S12 in `docs/designs/`. The implemented flows are present, but visible differences remain: the current signup includes expanded Privacy Notice and separate guardian/privacy acknowledgements; login/recovery use a simplified brand header; password visibility uses a labelled checkbox rather than the eye-control treatment in the references. Do not remove safeguarding/consent content merely to force visual parity; route these differences for product/design acceptance.
+- S3 (authenticated learner overview), S10 (authenticated settings) and M1 (logout dialog) could not be compared against live authenticated screens because this browser session had no caregiver/learner account session. Their screenshot and live interaction acceptance remain open.
+- Latest code head CI run [47062153536](https://github.com/Bao992/MathsBridge/actions/runs/47062153536) passed both application and database/security jobs. Preview for the CSS fix is READY: https://mathsbridge-rmewwkhsx-bao-kekana-s-projects.vercel.app.
+
+This does not constitute screen-reader acceptance or full visual design sign-off. Keep those human gates open, along with authenticated workflows and the existing security/curriculum/release gates.
