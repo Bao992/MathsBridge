@@ -22,7 +22,7 @@ test("learner completes bilingual practice and caregiver sees the saved progress
     const request = route.request();
     const body = request.postDataJSON() as { action?: string; selectedOption?: string };
     const attempts = submittedAttempts;
-    let payload: Record<string, unknown> = {};
+    let payload: Record<string, unknown>;
 
     switch (body.action) {
       case "learner.topics":
