@@ -7,11 +7,11 @@
 
 ## Executive result
 
-The development catalogue contains **14 Draft topics, 14 Draft lessons, 91 Draft practice questions and 14 Draft home activities**. All 14 lesson explanation fields now contain an AI-assisted Sepedi draft, each explicitly states that it has not been reviewed by a Sepedi specialist, and no translation placeholder remains. All curriculum records remain Draft. There are no reviewer approval records and no Published topics.
+The development catalogue contains **14 Draft topics, 14 Draft lessons, 93 Draft practice questions and 14 Draft home activities**. All 14 lesson explanation fields now contain an AI-assisted Sepedi draft, each explicitly states that it has not been reviewed by a Sepedi specialist, and no translation placeholder remains. All curriculum records remain Draft. There are no reviewer approval records and no Published topics.
 
 A structural recheck confirms:
-- 91/91 questions have four answer options.
-- 91/91 configured correct answers are present among their options.
+- 93/93 questions have four answer options.
+- 93/93 configured correct answers are present among their options.
 - 0 questions are missing question text, correct answer or explanation.
 - 14/14 lessons have a Sepedi explanation, English terminology and worked example.
 - 14/14 home activities have a title, materials and steps.
@@ -31,12 +31,12 @@ These checks are not a substitute for independent mathematical moderation, learn
 | 4 | Numeric Patterns | 5 | Constant-difference and constant-ratio examples and answer keys are correct. | Check the distinction between numeric and geometric pattern scope against the ATP. |
 | 5 | Fractions and equivalent fractions | 6 | Equivalent fractions, same-denominator operations, equal sharing and fraction-of-a-number calculations checked. Added Grade 5 worked examples (2/3 vs 3/4; mixed-number addition and subtraction) are arithmetically correct. | Practice coverage is thinner than the lesson coverage for mixed-number operations and unlike-denominator comparison; consider adding dedicated practice before classroom use. |
 | 5 | Measurement | 7 | Unit conversions, perimeter, grid-square area and cube-counting volume examples and keys checked. | Confirm the exact 2027 term/week sequencing, expected units and formal assessment boundaries. |
-| 6 | Decimals | 6 | Decimal-comma notation, place value, ordering, addition, multiplication by 100 and common-fraction equivalence checked. | Add/subtract coverage is uneven: the question set tests addition but not a subtraction calculation. Confirm the 2027 amended scope before expanding assessment. |
+| 6 | Decimals | 7 | Decimal-comma notation, place value, ordering, addition, multiplication by 100 and common-fraction equivalence checked. | Add/subtract coverage is uneven: the question set tests addition but not a subtraction calculation. Confirm the 2027 amended scope before expanding assessment. |
 | 6 | Geometry | 7 | Polygon properties, rectangle/square properties and informal angle comparisons are mathematically consistent. | Confirm which angle names and constructions are expected in the amended 2027 ATP; avoid protractor/degrees in this lesson unless the authoritative plan requires them. |
 | 7 | Integers | 7 | Ordering, opposites, addition/subtraction and commutative/associative property examples and keys checked. | Verify the exact 2027 term/week and allocated hours. |
-| 7 | Ratio and proportion | 7 | Equivalent ratios, unit rate and ratio-sharing calculations checked; 40 shared in 3:5 gives 15 and 25. | Distinguish ratio (same kinds) from rate (different kinds) consistently in the final learner wording. |
+| 7 | Ratio and rate | 7 | Equivalent ratios, unit rate and ratio-sharing calculations checked; 40 shared in 3:5 gives 15 and 25. | Distinguish ratio (same kinds) from rate (different kinds) consistently in the final learner wording. |
 | 7 | Numeric and Geometric Patterns | 7 | Constant-difference, constant-ratio, matchstick and table examples and keys checked. | Confirm exact 2027 content sequence and expected generalisation depth. |
-| 7 | Functions and Relationships | 7 | Input/output calculations, formula substitutions and equivalent representations checked. | Ensure formal algebraic notation remains appropriate to the 2027 scope and learner progression. |
+| 7 | Functions and Relationships | 8 | Input/output calculations, formula substitutions and equivalent representations checked. | Ensure formal algebraic notation remains appropriate to the 2027 scope and learner progression. |
 | 7 | Exponents | 7 | Squares, cubes, roots, exponential notation and tested exponent calculations checked; all stored answer keys match the worked arithmetic. | Practice questions do not cover every exponent law described in the lesson; add targeted questions after confirming the amended 2027 scope. |
 
 ## Question audit observations
