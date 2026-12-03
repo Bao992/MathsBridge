@@ -75,7 +75,7 @@ export function DemoExperiencePage() {
           <p>Question {index + 1} of {demoTopic.questions.length}</p><h3>{question.prompt}</h3>
           {question.options.map(option => <label className="demo-option" key={option}><input type="radio" name={question.id} value={option} checked={questionIndex === index && selectedAnswer === option} disabled={attempts.some(a => a.question === question.id)} onChange={() => { setQuestionIndex(index); setSelectedAnswer(option);  }} />{option}</label>)}
           {questionIndex === index && !attempts.some(a => a.question === question.id) && <button className="demo-primary" disabled={!selectedAnswer} onClick={submitAnswer}>Check answer</button>}
-          {attempts.find(a => a.question === question.id) && <p className="demo-result" role="status">{attempts.find(a => a.question === question.id)?.correct ? "Correct!" : question.explanation}</p>}
+          {attempts.find(a => a.question === question.id) && <p className="demo-result" role="status">{attempts.find(a => a.question === question.id)?.correct ? "Correct! O šomile gabotse." : question.explanation}</p>}
           {index === questionIndex && index < demoTopic.questions.length - 1 && attempts.some(a => a.question === question.id) && <button className="demo-primary" onClick={nextQuestion}>Next question</button>}
         </div>)}
       </section>}
