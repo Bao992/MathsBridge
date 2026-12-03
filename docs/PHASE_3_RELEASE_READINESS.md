@@ -203,3 +203,10 @@ Open visual/accessibility gates:
 - Record screenshots and any discrepancies before claiming visual acceptance.
 
 No CSS or application behavior was changed as part of this source review. No visual acceptance sign-off is claimed.
+
+
+## Language preference capability check — 2026-12-03
+
+A source-level review of `src/pages/WelcomePage.tsx`, `src/pages/AccountPages.tsx` and `src/app/App.tsx` found that the welcome and account screens display static “Sepedi + English” labels, but there is no interactive language selector, locale state, translation catalogue, or persisted language preference in the reviewed application entry points. The visible language pill is descriptive, not a functioning control.
+
+This is a product capability gap, not a verified defect in the existing account lifecycle. Do not claim that users can switch or persist their preferred language. Before implementing it, the product owner should confirm the initial supported UI languages, translation ownership/review process, and whether the preference should apply to caregiver screens, learner instruction, or both. Sepedi curriculum and instructional translations still require qualified review.
