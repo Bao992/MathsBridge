@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
 import { acceptPrivacyNotice, completeEmailConfirmation, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
@@ -326,12 +326,40 @@ export function CaregiverPage() {
   const [resetPins,setResetPins]=useState<Record<string,string>>({});
   const [controlMessage,setControlMessage]=useState(""); const [controlError,setControlError]=useState("");
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
+  const logoutTriggerRef=useRef<HTMLButtonElement|null>(null);
+  const logoutDialogRef=useRef<HTMLElement|null>(null);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   // Server consent status is authoritative; never trust a cached browser flag.
   const [consentAccepted,setConsentAccepted]=useState(false);
   const [consentChecked,setConsentChecked]=useState(false);
   const [consentLoadError,setConsentLoadError]=useState("");
   const [guardianAttested,setGuardianAttested]=useState(false);
+  useEffect(()=>{
+    if(!showLogoutConfirm) return;
+    const dialog=logoutDialogRef.current;
+    const getFocusable=()=>Array.from(dialog?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )??[]).filter(element=>element.getAttribute("aria-hidden")!=="true");
+    getFocusable()[0]?.focus();
+    function handleDialogKeyDown(event:KeyboardEvent) {
+      if(event.key==="Escape") { event.preventDefault(); setShowLogoutConfirm(false); return; }
+      if(event.key!=="Tab") return;
+      const focusable=getFocusable();
+      if(focusable.length===0) { event.preventDefault(); return; }
+      const first=focusable[0];
+      const last=focusable[focusable.length-1];
+      if(event.shiftKey && (document.activeElement===first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if(!event.shiftKey && (document.activeElement===last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    }
+    document.addEventListener("keydown",handleDialogKeyDown);
+    return ()=>{
+      document.removeEventListener("keydown",handleDialogKeyDown);
+      logoutTriggerRef.current?.focus();
+    };
+  },[showLogoutConfirm]);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
@@ -397,8 +425,8 @@ export function CaregiverPage() {
   }
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
-    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><div><button className="account-link" onClick={()=>navigate("/settings")}>Settings</button><button className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div></div>
-    {showLogoutConfirm&&<div className="dialog-backdrop"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><div><button className="account-link" onClick={()=>navigate("/settings")}>Settings</button><button ref={logoutTriggerRef} className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div></div>
+    {showLogoutConfirm&&<div className="dialog-backdrop"><section ref={logoutDialogRef} className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title" tabIndex={-1}>
       <h2 id="logout-title">Log out?</h2><p>You’ll need to sign in again to manage this learner.</p>
       <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
     </section></div>}
