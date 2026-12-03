@@ -23,7 +23,7 @@ describe("isolated learner demonstration", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Caregiver view" }));
     expect(screen.getByRole("heading", { name: "Thabo’s learning progress" })).toBeTruthy();
-    expect(screen.getByText("2", { selector: ".demo-progress-summary strong" })).toBeTruthy();
+    expect(screen.getAllByText("2", { selector: ".demo-progress-summary strong" })).toHaveLength(2);
     expect(screen.getByText("100%", { selector: ".demo-progress-summary strong" })).toBeTruthy();
     expect(screen.getByText("2 of 2 correct · 100% accuracy")).toBeTruthy();
   });
