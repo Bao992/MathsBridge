@@ -338,6 +338,7 @@ export function CaregiverPage() {
   useEffect(()=>{
     if(!showLogoutConfirm) return;
     const dialog=logoutDialogRef.current;
+    const trigger=logoutTriggerRef.current;
     const getFocusable=()=>Array.from(dialog?.querySelectorAll<HTMLElement>(
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     )??[]).filter(element=>element.getAttribute("aria-hidden")!=="true");
@@ -358,7 +359,7 @@ export function CaregiverPage() {
     document.addEventListener("keydown",handleDialogKeyDown);
     return ()=>{
       document.removeEventListener("keydown",handleDialogKeyDown);
-      logoutTriggerRef.current?.focus();
+      trigger?.focus();
     };
   },[showLogoutConfirm]);
   const signedIn = Boolean(session?.access_token);
