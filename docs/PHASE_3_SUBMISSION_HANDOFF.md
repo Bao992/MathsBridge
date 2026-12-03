@@ -262,3 +262,11 @@ This automated audit is not screen-reader or full keyboard-only acceptance, auth
 On the READY Preview deployment built from documentation head `1702ecb65b097588c351058d3de2c035210bd48a` (`dpl_3pdX6YCYGWcufn2bGzvpmVAq2uJk`), I reran Chromium and axe-core 4.10.3 against all eight routes. Every route returned HTTP 200, rendered a main landmark and primary H1, and had **zero axe violations and zero incomplete checks**. The individual route pass counts were: welcome 28, signup 32, login 27, forgot-password 26, reset-password 31, learner 25, caregiver 27, settings 27. A fresh responsive sweep of the same eight routes at 320, 375, 768, 1024 and 1280 CSS-pixel widths passed **40/40** with no horizontal overflow.
 
 This re-verifies the actual newly deployed Preview, rather than relying only on the earlier Preview's results. These remain automated public-route checks; they do not establish authenticated caregiver/learner acceptance, complete manual keyboard or screen-reader acceptance, visual approval, curriculum review or release sign-off.
+
+
+### Logout dialog keyboard focus regression coverage — 2026-12-03
+
+- Extended the caregiver logout-dialog focus test to cover reverse keyboard traversal: Shift+Tab from the first dialog control wraps to the final control. The existing assertions continue to cover forward Tab wrapping, Escape cancellation and focus restoration to the Logout trigger.
+- Test commit: `bc694416006fc4842345bcade9d8056cc911e56c`.
+- Exact-head GitHub Actions run [47067767597](https://github.com/Bao992/MathsBridge/actions/runs/47067767597) completed successfully. Both required jobs passed: application verification (dependency audit summary, lint, TypeScript, unit tests and production build) and database migration/security verification (clean migration replay, security assertions, Auth email-flow checks, concurrency checks, disposable practice/progress fixture and clean shutdown).
+- PR #8 remains open, Draft and unmerged. No Production deployment, curriculum publication, hosted Auth/billing change, production-data mutation or migration-ledger repair was performed. Human review and the previously documented release gates remain outstanding.
