@@ -90,3 +90,28 @@ These steps verify the main caregiver-to-learner pairing lifecycle in the hosted
 5. Complete final security and safeguarding review. Account deletion/data-retention workflows remain out of scope until policy is approved.
 
 The earlier notes above describing caregiver sign-in and the pairing journey as still outstanding are superseded by this dated update. All production, merge, and curriculum-publication gates remain unchanged.
+
+
+## Follow-up acceptance work — 2026-12-03
+
+### Responsive source review (not visual sign-off)
+
+Reviewed the current `src/pages/AccountPages.css` and the account-page JSX structure on the PR branch.
+
+- Authentication cards retain a narrow max-width and use fluid `clamp()` sizing for padding and headings.
+- Caregiver workspace expands to a 920px maximum and uses a wider desktop learner-creation grid at 760px and above.
+- At 560px and below, the learner-creation grid collapses to one column, caregiver toolbar controls wrap, learner controls become full-width, and the progress cards adjust alignment.
+- Learner context uses an auto-fit grid with a two-column mobile override; primary learner action becomes full-width on small screens.
+- Focus-visible treatments are present for key form and action controls, and reduced-motion preferences are respected.
+
+This is a source-level responsive review only. It does **not** establish screenshot-based visual acceptance at S2, S3, S10, S11, S12 or M1. The available remote desktop could be reopened, but its Chromium launcher is a Snap stub and Chromium is not installed in that environment. No browser screenshot or pixel comparison was therefore claimed. The authenticated visual pass still requires a functioning browser session and the approved design-reference images.
+
+### Migration-ledger reconciliation finding
+
+A read-only query of MathsBridge-Dev showed the Grade 4 Division and Grade 4 Patterns logical seed migrations recorded under earlier version stamps (`20261203011900` and `20261203011928`) as well as the current branch's migration stamps (`20261203013000` and `20261203013500`). Content inspection found one Draft lesson, one home activity and the expected question set per queried topic. The exact current PR head's clean-database migration CI passed.
+
+No migration history was rewritten and no seed migration was replayed against the shared development database. Treat this as environment provenance/history drift to reconcile with a controlled, reviewed migration-ledger procedure; do not delete rows from `supabase_migrations.schema_migrations` or rerun seed scripts as an ad hoc repair.
+
+### Current boundary
+
+No production changes, PR merge, draft publication, Auth configuration change, or migration-ledger repair was performed. Continue to require authenticated visual acceptance, approved curriculum review, practice/progress verification using approved content, and final security/safeguarding sign-off.
