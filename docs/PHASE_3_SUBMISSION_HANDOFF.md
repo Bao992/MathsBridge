@@ -104,3 +104,17 @@ The earlier verification snapshots above are historical. The current state is:
 - No PR merge, production deployment, production-data mutation, curriculum publication, or migration-ledger repair was performed.
 
 **Current decision:** engineering verification evidence is suitable for submission with the open acceptance gates explicitly disclosed. **Production release remains not approved.**
+
+
+## Current exact-head status — 2026-12-03 (supersedes all earlier snapshots above)
+
+- Current PR #8 head: `1a60fd264e6d992ced07cd9a125dd9d4f4aba315`.
+- GitHub Actions run [47050497275](https://github.com/Bao992/MathsBridge/actions/runs/47050497275) completed successfully on this exact commit. Both required jobs passed: **Verify application** and **Verify database migrations and security**.
+- The exact-head Vercel Preview is READY: https://mathsbridge-7x6zwg75b-bao-kekana-s-projects.vercel.app (deployment `dpl_Ex6r19WF9NB9N9UBP26qvwCL3DDy`). Preview only; not Production.
+- A non-authenticated HTTP check returned the SPA shell successfully for /, /login, /sign-up, /forgot-password, /caregiver, /learner, /settings and /auth/callback. This confirms SPA fallback responses only; it does not verify authenticated rendering or interaction on those routes.
+- The preview stylesheet was retrieved successfully and contains responsive breakpoints and reduced-motion rules. Source-level evidence and automated tests do not constitute screenshot parity or a browser accessibility audit.
+- Authenticated visual comparison against S2, S3, S10, S11, S12 and M1 remains open. Hosted learner lesson-to-practice-to-caregiver-refresh acceptance using approved content remains open; curriculum is still Draft.
+- Qualified Sepedi and Mathematics/CAPS review, safeguarding/security sign-off, and controlled review of development migration-provenance drift remain open. Supabase leaked-password protection remains disabled.
+- PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production-data change or migration-ledger repair has been performed.
+
+**Current decision:** the exact PR #8 head has green automated engineering verification and a READY Preview. Engineering handoff may be submitted with the above acceptance gates disclosed. **Production release is not approved.**
