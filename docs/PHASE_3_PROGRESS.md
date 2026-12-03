@@ -220,3 +220,12 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - This progress-document update is a documentation-only commit. Its own CI run is [47033301492](https://github.com/Bao992/MathsBridge/actions/runs/47033301492) and was queued when recorded; verify its final result before treating this newest documentation head as CI-verified.
 - This update does not close the remaining product/release gates listed above. In particular, visual reference comparison, qualified Sepedi and Mathematics/CAPS review, hosted practice-to-caregiver progress acceptance using reviewed test content, final safeguarding/security sign-off and controlled development migration-provenance reconciliation remain open.
 - PR #7 and PR #8 remain open, draft and unmerged. No production deployment, production data mutation, curriculum publication or migration-ledger repair was performed.
+
+
+## Latest consent-flow regression verification — 2026-12-03
+
+- PR #8 head `92341ef9cf27e777d1c18ccc725377b1a442b115` passed GitHub Actions run [47034071613](https://github.com/Bao992/MathsBridge/actions/runs/47034071613). Both Verify application and Verify database migrations and security completed successfully.
+- The application regression test now waits for the asynchronous caregiver consent-status request after immediate signup, while retaining the required signup → consent-write ordering assertion. No consent enforcement or server-side authorization was weakened.
+- The isolated database migration/security job also passed on this exact head.
+- PR #8 remains open and draft. No merge, production deployment, production data mutation, curriculum publication or migration-ledger repair was performed.
+- Remaining product/release gates are unchanged: reviewed test content for hosted lesson/practice acceptance, visual reference comparison, qualified Sepedi and Mathematics/CAPS review, final safeguarding/security sign-off and controlled migration-provenance reconciliation.
