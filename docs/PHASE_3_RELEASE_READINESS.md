@@ -226,3 +226,16 @@ This section supersedes earlier statements that describe CI as pending. It does 
 - No PR merge, production deployment, curriculum publication, production data change, Auth setting change, or migration-ledger repair has been performed.
 
 **Decision:** engineering CI evidence is complete for the two recorded PR heads. Production release remains **not ready** until the acceptance and governance gates above are completed and approved.
+
+
+## Latest documentation-head verification — 2026-12-03 (b923481)
+
+- The current PR #8 head is `b92348131b42767b7e2f9d43bfdac07c8ec7545f`, which includes this release-readiness evidence refresh.
+- GitHub Actions run [47053078089](https://github.com/Bao992/MathsBridge/actions/runs/47053078089) completed successfully on this exact head. Both required jobs passed:
+  - Verify application: dependency audit summary, lint, TypeScript, unit tests and production bundle build.
+  - Verify database migrations and security: clean isolated migration replay, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, and the disposable published-fixture practice/caregiver-progress assertions.
+- The Vercel commit status for this head is `success`. This confirms the Vercel check completed successfully; it does not replace authenticated browser or visual acceptance.
+- PR #7 remains open, Draft and unmerged at `8046eaa24da9553bd7fb2a105f3bf808220d4ab8`. PR #8 remains open, Draft and unmerged. No merge or production deployment has occurred.
+- This documentation update closes the pending-CI item for commit `b923481` only. It does not close the hosted practice-to-caregiver UI journey, six-reference visual comparison, qualified Sepedi/CAPS review, leaked-password-protection resolution, safeguarding/security sign-off, or controlled shared-development migration-provenance reconciliation.
+
+**Release decision remains: not ready for production.** Keep curriculum Draft and preserve all release controls until the outstanding acceptance and governance gates are explicitly completed and approved.
