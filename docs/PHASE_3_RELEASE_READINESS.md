@@ -270,3 +270,12 @@ Actions and boundaries:
 - Until the above is verified and the leaked-password protection limitation is formally accepted or removed by an approved plan change, final safeguarding/security sign-off remains open.
 
 This update records the verified plan limitation only. It changes no Auth settings, database objects, user accounts, migration history, curriculum, or production resources.
+
+
+### Local development password baseline implemented — 2026-12-03
+
+The repository's local Supabase Auth configuration now requires a minimum of 12 characters and the `lower_upper_letters_digits_symbols` password policy. The caregiver signup form applies the same minimum and composition checks and displays the requirement before submission. This strengthens local development and the signup experience.
+
+Important scope limitation: changing `supabase/config.toml` does not by itself change the already-hosted Supabase project's Auth settings. The hosted MathsBridge-Dev project remains on the Free plan, and its effective server-side password policy has not been changed or independently verified by this repository update. Client-side validation is bypassable and is not a substitute for hosted server-side enforcement. Do not claim the hosted project now enforces this stronger policy until it has been verified through the supported Auth configuration path.
+
+No hosted Auth settings, plan, billing, users, database objects, production resources, curriculum, or migration history were changed.
