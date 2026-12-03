@@ -249,3 +249,14 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - A source-level responsive/accessibility inspection is recorded in `docs/PHASE_3_RELEASE_READINESS.md`. It confirms responsive CSS patterns, focus-visible rules and reduced-motion support, but does not establish screenshot parity or assistive-technology acceptance.
 - Authenticated visual comparison against S2, S3, S10, S11, S12 and M1 remains outstanding. A full browser accessibility audit and hosted lesson → practice → caregiver-refresh journey also remain outstanding.
 - PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production data mutation or migration-ledger repair was performed.
+
+
+## Latest exact-head engineering verification — 2026-12-03 (`6ce95a0`)
+
+- Current PR #8 head `6ce95a07327b24ee09c441a3be82b9ba808d89e0` passed GitHub Actions run [47053487870](https://github.com/Bao992/MathsBridge/actions/runs/47053487870). Both required jobs completed successfully.
+- Application verification passed dependency audit summary, lint, TypeScript type-check, unit tests and production bundle build.
+- Database/security verification passed isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, and disposable published-fixture practice/caregiver-progress assertions. The isolated database shut down successfully.
+- Exact-head Vercel Preview is READY: https://mathsbridge-h2wzrmquf-bao-kekana-s-projects.vercel.app (deployment `dpl_ALXoxdxth7ntdpcFnVg8SmBhEFkX`). Preview only; not Production.
+- This closes automated engineering CI for this exact PR #8 head. It does not establish a real hosted UI practice attempt with approved curriculum, screenshot parity, or assistive-technology acceptance.
+- Remaining gates: authenticated visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; product-owner decision on persisted language preference/translation workflow; leaked-password-protection resolution and final safeguarding/security sign-off; controlled shared-development migration-provenance reconciliation.
+- PR #7 and PR #8 remain open, Draft and unmerged. No production deployment, curriculum publication, production-data mutation, Auth setting change or migration-ledger repair has occurred.
