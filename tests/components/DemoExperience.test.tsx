@@ -18,7 +18,7 @@ describe("isolated learner demonstration", () => {
     expect(screen.getByText("Correct! O šomile gabotse.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));
-    fireEvent.click(screen.getByLabelText("3"));
+    fireEvent.click(screen.getAllByLabelText("3")[1]);
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Caregiver view" }));
