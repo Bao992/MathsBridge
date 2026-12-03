@@ -155,3 +155,15 @@ The earlier verification snapshots above are historical. The current state is:
 - Automated engineering verification is green. This does not resolve hosted leaked-password protection, which remains disabled on the current Supabase Free plan. Local config/client validation does not establish hosted server-side enforcement.
 - Remaining gates: authenticated visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; hosted lesson/practice-to-caregiver-refresh acceptance using reviewed content; language-preference/translation-workflow decision; safeguarding/security sign-off; and controlled shared-development migration-provenance reconciliation.
 - PR #7 and PR #8 remain open, Draft and unmerged. No Production deployment, curriculum publication, production-data mutation, hosted Auth configuration/plan change, or migration-ledger repair has occurred.
+
+
+### Latest keyboard-accessibility remediation Preview — 2026-12-03
+
+- Current branch head: `1928e61e6d47cb2bfa1575727b717e822890df4c`.
+- Caregiver logout dialog keyboard focus handling and its component test were added; details and remaining manual verification are in `docs/PHASE_3_RELEASE_READINESS.md`.
+- Exact-head Vercel Preview deployment: `dpl_5Z7DE1oPZwC7Sk7MrWYgSZnS4exs`, READY, URL https://mathsbridge-fy8uv7qw7-bao-kekana-s-projects.vercel.app.
+- Read-only route smoke checks returned HTTP 200 and the SPA root shell for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, and `/caregiver`.
+- Exact-head CI run `47058208708`: application job passed; isolated database/security job is still running. Do not report overall CI green until that job completes.
+- Preview smoke checks validate HTTP routing/static shell only. They do not prove browser hydration, modal keyboard interaction in a real browser, visual parity, or screen-reader behavior.
+
+No Production deployment, hosted Auth change, curriculum publication, production data mutation, or migration-ledger change was made.
