@@ -83,6 +83,12 @@ jobs:
           PGPASSWORD: postgres
         run: bash supabase/tests/concurrent_topic_archive_read.sh
 
+      - name: Verify published test fixture practice and caregiver progress
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/practice_progress_acceptance.sh
+
       - name: Stop isolated Supabase database
         if: always()
         run: npx supabase stop --no-backup
