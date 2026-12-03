@@ -262,7 +262,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     await waitFor(() => expect(window.location.pathname).toBe("/caregiver"));
     expect(requestOrder.slice(0, 2)).toEqual(["signup", "consent"]);
-    expect(requestOrder).toContain("consent-status");
+    await waitFor(() => expect(requestOrder).toContain("consent-status"));
     expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Privacy Notice acceptance required" })).toBeNull();
   });
