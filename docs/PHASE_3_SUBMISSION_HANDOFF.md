@@ -38,7 +38,7 @@ Both PRs are open, Draft and unmerged. No review submissions or inline review th
 - Latest completed code verification before the documentation-only handoff: [Run 47030513056](https://github.com/Bao992/MathsBridge/actions/runs/47030513056), commit `4d5c5c290a32927d4668112d6f856b02c13bffab` — both application and database migration/security jobs passed.
 - Application checks include dependency audit, lint, TypeScript, unit tests and production build.
 - Database checks include clean isolated migration replay, security assertions, Auth email-flow checks, concurrency checks and the disposable practice/progress acceptance fixture.
-- Documentation handoff commit `a312968cd86fd8641780b6e754f46b3fbb30ac42` was also verified by [Run 47031820093](https://github.com/Bao992/MathsBridge/actions/runs/47031820093), which completed successfully on 3 December 2026. Both required jobs passed: application verification and database migrations/security verification. This confirms the exact current PR #8 head, including the handoff documentation, passed the configured CI workflow.
+- The consent-flow regression fix on commit `92341ef9cf27e777d1c18ccc725377b1a442b115` was verified by [Run 47034071613](https://github.com/Bao992/MathsBridge/actions/runs/47034071613), with both application and database migration/security jobs passing. Subsequent documentation-only audit updates are tracked in [Run 47035396823](https://github.com/Bao992/MathsBridge/actions/runs/47035396823); application verification has passed, while the database job is still running at the time of this handoff update. Do not claim the latest documentation head is fully verified until that job completes.
 
 ### Hosted development preview
 
