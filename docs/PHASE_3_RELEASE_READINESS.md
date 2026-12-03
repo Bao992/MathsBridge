@@ -305,3 +305,10 @@ The caregiver logout confirmation is rendered with `role="dialog"` and `aria-mod
 - Complete screenshot comparison against the approved S2, S3, S10, S11, S12, and M1 references.
 
 No source code, hosted settings, user data, curriculum, migration history, or production resources were changed by this review.
+
+
+### Logout-dialog keyboard focus remediation — 2026-12-03
+
+The source-level gap above has now been addressed on the Phase 3 learner-overview branch: opening the caregiver logout dialog moves focus to Cancel; Tab and Shift+Tab are contained within the dialog; Escape cancels; and closing the dialog restores focus to the Logout trigger. A focused component test covers initial focus, forward Tab wrapping, Escape cancellation, and focus restoration. The test stubs the caregiver dashboard's consent and empty-data responses so it exercises the actual modal rather than an incomplete loading state.
+
+This is a source change and test addition, not yet a verified acceptance result. The current branch CI run must pass before treating the remediation as green; browser and screen-reader verification remain required.
