@@ -129,3 +129,16 @@ The earlier verification snapshots above are historical. The current state is:
 - Remaining acceptance gates: authenticated screenshot comparison against S2, S3, S10, S11, S12 and M1; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson-to-practice-to-caregiver-refresh acceptance using approved content; safeguarding/security sign-off (Supabase leaked-password protection remains disabled); controlled development migration-provenance review; and product-owner decision on persisted language preference/translation workflow.
 
 **Engineering submission:** automated verification and exact-head Preview evidence are ready to present with the outstanding acceptance gates disclosed. **Production release remains not approved.**
+
+
+## Latest exact-head handoff — 2026-12-03 (`6ce95a0`)
+
+- PR #8 head `6ce95a07327b24ee09c441a3be82b9ba808d89e0` passed [GitHub Actions run 47053487870](https://github.com/Bao992/MathsBridge/actions/runs/47053487870). Both application verification and database migration/security verification completed successfully on this exact head.
+- Application checks: dependency audit summary, lint, TypeScript, unit tests and production build.
+- Database checks: clean isolated migration replay, security assertions, Auth confirmation/recovery/secure email-change flows, concurrent idempotent submissions, concurrent topic archive/learner reads, disposable published-fixture practice/caregiver-progress assertions, and clean shutdown.
+- Exact-head Vercel Preview is READY: https://mathsbridge-h2wzrmquf-bao-kekana-s-projects.vercel.app (deployment `dpl_ALXoxdxth7ntdpcFnVg8SmBhEFkX`). Preview only; not Production.
+- CI fixtures validate database behavior but do not replace the hosted user-facing lesson/practice/caregiver-refresh journey with reviewed curriculum content. The learner catalogue remains empty while topics remain Draft.
+- Remaining acceptance: authenticated screenshot/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; product-owner language-preference/translation-workflow decision; leaked-password-protection resolution and safeguarding/security sign-off; controlled shared-development migration-provenance reconciliation.
+- PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production-data change, Auth setting change or migration-ledger repair has occurred.
+
+**Current decision:** automated engineering verification is green for the exact PR #8 head and its Preview is READY. Engineering handoff may be submitted with the remaining acceptance gates explicitly disclosed. **Production release is not approved.**
