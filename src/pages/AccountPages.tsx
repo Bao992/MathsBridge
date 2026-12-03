@@ -197,7 +197,6 @@ export function EmailConfirmationPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [emailChangePending, setEmailChangePending] = useState(false);
-
   useEffect(() => {
     let active = true;
     async function complete() {
@@ -397,8 +396,7 @@ export function CaregiverPage() {
       const topicsResult=await learnerApi<{topics:CaregiverTopicProgress[]}>({action:"caregiver.topicProgress"});
       setTopicProgress(topicsResult.topics);
       const activitiesResult=await learnerApi<{activities:CaregiverHomeActivity[]}>({action:"caregiver.homeActivities"});
-      setHomeActivities(activitiesResult.activities);
-    } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
+      setHomeActivities(activitiesResult.activities);    } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
     finally { setBusy(false); }
   }
   async function resetLearnerPin(learnerId:string) {
@@ -555,12 +553,14 @@ export function CaregiverSettingsPage() {
   </Shell>;
 }
 
-interface Topic { id: string; grade: number; title: string; description: string; topic_order: number; }
-interface Lesson { id: string; topic_id: string; sepedi_explanation: string; english_terms: string; worked_example: string; }
-interface Question { id: string; lesson_id: string; question_text: string; options: string[]; }
+interface Topic { id: string; grade: number; title: string; description: string; title_sepedi?: string | null; description_sepedi?: string | null; topic_order: number; }
+interface Lesson { id: string; topic_id: string; sepedi_explanation: string; english_terms: string; worked_example: string; worked_example_sepedi?: string | null; title_sepedi?: string | null; description_sepedi?: string | null; }
+interface Question { id: string; lesson_id: string; question_text: string; options: string[]; question_text_sepedi?: string | null; options_sepedi?: string[] | null; explanation?: string; explanation_sepedi?: string | null; }
 
 export function LearnerAccessPage() {
   const [mode,setMode]=useState<"pair"|"login">(()=>new URLSearchParams(window.location.search).has("learnerId")?"login":"pair");
+  const [language,setLanguage]=useState<"en"|"nso">(()=>{try{return localStorage.getItem("mathsbridge-language")==="nso"?"nso":"en";}catch{return "en";}});
+  function changeLanguage(next:"en"|"nso"){setLanguage(next);try{localStorage.setItem("mathsbridge-language",next);}catch{/* preference storage may be unavailable */}}
   const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState(()=>new URLSearchParams(window.location.search).get("learnerId")??"");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
   const [learner,setLearner]=useState<{learner_id:string;display_name:string;grade:number}|null>(()=> {
@@ -597,8 +597,7 @@ export function LearnerAccessPage() {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
         .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
         .catch(e=>handleLearnerAccessError(e,"Could not restore learner session."));
-    }
-  },[learner,handleLearnerAccessError]);
+    }  },[learner,handleLearnerAccessError]);
   useEffect(()=>{ if(learner) {
     learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>handleLearnerAccessError(e,"Could not load topics."));
     learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });
@@ -655,8 +654,8 @@ export function LearnerAccessPage() {
     if (learner) savePendingSubmissionOption(learner.learner_id, questionId, option);
     setAnswerSubmitting(true); setError(""); setAnswerResult("");
     try {
-      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
-      setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
+      const result=await learnerApi<{result:{is_correct:boolean;explanation:string;explanation_sepedi?:string|null}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
+      setAnswerResult(`${language==="nso"?(result.result.is_correct?"O nepagetše. Šoma gabotse!":"Ga se yona. Lebelela tlhaloso gomme o leke potšišo ye nngwe."):(result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question.")} ${language==="nso"?(result.result.explanation_sepedi??result.result.explanation):result.result.explanation}`);
       if (learner) {
         clearPendingSubmissionKey(learner.learner_id, questionId);
         try { sessionStorage.removeItem(pendingSubmissionOptionStorageKey(learner.learner_id, questionId)); } catch { /* storage may be unavailable */ }
@@ -692,27 +691,27 @@ export function LearnerAccessPage() {
   }
 
   if(learner) return <Shell title={`Dumela, ${learner.display_name}!`} subtitle={`Grade ${learner.grade} Mathematics • Kgetha sehlogo sa gago sa go ithuta.`}>
-    <div className="caregiver-toolbar"><span>Your learning space</span><button className="account-link" onClick={learnerLogout}>Log out</button></div>
+    <div className="caregiver-toolbar"><span>{language==="nso"?"Lefelo la gago la go ithuta":"Your learning space"}</span><div className="language-switch" role="group" aria-label="Learning language"><button type="button" className={language==="en"?"active":""} aria-pressed={language==="en"} onClick={()=>changeLanguage("en")}>English</button><button type="button" className={language==="nso"?"active":""} aria-pressed={language==="nso"} onClick={()=>changeLanguage("nso")}>Sepedi</button><button className="account-link" onClick={learnerLogout}>{language==="nso"?"Etšwa":"Log out"}</button></div></div>
     <ErrorMessage message={error}/>
-    <section className="learner-list learner-progress"><h2>My progress • Kgatelopele ya ka</h2>
-      {learnerProgress.length===0?<p>Complete practice questions to see your progress here.</p>:learnerProgress.slice(0,5).map(item=><article key={item.topic_id}>
-        <div><strong>{item.topic_title}</strong><span>{item.topic_status} · {item.total_attempts} attempts</span></div>
+    <section className="learner-list learner-progress"><h2>{language==="nso"?"Kgatelopele ya ka":"My progress"}</h2>
+      {learnerProgress.length===0?<p>{language==="nso"?"Araba dipotšišo tša boitlwaetšo go bona kgatelopele ya gago mo.":"Complete practice questions to see your progress here."}</p>:learnerProgress.slice(0,5).map(item=><article key={item.topic_id}>
+        <div><strong>{item.topic_title}</strong><span>{item.topic_status} · {item.total_attempts} {language==="nso"?"dikarabo":"attempts"}</span></div>
         <div className="progress-metric"><strong>{item.accuracy_percent}%</strong><span>{item.correct_attempts} correct</span></div>
       </article>)}
     </section>
     {homeActivities.length>0&&<section className="learner-list"><h2>Try it at home • Itlwaetše gae</h2>{homeActivities.map(activity=><article key={activity.topic_id} className="home-activity"><strong>{activity.title}</strong><span>{activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></article>)}</section>}
-    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
-    {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
-    {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>
+    <section className="learner-list"><h2>{language==="nso"?"Dihlogo":"Topics"}</h2>{topics.length===0?<p>{language==="nso"?"Ga go na dithuto tša mphato wo mo nakong ye.":"No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later."}</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{language==="nso"?(topic.title_sepedi??topic.title):topic.title}</strong><span>{language==="nso"?(topic.description_sepedi??topic.description):topic.description}</span></button>)}</section>
+    {selectedTopic && <section className="learner-list"><h2>{language==="nso"?"Dithuto":"Lessons"}</h2>{lessons.length===0?<p>{language==="nso"?"Ga go na thuto ye e phatlaladitšwego mo sehlogong se.":"No published lessons are available in this topic yet."}</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{language==="nso"?(lesson.title_sepedi??lesson.english_terms):lesson.english_terms}</strong><span>{language==="nso"?(lesson.sepedi_explanation??""):lesson.english_terms}</span></button>)}</section>}
+    {selectedLesson && <section className="learner-lesson"><h2>{language==="nso"?"A re ithuteng":"Let’s learn"}</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}>{language==="nso"?<><h3>Tlhaloso ya Sepedi</h3><p>{lesson.sepedi_explanation}</p><h3>Mohlala wa go šoma</h3><p>{lesson.worked_example_sepedi??lesson.worked_example}</p></>:<><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></>}</article>)}<h2>{language==="nso"?"Boitlwaetšo":"Practice"}</h2>
       {questions.length===0?<div><p>Practice questions are not available for this lesson yet.</p><button type="button" className="small-action" onClick={()=>{setSelectedLesson("");setQuestions([]);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}>Back to lessons</button></div>:<article className="practice-question">
-        <p className="question-count">Question {currentQuestionIndex+1} of {questions.length}</p>
-        <h3>{questions[currentQuestionIndex]?.question_text}</h3>
-        <div className="answer-choices">{questions[currentQuestionIndex]?.options.map(option=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
-          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{option}
+        <p className="question-count">{language==="nso"?"Potšišo":"Question"} {currentQuestionIndex+1} {language==="nso"?"go tše":"of"} {questions.length}</p>
+        <h3>{language==="nso"?(questions[currentQuestionIndex]?.question_text_sepedi??questions[currentQuestionIndex]?.question_text):questions[currentQuestionIndex]?.question_text}</h3>
+        <div className="answer-choices">{questions[currentQuestionIndex]?.options.map((option,optionIndex)=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
+          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{language==="nso"?(questions[currentQuestionIndex]?.options_sepedi?.[optionIndex]??option):option}
         </label>)}</div>
-        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?"Checking…":"Check answer"}</button>:<>
+        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?(language==="nso"?"E a hlahloba…":"Checking…"):(language==="nso"?"Lekola karabo":"Check answer")}</button>:<>
           <p className="account-success" role="status">{answerResult}</p>
-          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
+          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?(language==="nso"?"Potšišo ye e latelago":"Next question"):(language==="nso"?"Bona kgatelopele":"View progress")}</button>
         </>}
       </article>}
       <section className="lesson-feedback"><h3>Help us improve this lesson</h3>
