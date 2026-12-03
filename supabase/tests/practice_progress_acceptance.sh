@@ -73,6 +73,28 @@ INSERT INTO public.practice_questions (
 );
 SQL
 
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
+DO \$\$
+DECLARE
+  v_topic_count integer;
+  v_lesson_count integer;
+  v_question_count integer;
+BEGIN
+  SELECT count(*) INTO v_topic_count
+  FROM public.topics WHERE id = '$topic' AND grade = 4 AND status = 'Published';
+  SELECT count(*) INTO v_lesson_count
+  FROM public.mb_learner_lessons('$learner', '$topic');
+  SELECT count(*) INTO v_question_count
+  FROM public.mb_learner_questions('$learner', '$lesson');
+
+  IF v_topic_count <> 1 OR v_lesson_count <> 1 OR v_question_count <> 1 THEN
+    RAISE EXCEPTION 'Published learner catalogue path mismatch: topics %, lessons %, questions %',
+      v_topic_count, v_lesson_count, v_question_count;
+  END IF;
+END;
+\$\$;
+SQL
+
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c \
   "SELECT * FROM public.mb_submit_answer('$learner', '$question', '1/2', '$correct_submission');"
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c \
