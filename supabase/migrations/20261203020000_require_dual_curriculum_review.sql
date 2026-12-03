@@ -117,7 +117,9 @@ begin
 
   select count(*) into v_placeholder_count from public.lessons le
   where le.topic_id=p_topic_id and le.status='Draft'
-    and private.mb_is_translation_placeholder(le.sepedi_explanation);
+    and (private.mb_is_translation_placeholder(le.sepedi_explanation)
+      or private.mb_is_translation_placeholder(le.english_terms)
+      or private.mb_is_translation_placeholder(le.worked_example));
   if v_placeholder_count>0 then raise exception 'Sepedi lesson contains translation placeholder text'; end if;
 
   if exists (select 1 from public.lessons le where le.topic_id=p_topic_id and le.status='Draft'
