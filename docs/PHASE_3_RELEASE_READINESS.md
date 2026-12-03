@@ -131,3 +131,11 @@ The new learner-to-caregiver progress test is an automated component integration
 - These checks establish deployment readiness, SPA entry delivery and asset delivery only. They do not establish authenticated browser acceptance, a real hosted practice submission, caregiver progress recalculation, or screenshot-based visual acceptance.
 - PR #7 and PR #8 remain open, draft and unmerged. No production deployment or database mutation, curriculum publication, migration-ledger repair, or PR merge occurred.
 - Remaining release gates: authenticated practice-to-caregiver progress acceptance using approved test content; screenshot comparison against S2, S3, S10, S11, S12 and M1; qualified Sepedi and Mathematics/CAPS review; leaked-password protection resolution; final safeguarding/security sign-off; and controlled development migration-provenance reconciliation.
+
+
+## Authenticated learner browser acceptance — 2026-12-03
+
+- The owner completed a real browser login in the exact-head preview using an existing Grade 4 test learner and a caregiver-reset PIN. The learner dashboard rendered the learner greeting, Grade 4 Mathematics context, progress area and topic area. This verifies the hosted learner sign-in path through dashboard rendering.
+- The learner dashboard displayed: no lessons are available for this grade yet. This is expected while Grade 4 curriculum topics remain Draft; it is a content publication gate, not a learner-authentication failure.
+- No lesson/practice submission or caregiver progress update was verified in this browser session. Do not publish Draft content solely to force this acceptance test. Continue only after qualified Mathematics/CAPS and Sepedi review, followed by approval of a controlled test-content publication or a safe non-production test fixture.
+- CI retry [47023561215](https://github.com/Bao992/MathsBridge/actions/runs/47023561215) completed successfully on commit `da245f75c2472f503297068f4a24a449690ec94f`; both application and database migration/security jobs passed.
