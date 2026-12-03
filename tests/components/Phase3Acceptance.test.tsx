@@ -492,7 +492,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     fireEvent.click(within(lessonsSection as HTMLElement).getByRole("button", { name: /Fractions/ }));
     fireEvent.click(await screen.findByLabelText("1/2"));
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Correct. Well done!");
+    expect((await screen.findByRole("status")).textContent).toContain("Correct. Well done!");
     await waitFor(() => expect(screen.getByText("1 correct")).toBeTruthy());
     expect(attempts).toBe(1);
 
