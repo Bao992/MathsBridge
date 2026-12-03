@@ -6,6 +6,7 @@ import "./AccountPages.css";
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  useEffect(() => { document.title = `${title} | MathsBridge`; }, [title]);
   const [offline,setOffline]=useState(()=>typeof navigator!=="undefined"&&!navigator.onLine);
   useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
