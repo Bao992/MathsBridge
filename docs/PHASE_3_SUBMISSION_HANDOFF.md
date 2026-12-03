@@ -203,3 +203,8 @@ Outstanding owner/reviewer gates: authenticated browser walkthrough and visual/r
 - Exact tested Vercel Preview is READY: https://mathsbridge-f91ehaukp-bao-kekana-s-projects.vercel.app. Eight route smoke checks returned HTTP 200.
 - This does not replace authenticated browser, screen-reader, keyboard-only or visual/responsive acceptance.
 - PRs remain Draft/unmerged; no Production deployment or curriculum publication is authorised.
+
+
+### Initial document metadata fallback — 2026-12-03
+
+The static HTML shell now includes a descriptive default document title (`MathsBridge | Understand Mathematics`) and a short page description, rather than exposing only the generic brand title before React hydration. Route-specific titles continue to be set by the mounted screens. Exact-head CI and Preview verification are pending for this follow-up commit; this change does not establish browser or screen-reader acceptance.
