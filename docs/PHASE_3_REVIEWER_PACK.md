@@ -149,3 +149,14 @@ Do not publish any topic based only on this pack, automated tests, an AI review 
 All 14 `sepedi_explanation` fields in MathsBridge-Dev now contain preliminary AI-assisted Sepedi drafts. Every field includes an explicit statement that the text is an initial AI-assisted draft and has not been checked by a Sepedi specialist. This removes translation placeholders from the lesson-explanation field, but it does not satisfy independent Sepedi moderation. The current schema stores worked examples and practice question text/options/feedback in English fields; complete Sepedi assessment content would require a separate schema/UI scope.
 
 See [AI-assisted curriculum audit](PHASE_3_AI_ASSISTED_AUDIT.md) for the topic-by-topic review, question audit observations, provisional glossary, source limitations and remaining acceptance blockers. The exact 2027 ATP PDF page/week/hour reconciliation remains outstanding because the embedded public files and amended Grade 6/7 plans were not retrievable in this session.
+
+
+## Superseding bilingual coverage and AI review record — 2026-12-03
+
+The earlier note that worked examples, question stems/options/feedback and home-activity content were stored only in English is superseded by the later bilingual-content migrations. The current database contains Sepedi for 14 topic titles/descriptions, 14 lesson explanations/worked examples, 91 question stems/four-option arrays/explanations and 14 home-activity titles/materials/steps.
+
+The project owner delegated ChatGPT to conduct the available AI review. The review report and CAPS/ATP checklist are:
+- PHASE_3_AI_REVIEW_REPORT.md
+- CAPS_ATP_ALIGNMENT_CHECKLIST.md
+
+The AI review corrected clear Grade 4 shapes/division and Grade 7 integers/ratio terminology issues, but it is not professional Sepedi or Mathematics/CAPS certification. Grade 7 content gaps and exact 2027 ATP reconciliation remain open. No approval record has been created and no content is Published. The two independent qualified reviewer identities and content-fingerprint approvals remain required by the database publication gate.

@@ -320,3 +320,20 @@ No reviewer approval has been invented, no curriculum was published, and no prod
 The preliminary topic-by-topic audit and AI-assisted Sepedi explanation drafts are documented in [PHASE_3_AI_ASSISTED_AUDIT.md](PHASE_3_AI_ASSISTED_AUDIT.md). The audit covers all 14 topics and 91 question records, identifies scope/coverage cautions, and records a Grade 4 2-D-shapes scope correction. A new development migration populated all 14 Sepedi lesson-explanation fields; each translation is explicitly marked as an AI draft awaiting independent Sepedi review. The current schema does not separately store Sepedi versions of worked examples, question stems, options or feedback.
 
 The exact page-level 2027 ATP reconciliation remains incomplete. Public WCED pages list 2027 ATP files for Grades 4–7, but their embedded PDF contents were not retrievable in this session. SAOU reports later Circular S19 of 2026 amendments for Grades 6–8; the amended Grade 6/7 documents and circular remain unavailable through the public sources checked. Do not treat the prior 2026 ATP crosswalk as final 2027 alignment.
+
+
+## Superseding bilingual content and AI review status — 2026-12-03
+
+The record counts above remain correct, but the bilingual field scope has expanded. MathsBridge-Dev now has Sepedi for all 14 topic titles/descriptions, all 14 lesson explanations/worked examples, all 91 question stems/options/explanations and all 14 home-activity titles/materials/steps. A read-only structural check confirmed 91/91 four-option Sepedi arrays and 91/91 correct answers present among the English option arrays.
+
+A delegated AI editorial review corrected:
+- The Grade 4 quadrilateral mis-translation and Grade 4 heptagon scope overreach.
+- The ambiguous Grade 4 division decomposition phrase and dividend/divisor/quotient/remainder terminology.
+- Grade 7 positive/negative integer wording that described numbers as good and bad.
+- Inconsistent Grade 7 ratio/rate terminology using DBE-listed Sepedi terms.
+
+Corrections are recorded in migrations 20261203140758_ai_reviewed_sepedi_and_scope_corrections and 20261203140826_correct_ai_review_findings. See PHASE_3_AI_REVIEW_REPORT.md.
+
+The CAPS first-pass review identifies partial Grade 7 coverage in Integers, Ratio and proportion, Numeric/Geometric Patterns and Exponents. See CAPS_ATP_ALIGNMENT_CHECKLIST.md. Exact 2027 ATP PDFs and Circular S19 amendments have not been obtained for page-by-page reconciliation.
+
+The owner delegated ChatGPT to act as AI review lead. This is not professional qualification or independent human certification. No Mathematics/CAPS or Sepedi approval records have been created. All 14 topics, 14 lessons, 91 questions and 14 home activities remain Draft; zero are Published.

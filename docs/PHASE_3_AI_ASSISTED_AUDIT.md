@@ -121,3 +121,22 @@ No missing 2027 requirement has been guessed or fabricated. This workstream is t
 **Publication: prohibited; all content remains Draft.**
 
 The project can be demonstrated as an educational prototype with these limitations clearly disclosed. It must not be described as curriculum-certified or ready for unsupervised classroom deployment.
+
+
+## Superseding bilingual-schema and AI review update — 2026-12-03
+
+This addendum supersedes the earlier Scope limitation paragraph, which described only the Sepedi lesson-explanation field. Later migrations 20261203105623_add_bilingual_learner_content_contract and 20261203105817_return_sepedi_feedback_and_home_activity_content added Sepedi fields across the wider learner experience.
+
+The current MathsBridge-Dev database contains:
+- 14/14 topic titles and descriptions in Sepedi.
+- 14/14 lesson explanations and worked examples in Sepedi.
+- 91/91 practice question stems, four-option arrays and explanations in Sepedi.
+- 14/14 home-activity titles, materials and steps in Sepedi.
+
+A read-only check confirmed 91/91 Sepedi option arrays have four choices and 91/91 configured English correct answers appear in their option arrays. This is structural verification, not proof of translation quality.
+
+A delegated AI review corrected high-risk draft issues in Grade 4 shapes, Grade 4 division, Grade 7 integers and Grade 7 ratio/rate. Corrections are recorded in migrations 20261203140758_ai_reviewed_sepedi_and_scope_corrections and 20261203140826_correct_ai_review_findings.
+
+See PHASE_3_AI_REVIEW_REPORT.md for findings and CAPS_ATP_ALIGNMENT_CHECKLIST.md for the topic-by-topic CAPS gap analysis and 2027 source checklist.
+
+The owner delegated an AI review role to ChatGPT. This is not a claim of professional qualification or independent human certification. No reviewer approvals were recorded. All curriculum remains Draft and publication remains prohibited pending genuine qualified review and exact 2027 ATP reconciliation.
