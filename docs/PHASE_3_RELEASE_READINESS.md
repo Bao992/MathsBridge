@@ -148,3 +148,13 @@ The new learner-to-caregiver progress test is an automated component integration
 - Combined browser evidence: caregiver session visible; learner sign-in succeeds; learner dashboard renders; learner session survives refresh; caregiver dashboard continues to display the linked test learner. Real lesson access, practice submission, and caregiver progress updates after a real attempt remain unverified because there are no published Grade 4 lessons.
 - CI for the documentation commit containing the learner acceptance record passed on exact head `398a648a05b57b905daf79ca6680c67ec6f8cd8f`: run [47027319179](https://github.com/Bao992/MathsBridge/actions/runs/47027319179), with both application and database migration/security jobs successful.
 - PR #8 remains open and draft, stacked on PR #7. No PR merge, production deployment, curriculum publication, or production database mutation was performed.
+
+
+## Latest owner browser and CI acceptance — 2026-12-03
+
+- PR #8 head `4d5c5c290a32927d4668112d6f856b02c13bffab` passed GitHub Actions run [47030513056](https://github.com/Bao992/MathsBridge/actions/runs/47030513056): application checks and isolated database migration/security checks both succeeded.
+- The database verification includes a disposable synthetic published fixture and real database-function calls for one correct and one incorrect practice answer. It asserts learner and caregiver topic progress both return 2 attempts, 1 correct, 50% accuracy. The fixture is automatically removed after the test.
+- The owner verified hosted caregiver access, learner sign-in, learner dashboard rendering and refresh persistence, and caregiver visibility of the linked learner. Screenshots show the learner catalogue empty because Grade 4 topics remain Draft.
+- Do not interpret the CI database test as proof of the complete hosted UI practice flow. A real hosted practice attempt and subsequent caregiver UI refresh remain outstanding until reviewed test content is approved for a safe non-production environment.
+- Current owner-opened preview: https://mathsbridge-gtwdhf1rg-bao-kekana-s-projects.vercel.app
+- PR #7 and PR #8 remain open, draft and unmerged. This acceptance record does not authorise production deployment, publication of curriculum, production data changes, migration-history edits, or PR merge.
