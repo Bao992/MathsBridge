@@ -229,3 +229,13 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - The isolated database migration/security job also passed on this exact head.
 - PR #8 remains open and draft. No merge, production deployment, production data mutation, curriculum publication or migration-ledger repair was performed.
 - Remaining product/release gates are unchanged: reviewed test content for hosted lesson/practice acceptance, visual reference comparison, qualified Sepedi and Mathematics/CAPS review, final safeguarding/security sign-off and controlled migration-provenance reconciliation.
+
+
+## Development security and curriculum gate audit — 2026-12-03
+
+- Read-only inspection of active Supabase development project `dffcsmeewndzatxhfort` confirmed 14 topics, 14 lessons, 91 practice questions and 14 home activities; every record remains Draft. No curriculum status was changed.
+- Supabase security issue check reports leaked-password protection disabled (warning). This remains an open production-readiness item; it was not enabled or bypassed.
+- The only reported authenticated SECURITY DEFINER warning is `public.mb_accept_privacy_notice(text, boolean)`. It is an intentional browser-callable consent endpoint, constrained to the authenticated caregiver, exact notice version and guardian attestation; the security assertion suite checks its pinned empty search_path and private receipt protections. Do not revoke this endpoint without replacing its intended flow.
+- Supabase performance issue check returned no findings at warning severity.
+- The live development migration ledger still has duplicate logical seed entries: `seed_grade4_division_draft` at versions `20261203010936` and `20261203011900`, and `seed_grade4_patterns_draft` at `20261203011026` and `20261203011928`. This is recorded for controlled provenance reconciliation only; no ledger or migration file was altered.
+- This was a read-only audit. It does not close qualified content review, safeguarding sign-off, visual acceptance or hosted practice acceptance.
