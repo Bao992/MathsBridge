@@ -181,3 +181,16 @@ No Production deployment, hosted Auth change, curriculum publication, production
 - Remaining gates are unchanged: authenticated screenshot/responsive and keyboard/screen-reader acceptance; qualified Sepedi and Mathematics/CAPS review; hosted lesson/practice-to-caregiver-refresh acceptance using approved content; leaked-password-protection resolution and final safeguarding/security sign-off; product-owner language-preference/translation workflow decision; and controlled shared-development migration-provenance reconciliation.
 
 **Current decision:** automated engineering verification is green for this exact PR #8 head and its Preview is READY. Engineering handoff may be submitted with the remaining acceptance gates explicitly disclosed. **Production release is not approved.**
+
+
+## Exact-head CI completion and acceptance boundary — 2026-12-03 (293ac2f)
+
+The current PR #8 head `293ac2ff1a0b672c2c06f3c5993c270eacc51574` passed both required jobs in [GitHub Actions run 47058874725](https://github.com/Bao992/MathsBridge/actions/runs/47058874725). Application lint, TypeScript, unit tests and production build passed. Database/security checks passed clean migration replay, security assertions, Auth confirmation/recovery/secure email-change flows, concurrency tests, disposable published-fixture practice/caregiver-progress assertions and clean shutdown. This exact-head run includes the logout-dialog focus remediation and its keyboard-focus component test.
+
+The exact-head Vercel Preview is READY: https://mathsbridge-ri59lcrcr-bao-kekana-s-projects.vercel.app. Eight route smoke checks returned HTTP 200 and the SPA shell. Runtime log/error queries found no warning/error/fatal records in the selected 50-minute window and no runtime error clusters in 24 hours. These checks are bounded and do not prove authenticated browser behavior, visual parity, keyboard-only operation or screen-reader conformance.
+
+PR #7 remains open/Draft at `8046eaa24da9553bd7fb2a105f3bf808220d4ab8`; its application and database/security checks have passed. PR #8 remains open/Draft at `293ac2ff1a0b672c2c06f3c5993c270eacc51574`. No reviewer approvals have been submitted. No merge or Production deployment has occurred.
+
+Outstanding owner/reviewer gates: authenticated browser walkthrough and visual/responsive comparison against S2/S3/S10/S11/S12/M1; keyboard-only and screen-reader verification; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson/practice-to-caregiver-refresh journey using reviewed content; product-owner language preference/translation workflow decision; hosted server-side password policy verification and decision on unavailable leaked-password protection under the current Supabase Free plan; final safeguarding/security sign-off; and controlled shared-development migration-provenance reconciliation.
+
+**Handoff status:** automated engineering verification is green for the exact PR #8 head. Engineering handoff may proceed with the above limitations visible. **Production release is not approved.** Keep PRs Draft/unmerged and curriculum Draft. No production data, hosted Auth configuration, billing, migration ledger or curriculum publication was changed.
