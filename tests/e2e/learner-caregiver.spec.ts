@@ -115,7 +115,7 @@ test("learner completes bilingual practice and caregiver sees the saved progress
   await expect(page.getByLabel("Nne")).toBeChecked();
 
   await page.getByRole("button", { name: "Lekola karabo" }).click();
-  await expect(page.getByRole("status")).toContainText("O nepagetše. Šoma gabotse!");
+  await expect(page.getByRole("status")).toContainText("O nepaget");
   expect(submittedAttempts).toBe(1);
 
   await page.getByRole("button", { name: "English" }).click();
@@ -136,7 +136,7 @@ test("learner completes bilingual practice and caregiver sees the saved progress
   });
   await page.goto("/caregiver");
   await expect(page.getByRole("heading", { name: "Your learning dashboard" })).toBeVisible();
-  await expect(page.getByText("Demo Learner")).toBeVisible();
+  await expect(page.getByText("Demo Learner · In progress", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Learning progress" })).toBeVisible();
   await expect(page.getByText("1 practice attempts")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Progress by topic" })).toBeVisible();

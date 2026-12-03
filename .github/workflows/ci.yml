@@ -113,9 +113,6 @@ jobs:
       - name: Install application dependencies
         run: npm ci
 
-      - name: Install Playwright test runner
-        run: npm install --no-save --package-lock=false @playwright/test
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
@@ -138,9 +135,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Playwright types for project-wide TypeScript checking
-        run: npm install --no-save --package-lock=false @playwright/test
 
       - name: Dependency audit summary
         run: |

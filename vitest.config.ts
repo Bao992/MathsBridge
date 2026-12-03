@@ -6,5 +6,12 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
     setupFiles: ["./tests/setup.ts"],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/cypress/**",
+      "**/.{idea,git,cache,output,temp}/**",
+      "tests/e2e/**",
+    ],
   },
 });
