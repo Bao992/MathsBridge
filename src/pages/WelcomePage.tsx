@@ -94,7 +94,7 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
             <span>Sepedi &amp; English Companion</span>
           </span>
         </Link>
-        <span className="language-pill" aria-label="Sepedi and English">
+        <span className="language-pill">
           <WelcomeIcon name="language" /> Sepedi + English
         </span>
       </header>
