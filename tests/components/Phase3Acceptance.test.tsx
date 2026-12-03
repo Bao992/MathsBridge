@@ -503,7 +503,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     window.history.replaceState({}, "", "/caregiver");
     render(<App />);
     expect(await screen.findByText(/1 practice attempt/)).toBeTruthy();
-    expect(screen.getByText("100.0%")).toBeTruthy();
+    expect(screen.getAllByText("100.0%")).toHaveLength(2);
     const topicSection = screen.getByRole("heading", { name: "Progress by topic" }).closest("section");
     expect(topicSection).toBeTruthy();
     expect(within(topicSection as HTMLElement).getByText("1/1 correct")).toBeTruthy();
