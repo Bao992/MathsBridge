@@ -11,20 +11,25 @@ declare
   v_placeholder_rejected boolean := false;
   v_published boolean := false;
 begin
-  insert into public.topics(id,grade,title,description,topic_order,status)
-  values (v_topic,4,'Publication gate disposable fixture','CI-only synthetic fixture; never learner curriculum.',900001,'Draft');
+  insert into public.topics(id,grade,title,description,title_sepedi,description_sepedi,topic_order,status)
+  values (v_topic,4,'Publication gate disposable fixture','CI-only synthetic fixture; never learner curriculum.',
+    'Teko ya kgatišo','Teko ya CI fela; ga se kharikhulamo ya barutwana.',900001,'Draft');
 
-  insert into public.lessons(id,topic_id,sepedi_explanation,english_terms,worked_example,reviewer_note,
+  insert into public.lessons(id,topic_id,sepedi_explanation,english_terms,worked_example,worked_example_sepedi,reviewer_note,
     status,reviewed_by,reviewed_at,review_source)
   values (v_lesson,v_topic,'Sepedi translation pending qualified mathematics-language review.',
-    'fraction; numerator; denominator','One half is 1/2.','Disposable CI fixture only.',
+    'fraction; numerator; denominator','One half is 1/2.','Seripa-gare ke 1/2.','Disposable CI fixture only.',
     'Draft','Legacy generic reviewer',now(),'CI fixture');
 
-  insert into public.practice_questions(lesson_id,question_text,options,correct_option,explanation,status)
+  insert into public.practice_questions(lesson_id,question_text,options,correct_option,explanation,
+    question_text_sepedi,options_sepedi,explanation_sepedi,status)
   values
-    (v_lesson,'Fixture question 1','["A","B"]'::jsonb,'A','Fixture explanation.','Draft'),
-    (v_lesson,'Fixture question 2','["A","B"]'::jsonb,'A','Fixture explanation.','Draft'),
-    (v_lesson,'Fixture question 3','["A","B"]'::jsonb,'A','Fixture explanation.','Draft');
+    (v_lesson,'Fixture question 1','["A","B"]'::jsonb,'A','Fixture explanation.',
+      'Potšišo ya teko 1','["A","B"]'::jsonb,'Tlhaloso ya teko 1.','Draft'),
+    (v_lesson,'Fixture question 2','["A","B"]'::jsonb,'A','Fixture explanation.',
+      'Potšišo ya teko 2','["A","B"]'::jsonb,'Tlhaloso ya teko 2.','Draft'),
+    (v_lesson,'Fixture question 3','["A","B"]'::jsonb,'A','Fixture explanation.',
+      'Potšišo ya teko 3','["A","B"]'::jsonb,'Tlhaloso ya teko 3.','Draft');
 
   execute 'set local role service_role';
   begin
