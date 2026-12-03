@@ -224,3 +224,9 @@
   .account-page--auth .account-brand::before{width:36px;height:36px;flex-basis:36px}
   .account-page--auth .account-card{padding:23px 18px;border-radius:17px}
 }
+
+
+/* Learner language control: compact, keyboard-accessible and independent of practice state. */
+.language-switch { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.language-switch button[aria-pressed="true"] { border: 1px solid var(--color-accent-deep); background: var(--color-accent-soft); color: var(--color-accent-deep); font-weight: 700; }
+.language-switch button { min-height: 2.35rem; padding: 0.45rem 0.75rem; border-radius: 999px; }
