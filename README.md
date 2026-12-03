@@ -4,15 +4,15 @@ MathsBridge is a multilingual Mathematics learning platform for Grades 4–7, be
 
 ## Repository status
 
-The repository contains the approved responsive welcome experience, caregiver account screens, learner pairing and access screens, a learner topic/lesson/practice workspace, and an in-progress Supabase backend/security implementation.
+The repository contains the responsive welcome experience, caregiver account and settings screens, learner pairing and access screens, a learner topic/lesson/practice workspace, and the Supabase backend/security implementation.
 
-- Caregivers can register with email verification, log in, recover passwords, explicitly confirm adult/guardian eligibility and accept the current Privacy Notice, create learner profiles, generate one-time pairing details, view learner practice progress and home activities, reset learner PINs, and unlink learners.
+- Caregivers can register with email verification, log in, recover passwords, explicitly confirm adult/guardian eligibility and accept the current Privacy Notice, create learner profiles, generate one-time pairing details, view learner progress and home activities, reset learner PINs, and unlink learners.
 - Learners can pair a device or log in with a learner profile ID and PIN, browse published topics and lessons, submit practice answers, review topic progress, explore at-home activities, and send lesson feedback.
-- Supabase migrations define the learning, caregiver, learner-session, pairing, and access-control data model.
+- Supabase migrations define the learning, caregiver, learner-session, pairing, consent and access-control data model.
 - The `learner-api` Edge Function provides caregiver and learner operations through trusted server-side access.
-- Security remediation is being reviewed in the `security/remediation` branch and its draft pull request.
+- Phase 3 implementation and automated validation are tracked in [PR #8](https://github.com/Bao992/MathsBridge/pull/8), stacked on [PR #7](https://github.com/Bao992/MathsBridge/pull/7). Both remain subject to review and have not been merged.
 
-This is not yet a production-ready release. The caregiver signup → explicit Privacy Notice acceptance → learner creation → pairing → learner sign-in journey has not passed end-to-end verification. The frontend screens and database enforcement contract are implemented, but local Supabase Auth previously returned HTTP 504 during signup testing. Signup metadata is not treated as proof of consent. Starter curriculum content is intentionally Draft and is not visible in the learner catalogue until reviewed and published by qualified Sepedi and Mathematics/CAPS reviewers. The vulnerable transitive `cross-spawn` dependency has been pinned to patched 7.1.0; the CI dependency audit reports zero vulnerabilities.
+The caregiver sign-in → privacy acceptance → learner creation → pairing → learner PIN sign-in lifecycle has been manually verified in the hosted development preview, including learner session persistence and caregiver PIN reset/session revocation. Automated application and clean-database migration/security CI also passes on the current PR head. This is not yet a production-ready release: actual practice submission and progress reporting still need verification using reviewed, published test content; responsive screenshot comparisons and final security/safeguarding review remain outstanding. Starter curriculum content is intentionally Draft and is not visible in the learner catalogue until qualified Sepedi and Mathematics/CAPS reviewers approve it. Signup metadata is not treated as proof of consent. The transitive `cross-spawn` dependency is pinned to patched 7.1.0; the CI dependency audit reports zero vulnerabilities.
 
 ## Local setup
 
