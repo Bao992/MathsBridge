@@ -116,6 +116,11 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
           Sepedi explanations, English Mathematics terms, worked examples and practice.
         </p>
 
+        <aside className="prototype-status" role="note" aria-label="Prototype review status">
+          <strong>Educational prototype — content review in progress</strong>
+          <span>Curriculum explanations include AI-assisted Sepedi drafts. They have not yet received independent Mathematics/CAPS and Sepedi moderation. Learning content remains unpublished; do not use this prototype as an independently approved classroom resource.</span>
+        </aside>
+
         <ul className="welcome-badges" aria-label="Learning details">
           <li><WelcomeIcon name="grades" /> Grades 4–7</li>
           <li><WelcomeIcon name="math" /> Mathematics</li>
