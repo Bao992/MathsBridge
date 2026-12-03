@@ -325,3 +325,15 @@ This is a source change and test addition, not yet a verified acceptance result.
 **Still required before acceptance:** authenticated browser walkthrough; keyboard-only and screen-reader verification; visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson/practice-to-caregiver-refresh journey with approved content; product-owner decision on persisted language preference/translation workflow; and final safeguarding/security sign-off. Leaked-password protection remains unavailable on the current Supabase Free plan; hosted server-side password policy still requires verification and owner decision. Duplicate logical migration-history entries still require controlled provenance reconciliation.
 
 **Release decision:** automated CI is green for the exact PR #8 head; this does not constitute user acceptance or production approval. Keep PRs Draft/unmerged and curriculum Draft. No production release is authorised.
+
+
+## Latest page-title accessibility improvement — 2026-12-03
+
+- Welcome and account routes now set descriptive document titles rather than leaving the same generic `MathsBridge` title on every route.
+- Added component assertions for the welcome-page title and caregiver signup title.
+- Exact tested PR #8 code head: `d834acd49bba32453cccb1dce557797ca8e4cfb6`.
+- Exact-head GitHub Actions run [47059952050](https://github.com/Bao992/MathsBridge/actions/runs/47059952050) completed successfully. Both application and database/security jobs passed.
+- Exact tested Vercel Preview deployment `dpl_GuGBsk2TTm35CqqYyj5p8UZkRkEV` is READY: https://mathsbridge-f91ehaukp-bao-kekana-s-projects.vercel.app. Read-only HTTP smoke checks returned 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`.
+- These checks confirm build/CI and SPA route availability, not authenticated browser behavior, page-title announcement in a screen reader, visual parity or full accessibility conformance.
+
+No production deployment, merge, hosted Auth change, curriculum publication, production data mutation, billing change or migration-ledger repair occurred. PR #7 and PR #8 remain open, Draft and unmerged.
