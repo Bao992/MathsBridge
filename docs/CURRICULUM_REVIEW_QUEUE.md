@@ -234,3 +234,18 @@ Other QA notes:
 ### Approval integrity control
 
 The dual-review migration also stores a SHA-256 fingerprint of the topic metadata, lesson fields, all linked practice question text/options/answer keys/explanations, and topic home-activity content at the time of approval. The publication RPC compares both reviewer fingerprints with the current content. Any edit after either review invalidates the approval until both review records are refreshed against the revised content. The disposable CI test now includes an edit-after-approval rejection case. This prevents an approved lesson from being silently changed and then published under stale approvals.
+
+
+## Hosted MathsBridge-Dev publication-gate verification — 2026-12-03
+
+This section supersedes earlier statements in this document that the dual-review migration had not yet been applied to the hosted development database.
+
+- Applied migration `20261203101042_require_dual_curriculum_review` to the active `MathsBridge-Dev` project only. The migration is recorded in the hosted migration history.
+- Confirmed `private.lesson_review_approvals` exists with RLS enabled and no browser-role table privileges. `service_role` has the required SELECT, INSERT, UPDATE and DELETE privileges.
+- Confirmed `anon` and `authenticated` cannot execute `public.mb_publish_topic(uuid)`; `service_role` can. The content-fingerprint helper is also service-role-only. The publication function retains SECURITY DEFINER with an empty search path.
+- Executed the disposable publication-gate behavioural test against MathsBridge-Dev inside a transaction that was rolled back. The test rejected: no approvals, only one discipline approval, the same reviewer approving both disciplines, approvals made stale by a content edit, and translation-placeholder content. It then successfully published a synthetic fixture only after two distinct reviewer identities had approved the current content and the placeholder was replaced.
+- Separately executed runtime role checks: both `anon` and `authenticated` were denied publication-function execution and approval-table reads.
+- Executed the complete `supabase/tests/security_assertions.sql` assertion script against MathsBridge-Dev; it completed without an assertion error.
+- Post-test read-only audit confirmed zero disposable fixture topics and zero approval records remain. The live curriculum is unchanged: 14 Draft topics, 14 Draft lessons, 91 Draft questions, 14 Draft home activities and zero Published topics.
+
+**Disposition:** the hosted dual-review gate and its rejection/acceptance paths are verified on MathsBridge-Dev. The behavioural approval records were synthetic and rolled back; no real reviewer approval has been recorded, and no curriculum was published. The separate draft content-gap migration `20261203021000_close_curriculum_review_gaps.sql` is not present in the hosted migration history and remains a separate pending deployment decision.
