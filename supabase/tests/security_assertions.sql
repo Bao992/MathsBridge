@@ -280,3 +280,39 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Dual curriculum approval records are private and publication remains trusted-only.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='private' AND c.relname='lesson_review_approvals' AND c.relrowsecurity
+  ) THEN
+    RAISE EXCEPTION 'Lesson review approvals must remain RLS-enabled in the private schema';
+  END IF;
+
+  IF has_table_privilege('anon','private.lesson_review_approvals','SELECT')
+    OR has_table_privilege('authenticated','private.lesson_review_approvals','SELECT')
+    OR has_table_privilege('anon','private.lesson_review_approvals','INSERT')
+    OR has_table_privilege('authenticated','private.lesson_review_approvals','INSERT') THEN
+    RAISE EXCEPTION 'Browser role can read or write private curriculum review approvals';
+  END IF;
+
+  IF NOT has_table_privilege('service_role','private.lesson_review_approvals','INSERT')
+    OR NOT has_table_privilege('service_role','private.lesson_review_approvals','SELECT') THEN
+    RAISE EXCEPTION 'Trusted service role cannot record and verify curriculum review approvals';
+  END IF;
+
+  IF has_function_privilege('anon','private.mb_is_translation_placeholder(text)','EXECUTE')
+    OR has_function_privilege('authenticated','private.mb_is_translation_placeholder(text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Browser role can execute internal translation placeholder helper';
+  END IF;
+
+  IF NOT has_function_privilege('service_role','public.mb_publish_topic(uuid)','EXECUTE')
+    OR has_function_privilege('anon','public.mb_publish_topic(uuid)','EXECUTE')
+    OR has_function_privilege('authenticated','public.mb_publish_topic(uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Publication gate must remain service-role-only';
+  END IF;
+END;
+$$;
