@@ -153,6 +153,29 @@
   line-height: 1.55;
 }
 
+.prototype-status {
+  display: flex;
+  width: 100%;
+  max-width: 760px;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-surface-panel);
+  color: var(--color-text);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.prototype-status strong {
+  font-size: var(--font-size-body);
+}
+
+.prototype-status span {
+  font-size: var(--font-size-small);
+}
+
 .welcome-badges {
   display: flex;
   flex-wrap: wrap;
