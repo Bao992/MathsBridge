@@ -133,10 +133,13 @@ type CaregiverLearnerRow = {
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin');
-  if (origin && !isAllowedOrigin(origin)) return reject('Origin not allowed', 403, origin);
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeadersFor(origin) });
   const respond = (status: number, body: unknown) => json(status, body, origin);
   const reject = (message = 'Request could not be completed', status = 400) => fail(message, status, origin);
+  // Reject untrusted browser origins before processing any request. Keep the
+  // rejection helper initialized before this guard so disallowed origins get
+  // a deliberate 403 rather than a runtime ReferenceError.
+  if (origin && !isAllowedOrigin(origin)) return reject('Origin not allowed', 403);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeadersFor(origin) });
   if (req.method !== 'POST') return reject('Method not allowed', 405);
   let parsed: unknown;
   try {
