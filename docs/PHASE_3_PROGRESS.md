@@ -273,3 +273,27 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - Automated engineering verification is green. This does not resolve hosted leaked-password protection, which remains disabled on the current Supabase Free plan. Local config/client validation does not establish hosted server-side enforcement.
 - Remaining gates: authenticated visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; hosted lesson/practice-to-caregiver-refresh acceptance using reviewed content; language-preference/translation-workflow decision; safeguarding/security sign-off; and controlled shared-development migration-provenance reconciliation.
 - PR #7 and PR #8 remain open, Draft and unmerged. No Production deployment, curriculum publication, production-data mutation, hosted Auth configuration/plan change, or migration-ledger repair has occurred.
+
+
+## Phase 3 independent-work completion update — 2026-12-03
+
+The owner authorised all Phase 3 tasks that do not require their personal participation or external human qualifications, including applying the remaining content-gap migration to MathsBridge-Dev only.
+
+- Applied `20261203021000_close_curriculum_review_gaps.sql` to MathsBridge-Dev only. Hosted migration history records `20261203102114_close_curriculum_review_gaps`.
+- Grade 5 fractions worked examples now include comparing unlike denominators with equivalent fractions and same-denominator mixed-number addition/subtraction.
+- Grade 4 quadrilateral question now explicitly describes a closed shape.
+- Verified both updates on the hosted Dev database. All content remains Draft; zero topics Published; zero real reviewer approvals; no production changes.
+- Ran read-only structural checks: 91/91 questions have four options, correct answer present in options, non-empty question and explanation; 14/14 lessons have worked examples and English terms; 14/14 home activities have title, materials and steps.
+- Created `docs/PHASE_3_REVIEWER_PACK.md` with the topic inventory, independent-review requirements, discipline-specific checklists, per-topic sign-off templates, source references and release safeguards.
+- Updated `docs/CURRICULUM_REVIEW_QUEUE.md` with deployment evidence, structural QA, current 2027 source findings and remaining external dependencies.
+
+### What remains blocked by external people or source access
+
+1. The exact Circular S19 of 2026 and amended Grade 6/7 2027 ATP files were not available through the public DBE circular index during this session. SAOU reports the amendments and lists member-only access to amended plans. The 2027 ATP listings for Grades 4–7 are known, but their exact page/week/hour/assessment contents were not extractable for full reconciliation here.
+2. Qualified Mathematics/CAPS reviewer must independently moderate all 14 lessons, worked examples, 91 questions, answer keys, distractors, explanations, home activities and 2027 scope.
+3. Qualified Sepedi reviewer must complete/review all 14 lesson Sepedi fields and approve the final conceptual equivalence and terminology.
+4. Genuine approvals must be recorded by two different reviewers per lesson, tied to the exact final content fingerprint.
+
+The remaining items are not software tasks that can be truthfully completed by an AI agent. No reviewer identities or approvals were fabricated, and no content was published.
+
+**Current Phase 3 status:** the Dev technical publication gate and content-gap migration are deployed and verified; the automated structural QA and reviewer handoff are prepared. Phase 3 curriculum readiness remains blocked by the authoritative 2027 source files and independent qualified human moderation. Production release remains unapproved.
