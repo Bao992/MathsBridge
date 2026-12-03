@@ -255,3 +255,18 @@ A fresh read-only inspection of the active `MathsBridge-Dev` Supabase project (`
 All checks above were read-only. No Auth setting, grants, RLS policy, table, migration ledger, curriculum record, or production resource was changed.
 
 **Updated security assessment:** the private-table RLS advisor warning is not evidence of current browser-role table access under the inspected ACL/schema configuration. Leaked-password protection remains disabled and is a confirmed outstanding security item. Migration provenance remains unresolved. Production release remains **not ready**.
+
+
+## Supabase Free-plan password-hardening limitation — 2026-12-03
+
+A read-only check of the Supabase organisation confirms that `Bao992's Org` is on the **Free** plan and the active `MathsBridge-Dev` project is healthy. Supabase documents leaked-password protection as a Pro-plan-and-above feature. This explains why the dashboard control cannot be retained on this organisation's current plan; repeated attempts to toggle it are not a useful remediation.
+
+Actions and boundaries:
+- Do not keep retrying the leaked-password toggle while the organisation remains on Free.
+- No plan upgrade, billing change, or Auth configuration change was made.
+- Do not claim breached-password screening is enabled. Keep this as an explicit release limitation and obtain a plan/mitigation decision before production approval.
+- A client-side password-length check alone is not a substitute for server-side Auth enforcement because it can be bypassed. Do not represent it as a security fix.
+- Before production, verify the project's effective server-side minimum password length and supported password requirements through the supported Supabase Auth configuration path, test signup/password-change enforcement, and document the resulting policy. Any change to the shared Auth configuration requires explicit owner approval.
+- Until the above is verified and the leaked-password protection limitation is formally accepted or removed by an approved plan change, final safeguarding/security sign-off remains open.
+
+This update records the verified plan limitation only. It changes no Auth settings, database objects, user accounts, migration history, curriculum, or production resources.
