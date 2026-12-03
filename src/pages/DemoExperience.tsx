@@ -26,21 +26,20 @@ export function DemoExperiencePage() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [feedback, setFeedback] = useState("");
   const currentQuestion = demoTopic.questions[questionIndex];
   const accuracy = useMemo(() => attempts.length ? Math.round(attempts.filter(a => a.correct).length / attempts.length * 100) : 0, [attempts]);
   function submitAnswer() {
     if (!selectedAnswer || attempts.some(a => a.question === currentQuestion.id)) return;
     setAttempts(current => [...current, { question: currentQuestion.id, selected: selectedAnswer, correct: selectedAnswer === currentQuestion.answer }]);
-    setFeedback(selectedAnswer === currentQuestion.answer ? "Correct! O šomile gabotse." : currentQuestion.explanation);
+    
   }
   function nextQuestion() {
     setQuestionIndex(index => Math.min(index + 1, demoTopic.questions.length - 1));
     setSelectedAnswer("");
-    setFeedback("");
+    
   }
   function resetDemo() {
-    setSelectedTopic(false); setShowLesson(false); setQuestionIndex(0); setSelectedAnswer(""); setAttempts([]); setFeedback("");
+    setSelectedTopic(false); setShowLesson(false); setQuestionIndex(0); setSelectedAnswer(""); setAttempts([]); 
     setView("learner");
   }
   return <main className="demo-page">
@@ -74,10 +73,9 @@ export function DemoExperiencePage() {
         <h2>Practice • Itlwaetše</h2>
         {demoTopic.questions.map((question, index) => <div key={question.id} className="demo-question">
           <p>Question {index + 1} of {demoTopic.questions.length}</p><h3>{question.prompt}</h3>
-          {question.options.map(option => <label className="demo-option" key={option}><input type="radio" name={question.id} value={option} checked={questionIndex === index && selectedAnswer === option} disabled={attempts.some(a => a.question === question.id)} onChange={() => { setQuestionIndex(index); setSelectedAnswer(option); setFeedback(""); }} />{option}</label>)}
+          {question.options.map(option => <label className="demo-option" key={option}><input type="radio" name={question.id} value={option} checked={questionIndex === index && selectedAnswer === option} disabled={attempts.some(a => a.question === question.id)} onChange={() => { setQuestionIndex(index); setSelectedAnswer(option);  }} />{option}</label>)}
           {questionIndex === index && !attempts.some(a => a.question === question.id) && <button className="demo-primary" disabled={!selectedAnswer} onClick={submitAnswer}>Check answer</button>}
           {attempts.find(a => a.question === question.id) && <p className="demo-result" role="status">{attempts.find(a => a.question === question.id)?.correct ? "Correct!" : question.explanation}</p>}
-          {questionIndex === index && feedback && <p className="demo-result" role="status">{feedback}</p>}
           {index === questionIndex && index < demoTopic.questions.length - 1 && attempts.some(a => a.question === question.id) && <button className="demo-primary" onClick={nextQuestion}>Next question</button>}
         </div>)}
       </section>}
