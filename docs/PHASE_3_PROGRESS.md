@@ -327,3 +327,15 @@ The remaining items are not software tasks that can be truthfully completed by a
 **Important remaining limitation:** the new Sepedi fields have been added to the schema and API, but the current hosted inventory shows 0/91 translated question stems, 0/91 translated option sets, 0/91 translated feedback explanations, 0/14 translated worked examples, and 0/14 translated home activities. The interface safely falls back to English for fields not yet translated. This work therefore does not yet satisfy full bilingual content coverage and Phase 3 must not be marked complete.
 
 All content remains Draft; no approvals or publication were created. Exact 2027 ATP reconciliation and independent Mathematics/CAPS and Sepedi review remain separate release gates.
+
+
+## Verification checkpoint — 2026-12-03
+
+- Latest branch head: `613ff9150802c6b8c43adf5a3b3725e5cf32cc1c`.
+- Application CI on this exact head passed lint, TypeScript type-check, unit tests and production build.
+- Database/security CI is still running its isolated Supabase startup and clean migration replay.
+- The bilingual fingerprint-change and incomplete-Sepedi publication-block behavior were also tested directly against MathsBridge-Dev inside a rollback transaction; both assertions passed.
+- Vercel could not create a deployment for this head because the team hit its daily API deployment limit (retry after 24 hours). Existing preview deployment is stale and is not final preview verification.
+- Bilingual schema, trusted API and learner language switching are implemented. Canonical option values remain the scoring identifiers; answer result feedback changes language without losing the attempt.
+- **Curriculum content remains incomplete:** current hosted counts are 0/91 Sepedi question stems, 0/91 Sepedi option sets, 0/91 Sepedi feedback explanations, 0/14 Sepedi worked examples, and 0/14 Sepedi home activities. All content remains Draft.
+- Phase 3 is not closed. Do not move to final acceptance or Phase 4 until translation content is populated, CI database replay is green, and a current preview can be deployed and checked.
