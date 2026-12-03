@@ -62,3 +62,14 @@ For each topic, a qualified Mathematics teacher / CAPS reviewer and a qualified 
 - Confirm that topic-level learning analytics are meaningful with the available question coverage and are not presented as high-confidence mastery estimates from very few attempts.
 
 **Current decision:** content is not ready for learner-facing publication. This file is a reviewer handoff queue, not a sign-off.
+
+
+## ATP source and school-year baseline check — 2026-12-03
+
+The intended school year must be confirmed before any curriculum approval. The draft migration reviewer notes predominantly cite 2026 ATPs; they must not be treated as evidence of 2027 alignment.
+
+- The DBE's official **2026 Grade 5 Mathematics ATP** confirms Whole Numbers: Division in Term 2 (Weeks 1–3, 12 hours) and Length plus Perimeter, Area and Volume in Term 3 (Length, Week 6; Perimeter/Area/Volume, Weeks 7–8). The Grade 5 Measurement draft's Term 3 placement is consistent with that plan. Its content still needs teacher review. Source: [DBE 2026 Grade 5 Mathematics ATP](https://www.education.gov.za/Portals/0/Documents/Recovery%20plan%20page/2026%20ATPs/2026_ATP_Mathematics_Grade%205.pdf?ver=2026-01-20-202040-100), pp. 3–7.
+- The Western Cape Education Department ePortal lists **2027 Mathematics ATPs for Grades 6 and 7**, both revised 17 November 2026. This means the Grade 6 and Grade 7 drafts should be checked against the 2027 plans if MathsBridge is intended for the 2027 school year, not approved solely from their 2026 reviewer notes. Sources: [2027 Grade 6 Mathematics ATP listing](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6) and [2027 Grade 7 Mathematics ATP listing](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7).
+- Before sign-off, retrieve the applicable 2027 ATPs for all target grades, record the exact document versions/pages, and reconcile topic selection, sequencing, hours, scope and assessment expectations. Where a 2027 plan is not yet available or accessible, record that limitation and have the curriculum owner decide the applicable baseline.
+
+**Review finding:** no curriculum record was changed or published during this source check. The 14 topics, 14 lessons, 91 questions and 14 home activities remain Draft. This source check narrows one factual question about the Grade 5 2026 placement; it does not constitute CAPS/ATP or teacher approval.
