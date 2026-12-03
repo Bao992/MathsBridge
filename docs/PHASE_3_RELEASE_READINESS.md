@@ -387,3 +387,26 @@ The axe audit is an automated DOM-level check only; it does not replace screen-r
 - Exact-head Vercel Preview is READY: https://mathsbridge-er11lz3cp-bao-kekana-s-projects.vercel.app (deployment `dpl_78fBc3B51NUWY27dXFNbudSPrsK6`).
 
 **Boundary:** axe is automated DOM-level evidence only. It does not replace manual keyboard-only testing, screen-reader testing, contrast review, authenticated learner/caregiver workflows, approved-design sign-off, or human accessibility approval. The outstanding release gates in this document remain open; this does not authorize merge or Production release.
+
+
+## Latest exact-head browser and CI verification — 2026-12-03
+
+- Documented branch head before this documentation refresh: `589dee533eb41e244433a29c2139e69d969076fe`.
+- [GitHub Actions run 47064567275](https://github.com/Bao992/MathsBridge/actions/runs/47064567275) passed both required jobs: application verification and isolated database migration/security verification.
+- The exact-head Vercel Preview is READY: https://mathsbridge-ugvnvxboq-bao-kekana-s-projects.vercel.app (Preview only).
+- Chromium route audit: all eight public SPA routes returned HTTP 200, rendered a main landmark and primary H1, and axe-core 4.10.3 reported zero violations and zero incomplete checks on each route.
+- Responsive matrix: eight routes × five widths (320, 375, 768, 1024, 1280 CSS px) = 40/40 passed without horizontal overflow.
+- Tab-navigation smoke check on welcome, signup, login, recovery, reset-password and learner-access routes found no hidden focus targets. This does not establish complete keyboard-only acceptance, focus visibility in every state, screen-reader compatibility, or authenticated dialog/workflow behavior.
+- PR #7 and PR #8 remain open, Draft and unmerged. No Production deployment or curriculum publication is authorised.
+
+### Still open — do not mark accepted
+
+1. Authenticated caregiver and learner workflow, including lesson → practice submission → caregiver progress refresh with reviewed test content. The database CI fixture is synthetic and does not replace hosted browser acceptance.
+2. Full keyboard-only and screen-reader testing, including authenticated logout-dialog behavior.
+3. Human visual/design comparison and approval against S2, S3, S10, S11, S12 and M1.
+4. Qualified Sepedi-language and Mathematics/CAPS review; all curriculum remains Draft.
+5. Safeguarding/security sign-off. Hosted leaked-password protection remains unavailable on the current Supabase Free plan; effective hosted server-side password policy remains to be verified or explicitly accepted by the product owner.
+6. Product-owner decision on persisted language preference/translation workflow.
+7. Controlled, auditable reconciliation of duplicate logical migration-history entries. Do not edit the shared migration ledger ad hoc.
+
+**Release decision remains: not ready for Production.** These automated checks do not close the human, authenticated, content, safeguarding or governance gates above.
