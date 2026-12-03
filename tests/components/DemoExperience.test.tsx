@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { BrowserRouter } from "../../src/app/Router";
+import { DemoExperiencePage } from "../../src/pages/DemoExperience";
+
+describe("isolated learner demonstration", () => {
+  it("completes topic, lesson, practice and caregiver progress without backend access", () => {
+    render(<BrowserRouter><DemoExperiencePage /></BrowserRouter>);
+
+    expect(screen.getByText(/DEMONSTRATION MODE — SYNTHETIC CONTENT/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Division/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Sharing equally/ }));
+    expect(screen.getByText(/12 ÷ 3 = 4/)).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("4"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByText("Correct! O šomile gabotse.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByLabelText("3"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Caregiver view" }));
+    expect(screen.getByRole("heading", { name: "Thabo’s learning progress" })).toBeTruthy();
+    expect(screen.getByText("2", { selector: ".demo-progress-summary strong" })).toBeTruthy();
+    expect(screen.getByText("100%", { selector: ".demo-progress-summary strong" })).toBeTruthy();
+    expect(screen.getByText("2 of 2 correct · 100% accuracy")).toBeTruthy();
+  });
+
+  it("keeps the demonstration state in memory and can reset it", () => {
+    render(<BrowserRouter><DemoExperiencePage /></BrowserRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Division/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Sharing equally/ }));
+    fireEvent.click(screen.getByLabelText("4"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset demonstration" }));
+    expect(screen.getByText("0", { selector: ".demo-progress-summary strong" })).toBeTruthy();
+  });
+});
