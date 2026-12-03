@@ -8,20 +8,20 @@
 
 | Grade | Topic | Lessons | Practice questions | Home activities | Sepedi status |
 |---|---|---:|---:|---:|---|
-| 4 | Fractions | 1 | 8 | 1 | Initial draft exists; explicitly marked for qualified Sepedi review |
-| 4 | 2D shapes | 1 | 5 | 1 | Translation placeholder |
-| 4 | Whole Numbers: Division | 1 | 7 | 1 | Translation placeholder |
-| 4 | Geometric Patterns | 1 | 5 | 1 | Translation placeholder |
-| 4 | Numeric Patterns | 1 | 5 | 1 | Translation placeholder |
-| 5 | Fractions and equivalent fractions | 1 | 6 | 1 | Translation placeholder |
-| 5 | Measurement | 1 | 7 | 1 | Translation placeholder |
-| 6 | Decimals | 1 | 6 | 1 | Translation placeholder |
-| 6 | Geometry | 1 | 7 | 1 | Translation placeholder |
-| 7 | Integers | 1 | 7 | 1 | Translation placeholder |
-| 7 | Ratio and proportion | 1 | 7 | 1 | Translation placeholder |
-| 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | Translation placeholder |
-| 7 | Functions and Relationships | 1 | 7 | 1 | Translation placeholder |
-| 7 | Exponents | 1 | 7 | 1 | Translation placeholder |
+| 4 | Fractions | 1 | 8 | 1 | AI-assisted draft; independent review required |
+| 4 | 2D shapes | 1 | 5 | 1 | AI-assisted draft; independent review required |
+| 4 | Whole Numbers: Division | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 4 | Geometric Patterns | 1 | 5 | 1 | AI-assisted draft; independent review required |
+| 4 | Numeric Patterns | 1 | 5 | 1 | AI-assisted draft; independent review required |
+| 5 | Fractions and equivalent fractions | 1 | 6 | 1 | AI-assisted draft; independent review required |
+| 5 | Measurement | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 6 | Decimals | 1 | 6 | 1 | AI-assisted draft; independent review required |
+| 6 | Geometry | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 7 | Integers | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 7 | Ratio and proportion | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 7 | Functions and Relationships | 1 | 7 | 1 | AI-assisted draft; independent review required |
+| 7 | Exponents | 1 | 7 | 1 | AI-assisted draft; independent review required |
 
 ## Totals
 
@@ -33,7 +33,7 @@
 | 7 | 5 | 5 | 35 | 5 |
 | **Total** | **14** | **14** | **91** | **14** |
 
-The database contains 14 draft topics, 14 draft lessons, 91 draft questions and 14 draft home activities. Fourteen of fourteen lesson Sepedi fields are currently either explicit translation placeholders or an initial translation explicitly marked as unreviewed. There is no qualified Sepedi approval recorded in this inventory.
+The database contains 14 draft topics, 14 draft lessons, 91 draft questions and 14 draft home activities. All 14 of 14 lesson Sepedi explanation fields now contain AI-assisted draft translations with an explicit unreviewed marker. There is no qualified Sepedi approval recorded.
 
 ## Required review sequence
 
@@ -48,10 +48,10 @@ For each topic, a qualified Mathematics teacher / CAPS reviewer and a qualified 
 
 ## Publication guardrails
 
-- Do not present the current Sepedi placeholders as completed translations.
+- Do not present AI-assisted Sepedi drafts as independently validated translations.
 - Do not publish any topic, lesson, question or home activity solely because CI fixtures pass.
 - Do not use the synthetic CI acceptance fixture as curriculum.
-- Do not update live development curriculum records or publish content as part of this review inventory task.
+- The AI-assisted Sepedi draft migration has been applied to MathsBridge-Dev only; all content remains Draft and no publication was performed.
 - Only a separately approved, reviewed release process may move content from Draft to Published.
 
 ## Known review risks to resolve
@@ -313,3 +313,10 @@ Created [`docs/PHASE_3_REVIEWER_PACK.md`](PHASE_3_REVIEWER_PACK.md) with:
 **Still requires external human input:** authoritative copies of Circular S19 and the amended Grade 6/7 ATPs (or authenticated access to them); direct page-by-page 2027 mapping for all 14 topics; qualified independent Mathematics/CAPS moderation; qualified Sepedi translation/moderation; and genuine dual-review approvals recorded against the final content fingerprints.
 
 No reviewer approval has been invented, no curriculum was published, and no production change was made.
+
+
+## AI-assisted audit and translation update — 2026-12-03
+
+The preliminary topic-by-topic audit and AI-assisted Sepedi explanation drafts are documented in [PHASE_3_AI_ASSISTED_AUDIT.md](PHASE_3_AI_ASSISTED_AUDIT.md). The audit covers all 14 topics and 91 question records, identifies scope/coverage cautions, and records a Grade 4 2-D-shapes scope correction. A new development migration populated all 14 Sepedi lesson-explanation fields; each translation is explicitly marked as an AI draft awaiting independent Sepedi review. The current schema does not separately store Sepedi versions of worked examples, question stems, options or feedback.
+
+The exact page-level 2027 ATP reconciliation remains incomplete. Public WCED pages list 2027 ATP files for Grades 4–7, but their embedded PDF contents were not retrievable in this session. SAOU reports later Circular S19 of 2026 amendments for Grades 6–8; the amended Grade 6/7 documents and circular remain unavailable through the public sources checked. Do not treat the prior 2026 ATP crosswalk as final 2027 alignment.
