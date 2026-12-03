@@ -88,3 +88,13 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 - [PR #7](https://github.com/Bao992/MathsBridge/pull/7)
 - [PR #8](https://github.com/Bao992/MathsBridge/pull/8)
 - [Latest completed application and database CI](https://github.com/Bao992/MathsBridge/actions/runs/47034071613)
+
+
+## Latest verification refresh — 2026-12-03
+
+- Current PR #8 head: `681e42c6a2ce78607dd66d12412ac918a87fb26a`.
+- [GitHub Actions run 47036019807](https://github.com/Bao992/MathsBridge/actions/runs/47036019807) completed successfully on this exact commit. Both **Verify application** and **Verify database migrations and security** passed.
+- Vercel preview deployment for the same commit is READY: https://mathsbridge-a823298cc-bao-kekana-s-projects.vercel.app (deployment `dpl_EZ7whMqQcaqowbZjUXneoWvo8R5U`). This is a Preview deployment, not Production.
+- A source-level responsive/accessibility inspection is recorded in `docs/PHASE_3_RELEASE_READINESS.md`. It confirms responsive CSS patterns, focus-visible rules and reduced-motion support, but does not establish screenshot parity or assistive-technology acceptance.
+- Authenticated visual comparison against S2, S3, S10, S11, S12 and M1 remains outstanding. A full browser accessibility audit and hosted lesson → practice → caregiver-refresh journey also remain outstanding.
+- PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production data mutation or migration-ledger repair was performed.
