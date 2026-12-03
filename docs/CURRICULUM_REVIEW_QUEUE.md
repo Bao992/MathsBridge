@@ -120,8 +120,8 @@ This section records a read-only verification of the active MathsBridge-Dev proj
 - The route does not import the Supabase client, call the learner API, persist records, or modify curriculum status.
 - The UI explicitly labels the content as synthetic and unreviewed, and says it does not sign in, call Supabase, save learner records or publish curriculum.
 - `tests/components/DemoExperience.test.tsx` covers topic → lesson → correct answer → caregiver progress, incorrect answer → caregiver progress, and in-memory reset.
-- CI on exact branch head `de7e405b88917cf7796ccccd2284f360f77bb99d` passed both application and isolated database/security jobs in [run 47076699050](https://github.com/Bao992/MathsBridge/actions/runs/47076699050). The application job ran lint, type-check, unit tests and production build. The database job replayed every migration on a clean isolated Supabase database, ran security assertions, Auth lifecycle, concurrency and disposable practice/progress acceptance tests.
-- A Vercel Preview deployment for this exact commit is READY: [open the MathsBridge demonstration] (https://mathsbridge-8sqn9q01m-bao-kekana-s-projects.vercel.app/demo).
+- CI on exact verification head `d49a777ffddd748a18e196ece77285e172b7c86c` passed both application and isolated database/security jobs in [run 47078858244](https://github.com/Bao992/MathsBridge/actions/runs/47078858244). The application job ran lint, type-check, unit tests and production build. The database job replayed every migration on a clean isolated Supabase database, passed the expanded publication/RLS security assertions, Auth lifecycle, concurrency and disposable practice/progress acceptance tests.
+- The Vercel Preview deployment for app commit `de7e405b88917cf7796ccccd2284f360f77bb99d` is READY: [open the MathsBridge demonstration](https://mathsbridge-8sqn9q01m-bao-kekana-s-projects.vercel.app/demo). The later `d49a777` change contains only documentation and regression-test updates; Vercel rejected a new deployment for that commit because the account reached its daily deployment limit.
 
 ### Live development database and draft isolation
 
@@ -147,7 +147,7 @@ Additional findings:
 
 The trusted `mb_publish_topic` function currently checks for a generic reviewer identity/date/source, at least three draft questions and non-empty lesson fields, and its EXECUTE grant is restricted to `service_role`. However, the schema does not yet represent separate Mathematics/CAPS and Sepedi reviewer approvals, and the function does not explicitly reject the known translation-placeholder wording. Therefore, the current live data is safely Draft and browser roles cannot read it, but the database publication function alone is not sufficient evidence of the approved two-reviewer content process. Keep all 14 topics Draft until the publication gate and reviewer workflow enforce the required approvals. Do not invoke the publication function as part of the demo or acceptance tests.
 
-A regression assertion was added to `supabase/tests/security_assertions.sql` to check RLS enablement, anonymous denial, Published-only parent-aware policies, the question-table grant boundary and the service-role publication function configuration. The CI run cited above predates that additional assertion; the new exact-head CI result must be checked before calling this assertion verified.
+A regression assertion was added to `supabase/tests/security_assertions.sql` to check RLS enablement, anonymous denial, Published-only parent-aware policies, the question-table grant boundary and the service-role publication function configuration. All of these assertions passed in exact-head CI run 47078858244.
 
 ### CAPS / 2027 ATP technical review status
 
@@ -157,4 +157,11 @@ A regression assertion was added to `supabase/tests/security_assertions.sql` to 
 - A sampled arithmetic/editorial spot-audit found the representative examples listed above internally consistent. The database structural check found no malformed question option arrays, missing answer choices or missing explanations across the 91 questions. That structural check does not independently prove every answer key, distractor, explanation or worked example mathematically correct.
 - No complete page-by-page reconciliation of the 14 topics against the exact 2027 ATP PDFs has been completed. Qualified Mathematics/CAPS and Sepedi reviewers remain necessary for final approval. No Sepedi content is approved for learner-facing publication.
 
-**Disposition:** demo isolation, current Draft state, browser access controls and the existing exact-head CI run are verified. The new regression assertion is awaiting its own CI result. Curriculum publication readiness and final 2027 CAPS/ATP alignment are not approved; the database content remains Draft.
+### CAPS policy references
+
+- [DBE CAPS Mathematics Grades 4–6](https://wcedeportal.westerncape.gov.za/eresource/curriculum-and-assessment-policy-statement-caps-mathematics-gr-4-6) (WCED ePortal listing, 16 October 2026).
+- [DBE CAPS Mathematics Grades 7–9](https://wcedeportal.westerncape.gov.za/eresource/curriculum-and-assessment-policy-statement-caps-mathematics-grade-7-9) (WCED ePortal listing, 23 September 2026).
+- [DBE MTbBE Maths Toolkit](https://www.education.gov.za/Programmes/MTbBE/MTbBEToolkit/MTbBEMathsToolkit.aspx) lists Grade 4 Sepedi ATPs, Sepedi terminology lists and teacher guides. This is a useful language resource, not evidence that the current lesson translations have been approved.
+- [DBE National Circulars index](https://www.education.gov.za/Curriculum/NationalCirculars.aspx) was checked on 3 December 2026; it did not yet list Circular S19 of 2026. The [SAOU notice](https://www.saou.co.za/site/c0cc1c10/veranderinge-en-aankondigings-changes-and-announcements?preview=true) reports amendments to the 2027 Mathematics ATPs for Grades 6–8. The primary circular and amended Grade 6/7 ATP versions must still be obtained and archived.
+
+**Disposition:** demo isolation, current Draft state, browser access controls and the expanded exact-head CI checks are verified. The broad topic choices are plausible, but full page-by-page 2027 CAPS/ATP reconciliation and qualified Sepedi/Mathematics review remain outstanding. The database content remains Draft; no publication is authorised.
