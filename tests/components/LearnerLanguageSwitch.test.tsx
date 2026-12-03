@@ -64,6 +64,10 @@ describe("bilingual learner practice", () => {
     const submission = requests.find(item => item.action === "learner.submitAnswer");
     expect(submission?.body.selectedOption).toBe("4");
     expect((await screen.findByRole("status")).textContent).toContain("Kopanya dinomoro tše pedi.");
+    fireEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByRole("status").textContent).toContain("Correct. Well done!");
+    fireEvent.click(screen.getByRole("button", { name: "Sepedi" }));
+    expect(screen.getByRole("status").textContent).toContain("O nepagetše. Šoma gabotse!");
     expect(localStorage.getItem("mathsbridge-language")).toBe("nso");
   });
 });
