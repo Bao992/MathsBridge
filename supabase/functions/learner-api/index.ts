@@ -177,8 +177,7 @@ Deno.serve(async (req) => {
       const learners = rows.flatMap((row) => {
         const profile = profilesById.get(row.learner_id);
         return profile ? [{
-          learner_id: row.learner_id, status: row.status, created_at: row.created_at,
-          display_name: profile.display_name, grade: profile.grade,
+          learner_id: row.learner_id, status: row.status, created_at: row.created_at,          display_name: profile.display_name, grade: profile.grade,
         }] : [];
       });
       return respond(200, { learners });
@@ -331,7 +330,7 @@ Deno.serve(async (req) => {
 
     if (action === 'learner.topics') {
       const learner = await learnerSession(req);
-      const { data, error } = await admin.from('topics').select('id,grade,title,description,topic_order').eq('grade', learner.grade).eq('status', 'Published').order('topic_order');
+      const { data, error } = await admin.from('topics').select('id,grade,title,description,title_sepedi,description_sepedi,topic_order').eq('grade', learner.grade).eq('status', 'Published').order('topic_order');
       if (error) throw error;
       return respond(200, { topics: data ?? [] });
     }
@@ -339,7 +338,7 @@ Deno.serve(async (req) => {
     if (action === 'learner.lessons') {
       const learner = await learnerSession(req);
       if (!validUuid(body.topicId)) return reject('Invalid topic');
-      const lessons = await rpc<Array<{id:string;topic_id:string;sepedi_explanation:string;english_terms:string;worked_example:string}>>(
+      const lessons = await rpc<Array<{id:string;topic_id:string;sepedi_explanation:string;english_terms:string;worked_example:string;worked_example_sepedi:string|null;title_sepedi:string|null;description_sepedi:string|null}>>(
         'mb_learner_lessons', { p_learner_id: learner.learner_id, p_topic_id: body.topicId },
       );
       return respond(200, { lessons: lessons ?? [] });
@@ -348,7 +347,7 @@ Deno.serve(async (req) => {
     if (action === 'learner.questions') {
       const learner = await learnerSession(req);
       if (!validUuid(body.lessonId)) return reject('Invalid lesson');
-      const questions = await rpc<Array<{id:string;lesson_id:string;question_text:string;options:string[]}>>(
+      const questions = await rpc<Array<{id:string;lesson_id:string;question_text:string;options:string[];question_text_sepedi:string|null;options_sepedi:string[]|null;explanation:string;explanation_sepedi:string|null}>>(
         'mb_learner_questions', { p_learner_id: learner.learner_id, p_lesson_id: body.lessonId },
       );
       return respond(200, { questions: questions ?? [] });
@@ -357,8 +356,7 @@ Deno.serve(async (req) => {
     if (action === 'learner.submitAnswer') {
       const learner = await learnerSession(req);
       if (!validUuid(body.questionId) || typeof body.selectedOption !== 'string' || body.selectedOption.length > 100) return reject('Invalid answer');
-      if (!validUuid(body.submissionKey)) return reject('Invalid answer submission key');
-      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption, p_submission_key: body.submissionKey });
+      if (!validUuid(body.submissionKey)) return reject('Invalid answer submission key');      const rows = await rpc<Array<{ attempt_id: string; is_correct: boolean; explanation: string }>>('mb_submit_answer', { p_learner_id: learner.learner_id, p_question_id: body.questionId, p_selected_option: body.selectedOption, p_submission_key: body.submissionKey });
       return respond(200, { result: rows[0] });
     }
 
