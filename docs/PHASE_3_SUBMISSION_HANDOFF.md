@@ -77,7 +77,7 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 
 ## Release decision
 
-**Engineering handoff: suitable for engineering submission.** The latest PR #8 head `a312968cd86fd8641780b6e754f46b3fbb30ac42` passed both required CI jobs in Run 47031820093. This is not production-release approval.
+**Engineering handoff: suitable for engineering submission.** The latest application and database CI validation passed on PR #8 head `92341ef9cf27e777d1c18ccc725377b1a442b115` in Run 47034071613. The run includes the consent-flow regression test fix and both required jobs passed. This is not production-release approval.
 
 **Production release: not approved.** External content review, safeguarding/security sign-off, responsive visual acceptance, hosted practice acceptance and migration-provenance reconciliation remain open. PR merges, production deployment, production data changes and curriculum publication are separate approval gates.
 
@@ -87,4 +87,4 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 - [Phase 3 release readiness and external review pack](PHASE_3_RELEASE_READINESS.md)
 - [PR #7](https://github.com/Bao992/MathsBridge/pull/7)
 - [PR #8](https://github.com/Bao992/MathsBridge/pull/8)
-- [Latest completed code CI](https://github.com/Bao992/MathsBridge/actions/runs/47030513056)
+- [Latest completed application and database CI](https://github.com/Bao992/MathsBridge/actions/runs/47034071613)
