@@ -174,3 +174,17 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - PR #8 remains open and draft. The branch has not been merged. This CI result does not complete the manual release gates listed below.
 - Outstanding release work remains: screenshot comparison against approved design references; practice/progress verification using reviewed test content; qualified Sepedi and Mathematics/CAPS review; leaked-password protection availability and configuration before production; final safeguarding/security sign-off; and controlled reconciliation of shared development migration-history provenance.
 - No production deployment, production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
+
+
+## Exact-head CI and hosted preview confirmation — 2026-12-03 (latest)
+
+- Current PR #8 head: `769b1bcaeccb26a2177699f27f60a98943eb257d`.
+- GitHub Actions run [47022233361](https://github.com/Bao992/MathsBridge/actions/runs/47022233361) completed successfully on that exact commit. Both required jobs passed.
+- Application job: dependency audit summary, lint, TypeScript type-check, unit tests (including the learner-practice-to-caregiver-progress acceptance test), and production bundle build all passed.
+- Database job: clean isolated Supabase startup, all migrations applied, security assertions, Auth confirmation/recovery/secure email-change email checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, and database shutdown all passed.
+- Exact-head Vercel preview deployment is READY: https://mathsbridge-ha3n2fdn1-bao-kekana-s-projects.vercel.app. It targets the preview environment and corresponds to the exact PR #8 head above.
+- Hosted delivery checks on that deployment returned HTTP 200 for `/`, `/login`, `/learner` and `/caregiver`; the JavaScript and CSS bundle assets also returned HTTP 200. These checks establish static SPA entry and asset delivery only. They do not establish authenticated runtime journeys or screenshot-based visual acceptance.
+- No unresolved Vercel toolbar feedback threads were found for the Phase 3 branch.
+- PR #7 and PR #8 remain open, draft and unmerged. PR #8 remains stacked on PR #7.
+- Remaining gates are unchanged: authenticated visual acceptance; practice/progress verification with reviewed test content; qualified Sepedi and Mathematics/CAPS review; leaked-password protection resolution before production; final safeguarding/security sign-off; and controlled development migration-provenance reconciliation.
+- No production deployment or production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
