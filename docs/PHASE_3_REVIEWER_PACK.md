@@ -1,0 +1,144 @@
+# MathsBridge Phase 3 — curriculum moderation pack
+
+**Prepared:** 3 December 2026  
+**Branch:** `phase3/learner-overview-acceptance`  
+**Environment:** MathsBridge-Dev (`dffcsmeewndzatxhfort`)  
+**Purpose:** provide qualified independent reviewers with a controlled, traceable moderation process. This pack is not an approval and does not authorise publication.
+
+## Current review inventory
+
+| Grade | Topic | Lessons | Questions | Home activities | Mathematics/CAPS review | Sepedi review |
+|---|---|---:|---:|---:|---|---|
+| 4 | Fractions | 1 | 8 | 1 | Required | Required; existing initial translation is unreviewed |
+| 4 | 2D shapes | 1 | 5 | 1 | Required | Required |
+| 4 | Whole Numbers: Division | 1 | 7 | 1 | Required | Required |
+| 4 | Geometric Patterns | 1 | 5 | 1 | Required | Required |
+| 4 | Numeric Patterns | 1 | 5 | 1 | Required | Required |
+| 5 | Fractions and equivalent fractions | 1 | 6 | 1 | Required | Required |
+| 5 | Measurement | 1 | 7 | 1 | Required | Required |
+| 6 | Decimals | 1 | 6 | 1 | Required | Required |
+| 6 | Geometry | 1 | 7 | 1 | Required | Required |
+| 7 | Integers | 1 | 7 | 1 | Required | Required |
+| 7 | Ratio and proportion | 1 | 7 | 1 | Required | Required |
+| 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | Required | Required |
+| 7 | Functions and Relationships | 1 | 7 | 1 | Required | Required |
+| 7 | Exponents | 1 | 7 | 1 | Required | Required |
+| **Total** | **14 topics** | **14** | **91** | **14** | **No approvals recorded** | **No approvals recorded** |
+
+All topic, lesson, question and activity records are Draft. The hosted dual-review publication gate is enabled and tested. The gate requires distinct Mathematics/CAPS and Sepedi reviewer identities and ties both approvals to a fingerprint of the exact reviewed content.
+
+## Reviewer independence and eligibility
+
+### Mathematics/CAPS reviewer
+A suitably qualified South African Mathematics educator, subject specialist, curriculum specialist or equivalent with relevant Intermediate/Senior Phase experience. The reviewer must be able to interpret CAPS and the exact 2027 ATP source applicable to each grade.
+
+### Sepedi reviewer
+A competent Sepedi language professional or educator with strong written Sepedi, familiarity with learner-facing register and orthography, and sufficient mathematical-language competence to review conceptual equivalence. Ideally this reviewer has experience with Sepedi terminology used in South African Mathematics education.
+
+The two disciplines must be approved by different people. One person must not approve both categories for the same lesson. A project contributor's automated or AI-assisted review is not a substitute for the independent qualified reviewer.
+
+## Mathematics/CAPS moderation checklist — complete for every topic
+
+- [ ] Confirm grade, term, week, teaching hours and topic sequence against the authoritative 2027 ATP and applicable amendments.
+- [ ] Record the exact source title, issuing authority, revision date/version, URL and page/table references.
+- [ ] Check prerequisites and whether the lesson assumes knowledge not yet taught.
+- [ ] Check that all learning objectives and examples remain within the relevant CAPS/ATP scope.
+- [ ] Independently solve every worked example and all practice questions.
+- [ ] Verify every correct answer against the options and the explanation.
+- [ ] Assess distractors for plausibility, ambiguity and accidental multiple-correct answers.
+- [ ] Check notation, units, diagrams, terminology and South African context.
+- [ ] Check cognitive demand, reading load and suitability for the stated grade.
+- [ ] Check whether explanations teach the method and address likely misconceptions.
+- [ ] Review the home activity for learning value, cost, access to materials, adult supervision, safety and inclusion.
+- [ ] Record required corrections; re-review the final edited content, not an earlier draft.
+- [ ] Approve only if all required corrections are complete and the exact content fingerprint is current.
+
+## Sepedi moderation checklist — complete for every topic
+
+- [ ] Replace every translation-pending marker with learner-facing Sepedi.
+- [ ] Review grammar, spelling, orthography, register, naturalness and consistency.
+- [ ] Check mathematical terminology against authoritative Sepedi terminology resources where available.
+- [ ] Ensure explanations preserve the same mathematical concept as the English source.
+- [ ] Check all worked examples, question stems, answer choices, explanations and caregiver-facing language that is in scope.
+- [ ] Confirm that number notation, symbols, units and mathematical expressions remain unambiguous.
+- [ ] Avoid literal translation where it changes or obscures mathematical meaning.
+- [ ] Check language level for the stated grade and learners' likely reading fluency.
+- [ ] Record terminology decisions in a shared glossary so later topics remain consistent.
+- [ ] Re-review after edits and approve only the exact final content fingerprint.
+
+## Per-topic sign-off record
+
+Copy this section once for each topic and complete it only after the review is genuinely performed.
+
+### Topic: [grade and topic title]
+
+**Content version / fingerprint:** [capture from the review workflow after final edits]  
+**2027 ATP source and page references:** [exact citation]  
+**Outstanding corrections:** [list, or “none”]
+
+**Mathematics/CAPS decision**
+- Reviewer full name:
+- Qualification / role / relevant experience:
+- Review date:
+- Source/version reviewed:
+- Decision: `APPROVED` / `CHANGES REQUIRED` / `NOT APPROVED`
+- Findings and corrections:
+- Confirmation that all worked examples, questions, answer keys, explanations and home activity were reviewed:
+- Reviewer confirmation:
+
+**Sepedi decision**
+- Reviewer full name:
+- Qualification / role / language experience:
+- Review date:
+- Source/version reviewed:
+- Decision: `APPROVED` / `CHANGES REQUIRED` / `NOT APPROVED`
+- Terminology/glossary decisions:
+- Findings and corrections:
+- Confirmation that learner-facing Sepedi is complete and conceptually equivalent:
+- Reviewer confirmation:
+
+**Release check**
+- [ ] The two reviewers are different people.
+- [ ] Both decisions are explicit approvals.
+- [ ] Corrections are complete.
+- [ ] The content fingerprint has not changed since either approval.
+- [ ] No placeholder or unreviewed translation remains.
+- [ ] Home activity is approved as safe and feasible.
+- [ ] Publication is performed only through the service-role-controlled publication workflow after a separate release decision.
+
+## Source pack and known 2027 dependency
+
+The WCED ePortal lists 2027 Mathematics ATP resources for Grades 4, 5, 6 and 7 with a revision date of 17 November 2026:
+
+- [Grade 4 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-4)
+- [Grade 5 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-5)
+- [Grade 6 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6)
+- [Grade 7 ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7)
+
+The SAOU notice dated 1 December 2026 reports Circular S19 of 2026 amendments to 2027 Mathematics ATPs for Grades 6–8 and says amended plans are available to SAOU-Online members. The public DBE National Circulars index checked on 3 December 2026 did not expose the circular. The exact Circular S19 of 2026 and amended Grade 6/7 ATP PDFs therefore remain a source dependency for final Grade 6/7 sign-off. Do not treat the 17 November ePortal listings as proof that they incorporate later amendments.
+
+- [SAOU announcement](https://www.saou.co.za/veranderinge-en-aankondigings-changes-and-announcements)
+- [DBE National Circulars index](https://www.education.gov.za/Curriculum/NationalCirculars.aspx)
+- [CAPS Mathematics Grades 4–6](https://wcedeportal.westerncape.gov.za/eresource/curriculum-and-assessment-policy-statement-caps-mathematics-gr-4-6)
+- [CAPS Mathematics Grades 7–9](https://wcedeportal.westerncape.gov.za/eresource/curriculum-and-assessment-policy-statement-caps-mathematics-grade-7-9)
+- [DBE MTbBE Mathematics Toolkit](https://www.education.gov.za/Programmes/MTbBE/MTbBEToolkit/MTbBEMathsToolkit.aspx)
+
+## Automated QA evidence — not human approval
+
+A hosted read-only structural audit on 3 December 2026 confirmed:
+
+- 91 practice questions exist.
+- All 91 have four answer options.
+- Every configured correct answer is present among its question's options.
+- No question is missing its question text, correct answer or explanation.
+- No lesson is missing its worked example or English terminology field.
+- No home activity is missing its title, materials or steps.
+- All 14 Sepedi explanation fields remain marked as pending/unreviewed or contain a translation placeholder.
+- No legacy reviewer metadata or dual-review approval records exist.
+- All 14 topics remain Draft; zero are Published.
+
+These checks establish field completeness and answer-option consistency, not pedagogical quality, full independent mathematical moderation, language correctness, curriculum alignment or release approval.
+
+## Release boundary
+
+Do not publish any topic based only on this pack, automated tests, an AI review or a successful CI run. Publication requires actual independent reviewer approvals, current source fingerprints, the authoritative 2027 curriculum reconciliation, and an explicit controlled release decision. No production changes are authorised by this document.
