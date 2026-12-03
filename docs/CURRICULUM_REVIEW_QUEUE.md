@@ -73,11 +73,11 @@ The intended school year must be confirmed before curriculum approval. Existing 
 The WCED ePortal currently lists 2027 Mathematics ATP resources, all showing a revision date of 17 November 2026, for each target grade:
 
 - [Grade 4 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-4) — DBE-authored resource.
-- [Grade 5 Mathematics JOP (Afrikaans listing)](https://wcedeportal.westerncape.gov.za/eresource/jop-wiskunde-gr-5) — WCED portal labels this as a 2027 Grade 5 Mathematics JOP and attributes it to DBE. The English-language Grade 5 counterpart was not confirmed in this source check; obtain the authoritative English version or confirm the applicable language/version with the curriculum owner.
+- [Grade 5 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-5) — DBE-authored resource, revision date 17 November 2026.
 - [Grade 6 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6) — DBE-mediated ATP.
 - [Grade 7 Mathematics ATP (English)](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7) — DBE-authored ATP.
 
-A December 2026 SAOU notice reports that Circular S19 of 2026 amended 2027 Mathematics ATPs for Grades 6–8. Treat that as a signal to verify the latest official versions and any amendment/circular, not as a substitute for the DBE source document. In particular, Grade 6 and Grade 7 drafts must be checked against the amended 2027 plans where applicable. The official WCED listings establish that 2027 grade-specific resources are posted; this review has not yet extracted and compared every page, week, teaching hour or assessment requirement.
+An SAOU notice published in December 2026 reports that Circular S19 of 2026 amended the 2027 Mathematics ATPs for Grades 6–8. The DBE National Circulars index checked on 3 December 2026 did not yet list S19 of 2026, so the circular itself and amended Grade 6/7 source files must be obtained from the authoritative DBE channel before sign-off. Grade 6 and Grade 7 drafts must be checked against those amended plans. The WCED ePortal confirms that 2027 grade-specific resources are posted for all four target grades, but the exact PDF page/week/hour/assessment reconciliation remains outstanding.
 
 ### Earlier 2026 cross-check
 
@@ -108,3 +108,53 @@ This is a first-pass editorial and mathematical spot-check of representative mig
 ### Limits and disposition
 
 The review sampled lesson text and representative arithmetic; it did not exhaustively verify all 91 question keys, distractors, explanations, every worked example, every topic's exact 2027 placement, or all CAPS assessment requirements. No sampled finding authorises publication. The curriculum remains Draft, and qualified Mathematics and Sepedi reviewers are still required.
+
+
+## Phase 3 technical verification — 2026-12-03
+
+This section records a read-only verification of the active MathsBridge-Dev project and the current Phase 3 branch. It is engineering evidence, not curriculum approval.
+
+### Demonstration isolation
+
+- Inspected `src/pages/DemoExperience.tsx`: the demonstration imports React state and the local router only; topic, lesson, questions and attempts are hard-coded synthetic values held in component state.
+- The route does not import the Supabase client, call the learner API, persist records, or modify curriculum status.
+- The UI explicitly labels the content as synthetic and unreviewed, and says it does not sign in, call Supabase, save learner records or publish curriculum.
+- `tests/components/DemoExperience.test.tsx` covers topic → lesson → correct answer → caregiver progress, incorrect answer → caregiver progress, and in-memory reset.
+- CI on exact branch head `de7e405b88917cf7796ccccd2284f360f77bb99d` passed both application and isolated database/security jobs in [run 47076699050](https://github.com/Bao992/MathsBridge/actions/runs/47076699050). The application job ran lint, type-check, unit tests and production build. The database job replayed every migration on a clean isolated Supabase database, ran security assertions, Auth lifecycle, concurrency and disposable practice/progress acceptance tests.
+- A Vercel Preview deployment for this exact commit is READY: [open the MathsBridge demonstration] (https://mathsbridge-8sqn9q01m-bao-kekana-s-projects.vercel.app/demo).
+
+### Live development database and draft isolation
+
+Read-only queries against MathsBridge-Dev on 3 December 2026 returned:
+
+| Record type | Draft | Published |
+|---|---:|---:|
+| Topics | 14 | 0 |
+| Lessons | 14 | 0 |
+| Practice questions | 91 | 0 |
+| Home activities | 14 | 0 |
+
+Additional findings:
+
+- Thirteen lesson Sepedi fields contain explicit translation-pending/placeholder wording; the remaining Grade 4 Fractions entry is an initial translation explicitly marked as requiring expert review.
+- No lesson has publication review metadata recorded.
+- All four content tables have RLS enabled.
+- Anonymous direct SELECT on topics is denied. Authenticated SELECT policies for topics, lessons, questions and home activities filter to `Published` content and require the parent topic to be Published; question visibility also requires the parent lesson to be Published. The authenticated role has no direct SELECT grant on practice questions.
+- The trusted learner lesson/question and answer-submission functions, and `mb_publish_topic`, are executable by `service_role` only. The learner lesson/question functions require an active learner session/link and Published topic/lesson/question status; answer submission checks the same publication chain before recording an attempt.
+- Authenticated-role read-only verification returned zero Published topics. No curriculum rows were changed or published during these checks.
+
+### Publication-gate limitation
+
+The trusted `mb_publish_topic` function currently checks for a generic reviewer identity/date/source, at least three draft questions and non-empty lesson fields, and its EXECUTE grant is restricted to `service_role`. However, the schema does not yet represent separate Mathematics/CAPS and Sepedi reviewer approvals, and the function does not explicitly reject the known translation-placeholder wording. Therefore, the current live data is safely Draft and browser roles cannot read it, but the database publication function alone is not sufficient evidence of the approved two-reviewer content process. Keep all 14 topics Draft until the publication gate and reviewer workflow enforce the required approvals. Do not invoke the publication function as part of the demo or acceptance tests.
+
+A regression assertion was added to `supabase/tests/security_assertions.sql` to check RLS enablement, anonymous denial, Published-only parent-aware policies, the question-table grant boundary and the service-role publication function configuration. The CI run cited above predates that additional assertion; the new exact-head CI result must be checked before calling this assertion verified.
+
+### CAPS / 2027 ATP technical review status
+
+- The official WCED ePortal lists 2027 Mathematics ATP resources for Grades 4, 5, 6 and 7, each with a revision date of 17 November 2026. Links are recorded in the source inventory above.
+- The current lesson reviewer notes cite 2026 ATPs. They are not proof of 2027 alignment. The 2027 Grade 6 and Grade 7 ATPs also need the Circular S19 of 2026 amendments reconciled; the SAOU notice identifies Grades 6–8, but the DBE National Circulars index checked on this date did not expose the circular itself.
+- At a broad content-area level, the draft topic choices are plausible for the stated grades (fractions, shape/geometry, division, patterns, measurement, decimals, integers, ratio, functions/relationships and exponents). This is not a claim that each lesson is in the correct 2027 term/week, has the correct time allocation, or meets all prescribed assessment requirements.
+- A sampled arithmetic/editorial spot-audit found the representative examples listed above internally consistent. The database structural check found no malformed question option arrays, missing answer choices or missing explanations across the 91 questions. That structural check does not independently prove every answer key, distractor, explanation or worked example mathematically correct.
+- No complete page-by-page reconciliation of the 14 topics against the exact 2027 ATP PDFs has been completed. Qualified Mathematics/CAPS and Sepedi reviewers remain necessary for final approval. No Sepedi content is approved for learner-facing publication.
+
+**Disposition:** demo isolation, current Draft state, browser access controls and the existing exact-head CI run are verified. The new regression assertion is awaiting its own CI result. Curriculum publication readiness and final 2027 CAPS/ATP alignment are not approved; the database content remains Draft.
