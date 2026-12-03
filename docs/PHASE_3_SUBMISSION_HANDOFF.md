@@ -167,3 +167,17 @@ The earlier verification snapshots above are historical. The current state is:
 - Preview smoke checks validate HTTP routing/static shell only. They do not prove browser hydration, modal keyboard interaction in a real browser, visual parity, or screen-reader behavior.
 
 No Production deployment, hosted Auth change, curriculum publication, production data mutation, or migration-ledger change was made.
+
+
+### Latest exact-head CI and Preview verification — 2026-12-03 (1d171be)
+
+- PR #8 head `1d171be49ab405ba41cb0b871828c986ad83e86b` passed [GitHub Actions run 47058399636](https://github.com/Bao992/MathsBridge/actions/runs/47058399636). Both **Verify application** and **Verify database migrations and security** completed successfully.
+- Application checks passed: dependency audit summary, lint, TypeScript type-check, unit tests and production build.
+- Database/security checks passed: isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change flows, concurrent idempotent submissions, concurrent topic archive/learner reads, disposable published-fixture practice/caregiver-progress assertions, and clean database shutdown.
+- Exact-head Vercel Preview is READY: https://mathsbridge-jbhhxf0en-bao-kekana-s-projects.vercel.app (deployment `dpl_Epi5zTH1XpkPJBM9aBCPwGzXbSKt`). Preview only; not Production.
+- Read-only HTTP smoke checks on this exact Preview returned HTTP 200 and the SPA root shell for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`.
+- Vercel runtime-log query for this deployment returned no warning/error/fatal records in the selected 50-minute window; the 24-hour runtime-error query returned no error clusters. These are bounded observability checks, not proof that all client-side flows work.
+- PR #7 and PR #8 remain open, Draft and unmerged. No merge, Production deployment, curriculum publication, production-data change, hosted Auth setting/plan change or migration-ledger repair occurred.
+- Remaining gates are unchanged: authenticated screenshot/responsive and keyboard/screen-reader acceptance; qualified Sepedi and Mathematics/CAPS review; hosted lesson/practice-to-caregiver-refresh acceptance using approved content; leaked-password-protection resolution and final safeguarding/security sign-off; product-owner language-preference/translation workflow decision; and controlled shared-development migration-provenance reconciliation.
+
+**Current decision:** automated engineering verification is green for this exact PR #8 head and its Preview is READY. Engineering handoff may be submitted with the remaining acceptance gates explicitly disclosed. **Production release is not approved.**
