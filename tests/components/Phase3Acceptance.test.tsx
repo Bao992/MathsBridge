@@ -398,9 +398,12 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     const confirm=within(dialog).getByRole("button", { name: "Log out" });
     expect(document.activeElement).toBe(cancel);
 
+    // Forward and reverse Tab navigation must wrap at both dialog boundaries.
     confirm.focus();
     fireEvent.keyDown(document, { key: "Tab" });
     expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(confirm);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);
