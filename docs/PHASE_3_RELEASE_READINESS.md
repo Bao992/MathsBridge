@@ -312,3 +312,16 @@ No source code, hosted settings, user data, curriculum, migration history, or pr
 The source-level gap above has now been addressed on the Phase 3 learner-overview branch: opening the caregiver logout dialog moves focus to Cancel; Tab and Shift+Tab are contained within the dialog; Escape cancels; and closing the dialog restores focus to the Logout trigger. A focused component test covers initial focus, forward Tab wrapping, Escape cancellation, and focus restoration. The test stubs the caregiver dashboard's consent and empty-data responses so it exercises the actual modal rather than an incomplete loading state.
 
 This is a source change and test addition, not yet a verified acceptance result. The current branch CI run must pass before treating the remediation as green; browser and screen-reader verification remain required.
+
+
+## Exact-head acceptance update — 2026-12-03 (293ac2f)
+
+- The current PR #8 head `293ac2ff1a0b672c2c06f3c5993c270eacc51574` passed both required jobs in [GitHub Actions run 47058874725](https://github.com/Bao992/MathsBridge/actions/runs/47058874725). Application lint, TypeScript, unit tests and production build passed. The isolated database/security job also passed clean migration replay, security assertions, Auth confirmation/recovery/secure email-change flows, concurrency checks, disposable practice/caregiver-progress fixture assertions and clean shutdown.
+- This successful run includes the caregiver logout-dialog keyboard-focus remediation and its component test. The code moves focus to Cancel on open, contains Tab/Shift+Tab, closes on Escape and restores focus to the Logout trigger.
+- Exact-head Vercel Preview is READY: https://mathsbridge-ri59lcrcr-bao-kekana-s-projects.vercel.app. HTTP smoke checks returned 200 and the SPA shell for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`.
+- Runtime log query found no warning/error/fatal records for the selected 50-minute window; the 24-hour runtime-error query found no clusters. These bounded checks do not establish client-side behavior or accessibility conformance.
+- PR #7 remains open/Draft at `8046eaa24da9553bd7fb2a105f3bf808220d4ab8`; its application and database/security checks have passed. PR #8 remains open/Draft at the exact head above. No review approvals have been submitted.
+
+**Still required before acceptance:** authenticated browser walkthrough; keyboard-only and screen-reader verification; visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson/practice-to-caregiver-refresh journey with approved content; product-owner decision on persisted language preference/translation workflow; and final safeguarding/security sign-off. Leaked-password protection remains unavailable on the current Supabase Free plan; hosted server-side password policy still requires verification and owner decision. Duplicate logical migration-history entries still require controlled provenance reconciliation.
+
+**Release decision:** automated CI is green for the exact PR #8 head; this does not constitute user acceptance or production approval. Keep PRs Draft/unmerged and curriculum Draft. No production release is authorised.
