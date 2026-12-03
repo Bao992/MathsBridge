@@ -166,3 +166,11 @@ The new learner-to-caregiver progress test is an automated component integration
 - The engineering handoff and Phase 3 progress record have been updated to reflect that verified result and to distinguish engineering submission from production release.
 - Subsequent documentation-only commits are being validated separately. Do not assume their CI is green until the relevant run completes.
 - No release gates in this document are waived by the successful CI. Production remains not ready pending the outstanding acceptance, content, security/safeguarding and migration-provenance work described above.
+
+
+## Latest consent-flow regression verification — 2026-12-03
+
+- PR #8 head `92341ef9cf27e777d1c18ccc725377b1a442b115` passed [GitHub Actions run 47034071613](https://github.com/Bao992/MathsBridge/actions/runs/47034071613); both application verification and database migration/security verification passed.
+- The immediate-signup caregiver acceptance test now waits for the asynchronous server consent-status check. The test still requires signup to precede the server-recorded consent write; the production consent gate was not relaxed.
+- This closes the CI regression introduced by the earlier test's timing assumption. It does not close the separate hosted lesson/practice acceptance gate, because all development curriculum topics remain Draft pending qualified review.
+- PR #7 and PR #8 remain open, draft and unmerged. No production release, curriculum publication, migration-ledger repair or production data change was performed.
