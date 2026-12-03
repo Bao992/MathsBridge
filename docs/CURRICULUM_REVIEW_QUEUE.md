@@ -229,3 +229,8 @@ Other QA notes:
 - Structural and arithmetic checks do not substitute for qualified teacher moderation of pedagogical level, distractor quality, terminology, CAPS scope, assessment design or Sepedi conceptual equivalence. No human reviewer approval is being claimed.
 
 **Current disposition:** publication-gate code and disposable regression coverage are committed; the full first-pass mathematics check found no remaining arithmetic/key error; the 14-topic crosswalk is recorded against accessible 2026 baselines. The requested 2027 Grade 6/7 amendment reconciliation is **not complete** because the reported Circular S19 of 2026 and its amended Mathematics ATP annexures could not be obtained from a public authoritative source in this session. Qualified Mathematics/CAPS and Sepedi reviewers must still record their approvals for the actual lesson content before anything is published.
+
+
+### Approval integrity control
+
+The dual-review migration also stores a SHA-256 fingerprint of the topic metadata, lesson fields, all linked practice question text/options/answer keys/explanations, and topic home-activity content at the time of approval. The publication RPC compares both reviewer fingerprints with the current content. Any edit after either review invalidates the approval until both review records are refreshed against the revised content. The disposable CI test now includes an edit-after-approval rejection case. This prevents an approved lesson from being silently changed and then published under stale approvals.
