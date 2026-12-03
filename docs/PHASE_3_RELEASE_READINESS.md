@@ -279,3 +279,29 @@ The repository's local Supabase Auth configuration now requires a minimum of 12 
 Important scope limitation: changing `supabase/config.toml` does not by itself change the already-hosted Supabase project's Auth settings. The hosted MathsBridge-Dev project remains on the Free plan, and its effective server-side password policy has not been changed or independently verified by this repository update. Client-side validation is bypassable and is not a substitute for hosted server-side enforcement. Do not claim the hosted project now enforces this stronger policy until it has been verified through the supported Auth configuration path.
 
 No hosted Auth settings, plan, billing, users, database objects, production resources, curriculum, or migration history were changed.
+
+
+## Source-level accessibility review — 2026-12-03
+
+A targeted source inspection was completed for the welcome, caregiver account, learner access, and shared account styles. This is a code review only; no browser, screen-reader, keyboard-only, or automated accessibility run was performed.
+
+### Positive evidence in source
+
+- Welcome content has a single primary heading, a named account-access navigation region, a labelled home link, and decorative SVG artwork marked hidden from assistive technology.
+- Account form controls are generally nested inside visible `label` elements, providing programmatic names without relying only on placeholders. Password fields use appropriate autocomplete tokens; email fields use `type="email"`.
+- The welcome and account styles include visible focus outlines, and reduced-motion preferences are respected.
+- Offline, error, and several asynchronous status messages use `role="status"` or `role="alert".
+- Learner-management details use the native `details/summary` disclosure pattern.
+
+### Confirmed keyboard-accessibility gap to fix
+
+The caregiver logout confirmation is rendered with `role="dialog"` and `aria-modal="true"`, but the inspected implementation does not move focus into the dialog, constrain Tab/Shift+Tab navigation within it, handle Escape, or restore focus to the Logout trigger when it closes. The current test verifies that the dialog appears and that Cancel preserves the session, but does not verify keyboard focus behavior. Treat this as an outstanding accessibility acceptance item before sign-off. A fix should add predictable initial focus, focus containment, Escape-to-cancel, and focus restoration, with tests for each behavior.
+
+### Verification still required
+
+- Run keyboard-only checks across welcome, signup, login, recovery, caregiver dashboard, learner sign-in, practice, and settings.
+- Verify the logout dialog behavior with keyboard and a screen reader after the focus-management fix.
+- Check contrast, zoom/reflow, touch targets, and screen-reader announcements in an actual browser at approved desktop/mobile viewports.
+- Complete screenshot comparison against the approved S2, S3, S10, S11, S12, and M1 references.
+
+No source code, hosted settings, user data, curriculum, migration history, or production resources were changed by this review.
