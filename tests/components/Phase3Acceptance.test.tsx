@@ -88,8 +88,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
@@ -262,8 +262,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
@@ -285,8 +285,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     render(<BrowserRouter><SignUpPage /></BrowserRouter>);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
