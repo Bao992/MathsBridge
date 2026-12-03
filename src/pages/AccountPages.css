@@ -218,7 +218,8 @@
 }
 @media(max-width:560px){
   .account-page--auth{padding:14px 12px 24px;gap:18px}
-  .account-page--auth .account-header{align-items:center}
+  .account-page--auth .account-header{align-items:center;flex-wrap:wrap;row-gap:8px}
+  .account-page--auth .account-grade{margin-left:auto}
   .account-page--auth .account-brand{font-size:18px}
   .account-page--auth .account-brand::before{width:36px;height:36px;flex-basis:36px}
   .account-page--auth .account-card{padding:23px 18px;border-radius:17px}
