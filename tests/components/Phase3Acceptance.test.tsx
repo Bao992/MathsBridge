@@ -376,6 +376,30 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     );
   });
 
+  it("keeps keyboard focus inside the logout dialog and restores it when Escape cancels", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ accepted: true }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    })));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    const trigger=await screen.findByRole("button", { name: "Log out" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog=screen.getByRole("dialog", { name: "Log out?" });
+    const cancel=within(dialog).getByRole("button", { name: "Cancel" });
+    const confirm=within(dialog).getByRole("button", { name: "Log out" });
+    expect(document.activeElement).toBe(cancel);
+
+    confirm.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("T-M1-1 allows a caregiver to cancel logout and remain signed in", async () => {
     configureAuth();
     seedCaregiverSession();
