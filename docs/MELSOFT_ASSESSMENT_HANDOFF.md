@@ -3,7 +3,9 @@
 **Prepared:** 3 December 2026  
 **Repository:** https://github.com/Bao992/MathsBridge  
 **Implementation branch:** `phase3/learner-overview-acceptance`  
-**Current implementation commit:** `d2d657f08b301abb00e3313b37870fbe78303ce9`
+**Learner demo implementation commit:** `d2d657f08b301abb00e3313b37870fbe78303ce9`  
+**Latest Phase 3 verification commit:** `d49a777ffddd748a18e196ece77285e172b7c86c`  
+**Current branch head:** `3a8d6f54e0f6f9dd6d6ff2c531513a964cd08761` (verification documentation update)
 
 ## Project summary
 
@@ -46,14 +48,17 @@ This validates the database functions and progress aggregation with disposable p
 
 ## Latest CI verification
 
-The current implementation commit `d2d657f08b301abb00e3313b37870fbe78303ce9` passed both required GitHub Actions jobs in [CI run 47076194608](https://github.com/Bao992/MathsBridge/actions/runs/47076194608):
+The Phase 3 implementation and expanded publication/RLS regression assertions passed both required GitHub Actions jobs on verification commit `d49a777ffddd748a18e196ece77285e172b7c86c` in [CI run 47078858244](https://github.com/Bao992/MathsBridge/actions/runs/47078858244):
 
-- **Verify application:** npm audit reported zero vulnerabilities; ESLint, TypeScript type-check, all 87 tests across 14 test files, and the production build passed.
-- **Verify database migrations and security:** isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, published-fixture topic/lesson/question retrieval, correct and incorrect answer submissions, learner progress and linked-caregiver progress checks, and clean shutdown all passed.
-- The frontend demo suite has three lifecycle tests, including a correct answer followed by an incorrect answer and verification that caregiver progress reports 2 attempts, 1 correct and 50% accuracy. Incorrect-answer feedback is rendered once; correct feedback retains the Sepedi success message.
-- The database acceptance fixture printed: `PASS: disposable published fixture accepted correct and incorrect attempts; learner and linked-caregiver topic progress both report 2 attempts, 1 correct, 50% accuracy.`
+- **Verify application:** dependency audit, ESLint, TypeScript type-check, all unit/component tests and production build passed.
+- **Verify database migrations and security:** every migration replayed on a clean isolated Supabase database; database security assertions passed, including the added checks for RLS on curriculum tables, anonymous SELECT denial, Published-only parent-aware policies, no browser-role question-table SELECT, and service-role-only publication function configuration.
+- Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, and disposable published-fixture practice/progress acceptance all passed.
+- The disposable fixture accepted one correct and one incorrect answer; learner and linked-caregiver progress both reported 2 attempts, 1 correct and 50% accuracy.
+- The demo component tests cover correct and incorrect attempts, caregiver progress, and in-memory reset.
 
-**Preview status:** Vercel returned a deployment rate-limit failure for this head (`retry in 24 hours`). CI is green, but no new Preview deployment was produced for commit `d2d657f`; do not treat this commit as newly deployed or claim a new Preview URL.
+The subsequent branch update `3a8d6f54e0f6f9dd6d6ff2c531513a964cd08761` updates verification documentation only; the code and tests are unchanged from the passing run above.
+
+**Preview status:** Vercel has a READY Preview deployment for app commit `de7e405b88917cf7796ccccd2284f360f77bb99d`: [open the MathsBridge demonstration](https://mathsbridge-8sqn9q01m-bao-kekana-s-projects.vercel.app/demo). The later verification/docs commits were not redeployed because Vercel returned a daily deployment-rate-limit error. The ready Preview contains the same application code; the later commits change only tests and documentation.
 
 ## Other implemented workflows
 
@@ -100,6 +105,29 @@ Both PRs are stacked, open, Draft and unmerged. The CI evidence above is for the
 - Duplicate logical migration-history entries remain in the shared development project. Do not edit the migration ledger ad hoc.
 - Private-schema RLS warnings were checked against schema exposure and table ACLs; no direct browser-role table access was found in the inspected configuration. RLS remains a defense-in-depth review item.
 - No Production deployment, curriculum publication, production-data mutation, hosted Auth configuration change, plan/billing change, or migration-ledger repair was performed. CI and the synthetic demonstration do not constitute product-owner acceptance, curriculum approval, safeguarding sign-off or Production-release approval.
+
+
+
+## Phase 3 live-development verification
+
+Read-only inspection of MathsBridge-Dev on 3 December 2026 confirmed:
+
+| Curriculum record | Draft | Published |
+|---|---:|---:|
+| Topics | 14 | 0 |
+| Lessons | 14 | 0 |
+| Practice questions | 91 | 0 |
+| Home activities | 14 | 0 |
+
+All four curriculum tables have RLS enabled. Anonymous direct SELECT on topics is denied. Authenticated SELECT policies require Published status and, for child content, a Published parent topic; practice questions also require a Published parent lesson and are not directly selectable by the authenticated browser role. The trusted lesson, question, answer-submission and topic-publication functions are executable by service_role only. Authenticated-role read-only verification returned zero Published topics. No curriculum records were changed or published.
+
+**Publication gate caveat:** `mb_publish_topic` checks one generic reviewer identity/date/source, a minimum question count and non-empty lesson fields. It does not currently model separate Mathematics/CAPS and Sepedi approvals or explicitly reject the known translation placeholders. The function is service-role-only, but this is not yet a sufficient database-enforced two-reviewer publication workflow. Keep all starter content Draft until that gate is strengthened and the required approvals are recorded.
+
+## Curriculum and CAPS review status
+
+The review queue at [docs/CURRICULUM_REVIEW_QUEUE.md](https://github.com/Bao992/MathsBridge/blob/phase3/learner-overview-acceptance/docs/CURRICULUM_REVIEW_QUEUE.md) records the 2027 ATP sources for Grades 4–7, the current CAPS source links, the technical database findings and the content-review limits.
+
+At a broad content-area level, the topics are plausible for the target grades. Exact 2027 term/week/hour/assessment reconciliation has not been completed. The 2027 Grade 6 and Grade 7 ATPs require the Circular S19 of 2026 amendments to be reconciled; the SAOU notice identifies Grades 6–8, while the DBE National Circulars index checked on 3 December 2026 did not yet list the circular. Thirteen Sepedi fields are explicit placeholders and the remaining Grade 4 Fractions text is an initial translation marked for expert review. No Sepedi lesson is approved for learner-facing publication.
 
 ## Assessment statement
 
