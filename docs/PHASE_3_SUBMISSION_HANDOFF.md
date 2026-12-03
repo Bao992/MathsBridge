@@ -38,7 +38,7 @@ Both PRs are open, Draft and unmerged. No review submissions or inline review th
 - Latest completed code verification before the documentation-only handoff: [Run 47030513056](https://github.com/Bao992/MathsBridge/actions/runs/47030513056), commit `4d5c5c290a32927d4668112d6f856b02c13bffab` — both application and database migration/security jobs passed.
 - Application checks include dependency audit, lint, TypeScript, unit tests and production build.
 - Database checks include clean isolated migration replay, security assertions, Auth email-flow checks, concurrency checks and the disposable practice/progress acceptance fixture.
-- A fresh CI run is triggered for the documentation handoff commit; its result must be checked before calling that exact commit fully verified.
+- Documentation handoff commit `a312968cd86fd8641780b6e754f46b3fbb30ac42` was also verified by [Run 47031820093](https://github.com/Bao992/MathsBridge/actions/runs/47031820093), which completed successfully on 3 December 2026. Both required jobs passed: application verification and database migrations/security verification. This confirms the exact current PR #8 head, including the handoff documentation, passed the configured CI workflow.
 
 ### Hosted development preview
 
@@ -77,7 +77,7 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 
 ## Release decision
 
-**Engineering handoff: suitable for submission subject to the latest documentation CI completing successfully.**
+**Engineering handoff: suitable for engineering submission.** The latest PR #8 head `a312968cd86fd8641780b6e754f46b3fbb30ac42` passed both required CI jobs in Run 47031820093. This is not production-release approval.
 
 **Production release: not approved.** External content review, safeguarding/security sign-off, responsive visual acceptance, hosted practice acceptance and migration-provenance reconciliation remain open. PR merges, production deployment, production data changes and curriculum publication are separate approval gates.
 
