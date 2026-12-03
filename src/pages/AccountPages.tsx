@@ -47,7 +47,10 @@ export function SignUpPage() {
   async function submit(event: FormEvent) {
     event.preventDefault(); setError("");
     if (!adultGuardianAccepted) { setError("Confirm that you are an adult parent or guardian to continue."); return; }
-    if (password.length < 10) { setError("Use at least 10 characters for your password."); return; }
+    if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      setError("Use at least 12 characters, including lowercase and uppercase letters, a number and a symbol.");
+      return;
+    }
     if (password !== confirmPassword) { setError("Passwords do not match."); return; }
     if (!noticeRead || !accepted) { setError("Please read the Privacy Notice and explicitly accept it to continue."); return; }
     setBusy(true);
@@ -80,8 +83,8 @@ export function SignUpPage() {
     <form className="account-form" onSubmit={submit}>
       <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={80} /></label>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={10} /></label>
-      <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={10} /></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={12} /><small>At least 12 characters, with lowercase and uppercase letters, a number and a symbol.</small></label>
+      <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={12} /></label>
       <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <label className="notice-read"><input type="checkbox" checked={adultGuardianAccepted} onChange={e=>setAdultGuardianAccepted(e.target.checked)} /> I am 18 or older and the parent or legal guardian responsible for this learner.</label>
       <section className="notice-panel">
