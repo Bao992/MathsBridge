@@ -239,3 +239,19 @@ This section supersedes earlier statements that describe CI as pending. It does 
 - This documentation update closes the pending-CI item for commit `b923481` only. It does not close the hosted practice-to-caregiver UI journey, six-reference visual comparison, qualified Sepedi/CAPS review, leaked-password-protection resolution, safeguarding/security sign-off, or controlled shared-development migration-provenance reconciliation.
 
 **Release decision remains: not ready for production.** Keep curriculum Draft and preserve all release controls until the outstanding acceptance and governance gates are explicitly completed and approved.
+
+
+## Live development security and migration audit — 2026-12-03 (read-only)
+
+A fresh read-only inspection of the active `MathsBridge-Dev` Supabase project (`dffcsmeewndzatxhfort`) confirmed the following:
+
+- Supabase Auth leaked-password protection is disabled. This remains a real security-hardening blocker and must be enabled and verified in the Auth security settings before production approval.
+- The Supabase advisor reports RLS disabled on `private.api_rate_limits` and `private.caregiver_consent_receipts`. The advisor wording says these are exposed to browser roles, but direct catalog checks do **not** support that exposure claim in the current configuration: repository `supabase/config.toml` exposes only `public` and `graphql_public`; both private tables have owner-only ACLs; `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on either table. The `private` schema grants `USAGE` to `authenticated`, but no table privileges. Therefore the current evidence does not show direct Data API access to these tables. RLS remains desirable defense-in-depth, but do not apply the advisor's generic SQL without reviewing the service-side access model and validating the consent and rate-limit functions afterward.
+- `public.mb_accept_privacy_notice(text,boolean)` is the one intentionally authenticated-callable SECURITY DEFINER function. Direct inspection confirms it derives the caregiver from `auth.uid()`, pins an empty `search_path`, requires the exact current notice version and explicit guardian attestation, updates only that caregiver's profile, and writes the receipt into the private schema. `anon` cannot execute it. Preserve this endpoint unless an equivalent secure consent workflow replaces it.
+- `private.mb_consume_rate_limit(text,integer,integer)` is SECURITY DEFINER, owned by `postgres`, and executable by `service_role` only; neither browser role can execute it.
+- The live migration listing still contains duplicate logical entries for `seed_grade4_division_draft` and `seed_grade4_patterns_draft` under two version identifiers each. This remains a migration provenance reconciliation task. No migration history was changed.
+- Live content inventory remains 14 topics, 14 lessons, 91 practice questions and 14 home activities. All curriculum records remain Draft. No content or learner data was modified.
+
+All checks above were read-only. No Auth setting, grants, RLS policy, table, migration ledger, curriculum record, or production resource was changed.
+
+**Updated security assessment:** the private-table RLS advisor warning is not evidence of current browser-role table access under the inspected ACL/schema configuration. Leaked-password protection remains disabled and is a confirmed outstanding security item. Migration provenance remains unresolved. Production release remains **not ready**.
