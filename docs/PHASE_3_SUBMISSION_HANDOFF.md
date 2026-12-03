@@ -35,39 +35,16 @@ Both PRs are open, Draft and unmerged. No review submissions or inline review th
 
 ### Automated CI
 
-- Latest completed code verification before the documentation-only handoff: [Run 47030513056](https://github.com/Bao992/MathsBridge/actions/runs/47030513056), commit `4d5c5c290a32927d4668112d6f856b02c13bffab` — both application and database migration/security jobs passed.
-- Application checks include dependency audit, lint, TypeScript, unit tests and production build.
-- Database checks include clean isolated migration replay, security assertions, Auth email-flow checks, concurrency checks and the disposable practice/progress acceptance fixture.
-- The consent-flow regression fix on commit `92341ef9cf27e777d1c18ccc725377b1a442b115` was verified by [Run 47034071613](https://github.com/Bao992/MathsBridge/actions/runs/47034071613), with both application and database migration/security jobs passing. Subsequent documentation-only audit updates are tracked in [Run 47035396823](https://github.com/Bao992/MathsBridge/actions/runs/47035396823); application verification has passed, while the database job is still running at the time of this handoff update. Do not claim the latest documentation head is fully verified until that job completes.
+- Latest PR #8 head at this handoff refresh: `4497e6d747b80c3a1a59cc84992aa9c05f879f10`.
+- [GitHub Actions run 47036544141](https://github.com/Bao992/MathsBridge/actions/runs/47036544141) is validating that exact head. The application verification job has passed; the isolated database migration/security job is still running. Do not describe this commit as fully CI-green until both jobs complete successfully.
+- The immediately preceding fully verified head, `681e42c6a2ce78607dd66d12412ac918a87fb26a`, passed both required jobs in [run 47036019807](https://github.com/Bao992/MathsBridge/actions/runs/47036019807).
+- Application checks include dependency audit, lint, TypeScript, unit tests and production build. Database checks include clean isolated migration replay, security assertions, Auth email-flow checks, concurrency checks and the disposable practice/progress acceptance fixture.
 
 ### Hosted development preview
 
-Preview opened by the owner: https://mathsbridge-gtwdhf1rg-bao-kekana-s-projects.vercel.app
+The owner previously verified caregiver access, learner sign-in, learner dashboard rendering and refresh persistence using the hosted development preview. Those observations do not establish the full lesson → practice → caregiver refresh flow; curriculum remains Draft and the hosted practice acceptance gate remains open.
 
-Owner-provided screenshots confirm:
-- Welcome page and navigation.
-- Learner pairing and learner login forms render.
-- Caregiver dashboard renders in the authenticated caregiver session.
-- Linked Grade 4 test learner is visible.
-- Learner sign-in reaches the learner dashboard.
-- Learner dashboard remains available after refresh.
-
-The learner catalogue displays no lessons for Grade 4 because the topics remain Draft. The caregiver dashboard consequently shows no topic activity and no practice attempts for the linked learner.
-
-## Remaining work and explicit limitations
-
-| Item | Status / next action |
-|---|---|
-| Application and database CI on code head | Passed |
-| Hosted caregiver and learner access | Owner-verified |
-| Database practice submission and progress calculations | Passed in isolated CI with disposable synthetic fixture |
-| Full hosted UI lesson → practice → caregiver refresh | Pending reviewed test content and safe non-production acceptance |
-| Responsive visual comparison against approved references S2, S3, S10, S11, S12 and M1 | Outstanding |
-| Qualified Sepedi translation review | Outstanding |
-| Qualified Mathematics/CAPS content review | Outstanding |
-| Final safeguarding and security sign-off | Outstanding |
-| Leaked-password protection | Disabled in development; resolve availability/configuration before production |
-| Shared development migration-history provenance discrepancy | Requires controlled review and reconciliation; do not edit ledger ad hoc |
+Latest documentation-only preview for commit `4497e6d747b80c3a1a59cc84992aa9c05f879f10` is building at: https://mathsbridge-ea4f6x559-bao-kekana-s-projects.vercel.app. This is a Preview deployment, not Production. Do not claim it is READY until the deployment state confirms that.
 
 ## Curriculum safety
 
@@ -77,9 +54,9 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 
 ## Release decision
 
-**Engineering handoff: suitable for engineering submission.** The latest application and database CI validation passed on PR #8 head `92341ef9cf27e777d1c18ccc725377b1a442b115` in Run 47034071613. The run includes the consent-flow regression test fix and both required jobs passed. This is not production-release approval.
+**Engineering handoff: in progress.** The immediately preceding code head passed both CI jobs. On the current PR #8 head, application verification has passed while database migration/security verification remains in progress. The engineering handoff must not be marked fully verified until that job passes.
 
-**Production release: not approved.** External content review, safeguarding/security sign-off, responsive visual acceptance, hosted practice acceptance and migration-provenance reconciliation remain open. PR merges, production deployment, production data changes and curriculum publication are separate approval gates.
+**Production release: not approved.** External content review, safeguarding/security sign-off, responsive visual acceptance, hosted practice acceptance, language preference capability/translation decisions and migration-provenance reconciliation remain open. PR merges, production deployment, production data changes and curriculum publication are separate approval gates.
 
 ## Relevant records
 
