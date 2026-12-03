@@ -9,20 +9,20 @@
 
 | Grade | Topic | Lessons | Questions | Home activities | Mathematics/CAPS review | Sepedi review |
 |---|---|---:|---:|---:|---|---|
-| 4 | Fractions | 1 | 8 | 1 | Required | Required; existing initial translation is unreviewed |
-| 4 | 2D shapes | 1 | 5 | 1 | Required | Required |
-| 4 | Whole Numbers: Division | 1 | 7 | 1 | Required | Required |
-| 4 | Geometric Patterns | 1 | 5 | 1 | Required | Required |
-| 4 | Numeric Patterns | 1 | 5 | 1 | Required | Required |
-| 5 | Fractions and equivalent fractions | 1 | 6 | 1 | Required | Required |
-| 5 | Measurement | 1 | 7 | 1 | Required | Required |
-| 6 | Decimals | 1 | 6 | 1 | Required | Required |
-| 6 | Geometry | 1 | 7 | 1 | Required | Required |
-| 7 | Integers | 1 | 7 | 1 | Required | Required |
-| 7 | Ratio and proportion | 1 | 7 | 1 | Required | Required |
-| 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | Required | Required |
-| 7 | Functions and Relationships | 1 | 7 | 1 | Required | Required |
-| 7 | Exponents | 1 | 7 | 1 | Required | Required |
+| 4 | Fractions | 1 | 8 | 1 | Required | Required; AI-assisted draft is unreviewed |
+| 4 | 2D shapes | 1 | 5 | 1 | Required | Required — AI draft only |
+| 4 | Whole Numbers: Division | 1 | 7 | 1 | Required | Required — AI draft only |
+| 4 | Geometric Patterns | 1 | 5 | 1 | Required | Required — AI draft only |
+| 4 | Numeric Patterns | 1 | 5 | 1 | Required | Required — AI draft only |
+| 5 | Fractions and equivalent fractions | 1 | 6 | 1 | Required | Required — AI draft only |
+| 5 | Measurement | 1 | 7 | 1 | Required | Required — AI draft only |
+| 6 | Decimals | 1 | 6 | 1 | Required | Required — AI draft only |
+| 6 | Geometry | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Integers | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Ratio and proportion | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Functions and Relationships | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Exponents | 1 | 7 | 1 | Required | Required — AI draft only |
 | **Total** | **14 topics** | **14** | **91** | **14** | **No approvals recorded** | **No approvals recorded** |
 
 All topic, lesson, question and activity records are Draft. The hosted dual-review publication gate is enabled and tested. The gate requires distinct Mathematics/CAPS and Sepedi reviewer identities and ties both approvals to a fingerprint of the exact reviewed content.
@@ -55,7 +55,7 @@ The two disciplines must be approved by different people. One person must not ap
 
 ## Sepedi moderation checklist — complete for every topic
 
-- [ ] Replace every translation-pending marker with learner-facing Sepedi.
+- [ ] Independently review and revise the AI-assisted learner-facing Sepedi draft for every topic; AI drafting does not satisfy this approval.
 - [ ] Review grammar, spelling, orthography, register, naturalness and consistency.
 - [ ] Check mathematical terminology against authoritative Sepedi terminology resources where available.
 - [ ] Ensure explanations preserve the same mathematical concept as the English source.
@@ -142,3 +142,10 @@ These checks establish field completeness and answer-option consistency, not ped
 ## Release boundary
 
 Do not publish any topic based only on this pack, automated tests, an AI review or a successful CI run. Publication requires actual independent reviewer approvals, current source fingerprints, the authoritative 2027 curriculum reconciliation, and an explicit controlled release decision. No production changes are authorised by this document.
+
+
+## AI-assisted draft status update — 2026-12-03
+
+All 14 `sepedi_explanation` fields in MathsBridge-Dev now contain preliminary AI-assisted Sepedi drafts. Every field includes an explicit statement that the text is an initial AI-assisted draft and has not been checked by a Sepedi specialist. This removes translation placeholders from the lesson-explanation field, but it does not satisfy independent Sepedi moderation. The current schema stores worked examples and practice question text/options/feedback in English fields; complete Sepedi assessment content would require a separate schema/UI scope.
+
+See [AI-assisted curriculum audit](PHASE_3_AI_ASSISTED_AUDIT.md) for the topic-by-topic review, question audit observations, provisional glossary, source limitations and remaining acceptance blockers. The exact 2027 ATP PDF page/week/hour reconciliation remains outstanding because the embedded public files and amended Grade 6/7 plans were not retrievable in this session.
