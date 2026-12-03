@@ -1,0 +1,105 @@
+# Phase 3 Release Readiness and External Review Pack
+
+Last updated: 2026-12-03
+
+## Current engineering evidence
+
+- Phase 3 branch: `phase3/learner-overview-acceptance`.
+- Latest documented head: `c617343c5f9904a3f73b93a68eee4d293528a319`.
+- GitHub Actions run [47020455975](https://github.com/Bao992/MathsBridge/actions/runs/47020455975) completed successfully on that exact head.
+- PR #7 and PR #8 remain open draft pull requests. No merge or production deployment is authorised by this checklist.
+- Development curriculum inventory was queried read-only on 2026-12-03: 14 topics, 14 lessons, 91 practice questions and 14 home activities across Grades 4–7. All 14 topics are Draft.
+
+## Acceptance evidence still required
+
+### A. Learner practice to caregiver progress
+
+Use a dedicated test caregiver and learner in the development environment, with approved test content only.
+
+1. Record the learner's baseline topic and overall progress values in the caregiver dashboard.
+2. Sign in as the learner and complete one known-correct practice question.
+3. Confirm the attempt is recorded once and feedback matches the answer.
+4. Return to caregiver view and refresh the learner's progress.
+5. Confirm the overall attempt count, correct count, accuracy and last-activity timestamp update as expected.
+6. Confirm the corresponding topic-level values update and are scoped to the correct learner.
+7. Repeat with a known-incorrect answer and verify correct/incorrect counts and accuracy.
+8. Confirm retrying a failed network request reuses the original idempotency key and does not duplicate an attempt.
+9. Confirm a second learner and an unrelated caregiver cannot see this learner's records.
+
+Record test date, environment, learner test ID (not learner name), before/after values, screenshots with personal data masked, and pass/fail for every step. Do not use real children's personal data for test evidence.
+
+### B. Sepedi and CAPS content review
+
+Every topic, lesson, question, worked example and home activity must be reviewed by qualified reviewers before publication.
+
+Reviewer checks:
+- Sepedi spelling, grammar, idiomatic phrasing and age-appropriate vocabulary.
+- Mathematical correctness and consistency of terminology.
+- CAPS alignment for the stated grade, term and topic.
+- Worked-example steps are complete and understandable.
+- Question wording is unambiguous; answer keys and explanations are correct.
+- Difficulty and scaffolding are appropriate for Grades 4–7.
+- Home activities are safe, practical, accessible and do not require costly materials.
+- Translation preserves mathematical meaning rather than translating word-for-word.
+- Any culturally specific example is respectful and locally understandable.
+
+For each content item, record item ID, grade, reviewer role/qualification, review date, outcome, corrections required and approval reference. Keep content Draft until both language and subject/curriculum review are signed off.
+
+### C. Safeguarding and security sign-off
+
+- Review caregiver age/guardian attestation and privacy-notice consent wording and evidence.
+- Confirm learner identifiers and PINs are not exposed in URLs, logs, analytics or client-visible errors.
+- Verify PIN reset invalidates previous learner sessions and unlinking revokes access.
+- Test caregiver/learner isolation, authorization boundaries and rate limits.
+- Review retention, deletion, incident response and support escalation procedures for learner data.
+- Confirm the privacy notice, consent wording and data-handling process have appropriate legal/privacy review.
+- Resolve or formally accept the Supabase leaked-password-protection warning. Current development advisor reports this control is disabled.
+- Review the authenticated SECURITY DEFINER consent RPC as an intentional API surface; retain the body-level identity, version and guardian-attestation checks and least-privilege grants.
+- Re-run security advisors and attach the dated results to the release record.
+
+### D. Hosted-preview visual acceptance
+
+Compare the implemented desktop and mobile layouts with approved references S2, S3, S10, S11, S12 and M1.
+
+For each reference, record:
+- Viewport and browser.
+- Screenshot of the matching route and state.
+- Differences in layout, spacing, typography, colour, hierarchy and responsive behaviour.
+- Severity and owner of any issue.
+- Retest evidence after correction.
+
+Authenticated preview testing must use an authorised account through the normal Vercel access flow. Do not bypass deployment protection or share credentials.
+
+## Development migration-history reconciliation (read-only findings)
+
+The development database migration ledger contains duplicate logical entries for:
+- `seed_grade4_division_draft`: versions `20261203010936` and `20261203011900`.
+- `seed_grade4_patterns_draft`: versions `20261203011026` and `20261203011928`.
+
+The current Phase 3 branch contains canonical migration files:
+- `20261203013000_seed_grade4_division_draft.sql`
+- `20261203013500_seed_grade4_patterns_draft.sql`
+
+This is a provenance discrepancy, not proof that duplicate content exists. A read-only content inventory previously found one logical content set per topic. Do not delete migration ledger rows, manually edit migration history, or replay seed scripts against the shared database.
+
+Controlled reconciliation procedure:
+1. Freeze ad hoc migration/seed execution against the shared development project.
+2. Compare each historical ledger entry's SQL/source, commit and deployment provenance with the canonical branch migration files.
+3. Compare stable topic/lesson/question/activity identifiers and row counts, including duplicate-key and orphan checks.
+4. Have the database owner review and approve a written reconciliation plan.
+5. Reconcile only through a reviewed, auditable migration procedure in a disposable clone first.
+6. Verify the clone's schema, content counts, constraints and migration status.
+7. Apply to shared development only after explicit approval and a recorded backup/rollback plan.
+8. Re-run the complete database CI suite and retain before/after evidence.
+
+No migration-history repair has been performed.
+
+## Current advisor findings (development project)
+
+- `auth_leaked_password_protection`: WARN; disabled.
+- `authenticated_security_definer_function_executable`: WARN for `public.mb_accept_privacy_notice(text, boolean)`. This function is intentionally callable by authenticated caregivers; preserve its strict body checks and document the exception.
+- Three INFO unused-index notices were returned for attempts and lesson-feedback indexes. Do not drop indexes without query-plan and workload evidence.
+
+## Release decision
+
+**Not ready for production release.** Release remains blocked on practice-to-progress acceptance, qualified Sepedi/CAPS review, safeguarding/security sign-off, authenticated visual acceptance, and controlled migration-provenance reconciliation. Curriculum publication, production changes, PR merges and production deployment require their own explicit approvals.
