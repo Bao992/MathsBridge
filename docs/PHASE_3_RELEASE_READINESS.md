@@ -210,3 +210,19 @@ No CSS or application behavior was changed as part of this source review. No vis
 A source-level review of `src/pages/WelcomePage.tsx`, `src/pages/AccountPages.tsx` and `src/app/App.tsx` found that the welcome and account screens display static “Sepedi + English” labels, but there is no interactive language selector, locale state, translation catalogue, or persisted language preference in the reviewed application entry points. The visible language pill is descriptive, not a functioning control.
 
 This is a product capability gap, not a verified defect in the existing account lifecycle. Do not claim that users can switch or persist their preferred language. Before implementing it, the product owner should confirm the initial supported UI languages, translation ownership/review process, and whether the preference should apply to caregiver screens, learner instruction, or both. Sepedi curriculum and instructional translations still require qualified review.
+
+
+
+## Latest exact-head engineering status — 2026-12-03
+
+This section supersedes earlier statements that describe CI as pending. It does not waive any human acceptance or release gate.
+
+- PR #8 exact head: `b36375cc256b0a52d80a5529f0044abd6eb19aad`. GitHub Actions [run 47052316796](https://github.com/Bao992/MathsBridge/actions/runs/47052316796) completed successfully; both application verification and database migrations/security verification passed.
+- Exact-head Vercel Preview is READY: https://mathsbridge-19phk2vaq-bao-kekana-s-projects.vercel.app (deployment `dpl_6GfjQeBR5R4AhTy2yTqN9aGPWssK`). Preview only, not Production.
+- PR #7 exact head `8046eaa24da9553bd7fb2a105f3bf808220d4ab8` has successful application and database/security checks in runs [46961064637](https://github.com/Bao992/MathsBridge/actions/runs/46961064637) and [46961052313](https://github.com/Bao992/MathsBridge/actions/runs/46961052313).
+- PR #7 and PR #8 remain open, Draft and unmerged. PR #8 is stacked on PR #7.
+- Automated CI and Preview readiness do not establish authenticated screenshot parity, assistive-technology acceptance, qualified Sepedi and Mathematics/CAPS approval, or a real hosted lesson/practice/caregiver-refresh journey using reviewed content.
+- Curriculum remains Draft; leaked-password protection remains disabled; shared development migration-provenance reconciliation remains outstanding. The authenticated SECURITY DEFINER consent RPC warning remains a documented intentional endpoint with security assertions.
+- No PR merge, production deployment, curriculum publication, production data change, Auth setting change, or migration-ledger repair has been performed.
+
+**Decision:** engineering CI evidence is complete for the two recorded PR heads. Production release remains **not ready** until the acceptance and governance gates above are completed and approved.
