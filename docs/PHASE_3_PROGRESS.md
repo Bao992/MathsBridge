@@ -188,3 +188,14 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - PR #7 and PR #8 remain open, draft and unmerged. PR #8 remains stacked on PR #7.
 - Remaining gates are unchanged: authenticated visual acceptance; practice/progress verification with reviewed test content; qualified Sepedi and Mathematics/CAPS review; leaked-password protection resolution before production; final safeguarding/security sign-off; and controlled development migration-provenance reconciliation.
 - No production deployment or production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
+
+
+## Latest exact-head CI and hosted preview verification — 2026-12-03
+
+- Current PR #8 head: `ac1efd1f36ebd9f8e75371b317920ffcb7eef630`.
+- GitHub Actions run [47022861278](https://github.com/Bao992/MathsBridge/actions/runs/47022861278) completed successfully on that exact head; both required jobs passed.
+- Exact-head Vercel preview is READY: https://mathsbridge-565c51oz9-bao-kekana-s-projects.vercel.app.
+- Hosted SPA entry routes `/`, `/login`, `/learner`, `/caregiver`, `/settings` and `/auth/callback` returned HTTP 200. The current JavaScript and CSS assets also returned HTTP 200 with expected content types.
+- Vercel reported no runtime error clusters in the preceding 24 hours and no unresolved toolbar feedback threads for this branch.
+- This is delivery-level verification, not an authenticated browser journey or real hosted practice/progress acceptance. Screenshot-based comparison against S2, S3, S10, S11, S12 and M1 remains outstanding.
+- PR #7 and PR #8 remain open, draft and unmerged. No production deployment, production database mutation, curriculum publication, migration-ledger repair or PR merge occurred.
