@@ -82,6 +82,7 @@ function useOfflineStatus(): boolean {
 
 export function WelcomePage({ startupError = false }: WelcomePageProps) {
   const offline = useOfflineStatus();
+  useEffect(() => { document.title = "MathsBridge | Understand Mathematics"; }, []);
 
   return (
     <main className="welcome-page">
