@@ -20,6 +20,12 @@ describe("S1 Welcome", () => {
         "Sepedi explanations, English Mathematics terms, worked examples and practice.",
       ),
     ).toBeTruthy();
+    expect(screen.getByRole("note", { name: "Prototype review status" }).textContent).toContain(
+      "AI-assisted Sepedi drafts",
+    );
+    expect(screen.getByRole("note", { name: "Prototype review status" }).textContent).toContain(
+      "have not yet received independent Mathematics/CAPS and Sepedi moderation",
+    );
     expect(screen.getByRole("link", { name: "Create caregiver account" }).getAttribute("href")).toBe(
       "/sign-up",
     );
