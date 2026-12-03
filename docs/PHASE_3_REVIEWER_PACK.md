@@ -16,14 +16,14 @@
 | 4 | Numeric Patterns | 1 | 5 | 1 | Required | Required — AI draft only |
 | 5 | Fractions and equivalent fractions | 1 | 6 | 1 | Required | Required — AI draft only |
 | 5 | Measurement | 1 | 7 | 1 | Required | Required — AI draft only |
-| 6 | Decimals | 1 | 6 | 1 | Required | Required — AI draft only |
+| 6 | Decimals | 1 | 7 | 1 | Required | Required — AI draft only |
 | 6 | Geometry | 1 | 7 | 1 | Required | Required — AI draft only |
 | 7 | Integers | 1 | 7 | 1 | Required | Required — AI draft only |
-| 7 | Ratio and proportion | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Ratio and rate | 1 | 7 | 1 | Required | Required — AI draft only |
 | 7 | Numeric and Geometric Patterns | 1 | 7 | 1 | Required | Required — AI draft only |
-| 7 | Functions and Relationships | 1 | 7 | 1 | Required | Required — AI draft only |
+| 7 | Functions and Relationships | 1 | 8 | 1 | Required | Required — AI draft only |
 | 7 | Exponents | 1 | 7 | 1 | Required | Required — AI draft only |
-| **Total** | **14 topics** | **14** | **91** | **14** | **No approvals recorded** | **No approvals recorded** |
+| **Total** | **14 topics** | **14** | **93** | **14** | **No approvals recorded** | **No approvals recorded** |
 
 All topic, lesson, question and activity records are Draft. The hosted dual-review publication gate is enabled and tested. The gate requires distinct Mathematics/CAPS and Sepedi reviewer identities and ties both approvals to a fingerprint of the exact reviewed content.
 
