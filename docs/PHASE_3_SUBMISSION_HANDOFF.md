@@ -255,3 +255,10 @@ This automated audit is not screen-reader or full keyboard-only acceptance, auth
 - Remaining gates: authenticated caregiver/learner walkthrough and practice-to-caregiver refresh using reviewed content; full keyboard-only and screen-reader acceptance; visual/design sign-off against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; final safeguarding/security sign-off including the hosted password-policy/leaked-password-protection limitation; product-owner language-preference decision; and controlled development migration-provenance reconciliation.
 
 **Engineering verification:** automated CI, public-route browser smoke, axe audit and responsive matrix are green for the current documented Preview. **Production release remains not approved.** Keep curriculum Draft and PRs open/Draft. No Production deployment, hosted Auth setting/plan change, production-data mutation, curriculum publication or migration-ledger repair has occurred.
+
+
+## Post-deployment re-verification — 2026-12-03
+
+On the READY Preview deployment built from documentation head `1702ecb65b097588c351058d3de2c035210bd48a` (`dpl_3pdX6YCYGWcufn2bGzvpmVAq2uJk`), I reran Chromium and axe-core 4.10.3 against all eight routes. Every route returned HTTP 200, rendered a main landmark and primary H1, and had **zero axe violations and zero incomplete checks**. The individual route pass counts were: welcome 28, signup 32, login 27, forgot-password 26, reset-password 31, learner 25, caregiver 27, settings 27. A fresh responsive sweep of the same eight routes at 320, 375, 768, 1024 and 1280 CSS-pixel widths passed **40/40** with no horizontal overflow.
+
+This re-verifies the actual newly deployed Preview, rather than relying only on the earlier Preview's results. These remain automated public-route checks; they do not establish authenticated caregiver/learner acceptance, complete manual keyboard or screen-reader acceptance, visual approval, curriculum review or release sign-off.
