@@ -194,3 +194,12 @@ PR #7 remains open/Draft at `8046eaa24da9553bd7fb2a105f3bf808220d4ab8`; its appl
 Outstanding owner/reviewer gates: authenticated browser walkthrough and visual/responsive comparison against S2/S3/S10/S11/S12/M1; keyboard-only and screen-reader verification; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson/practice-to-caregiver-refresh journey using reviewed content; product-owner language preference/translation workflow decision; hosted server-side password policy verification and decision on unavailable leaked-password protection under the current Supabase Free plan; final safeguarding/security sign-off; and controlled shared-development migration-provenance reconciliation.
 
 **Handoff status:** automated engineering verification is green for the exact PR #8 head. Engineering handoff may proceed with the above limitations visible. **Production release is not approved.** Keep PRs Draft/unmerged and curriculum Draft. No production data, hosted Auth configuration, billing, migration ledger or curriculum publication was changed.
+
+
+### Latest page-title accessibility improvement — 2026-12-03
+
+- PR #8 tested code head `d834acd49bba32453cccb1dce557797ca8e4cfb6` adds descriptive document titles for the welcome and account screens, with component tests.
+- Exact-head CI run [47059952050](https://github.com/Bao992/MathsBridge/actions/runs/47059952050) completed successfully: application and database/security jobs both passed.
+- Exact tested Vercel Preview is READY: https://mathsbridge-f91ehaukp-bao-kekana-s-projects.vercel.app. Eight route smoke checks returned HTTP 200.
+- This does not replace authenticated browser, screen-reader, keyboard-only or visual/responsive acceptance.
+- PRs remain Draft/unmerged; no Production deployment or curriculum publication is authorised.
