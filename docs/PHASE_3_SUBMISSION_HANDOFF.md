@@ -224,3 +224,10 @@ A 40-case responsive browser sweep covered eight routes at 320, 375, 768, 1024 a
 Compared the live signup, login and recovery screens at 487px with approved reference exports S2, S11 and S12 in `docs/designs/`. The current signup adds the expanded Privacy Notice and separate guardian/privacy acknowledgements; login and recovery use a simplified brand header; password visibility is a labelled checkbox rather than the reference eye-control treatment. These differences need product/design acceptance. Do not remove safeguarding or consent content solely to match a screenshot. Authenticated references S3, S10 and M1 were not live-tested because no authenticated caregiver/learner session was available.
 
 Exact CSS-fix-head CI [run 47062153536](https://github.com/Bao992/MathsBridge/actions/runs/47062153536) passed both application and database/security jobs. Preview is READY: https://mathsbridge-rmewwkhsx-bao-kekana-s-projects.vercel.app. Screen-reader testing, full keyboard-only acceptance, authenticated workflow checks and design-owner sign-off remain open.
+
+
+### Automated accessibility audit — 2026-12-03
+
+Ran axe-core 4.10.3 in Chromium at 1280×900 on all eight public SPA routes (`/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`). The audit reported zero axe violations on all eight routes. One homepage inconclusive item identified an `aria-label` on a plain language-pill `span`; because the visible `Sepedi + English` text already names the badge, the redundant attribute was removed and a component test now asserts the visible text. Fix commit `6f7296b11e1f8f0ad599db0c2dc448ea151677dc`; test commit `44c776db75f252f3dfe4c56e454877b50eb1a098`.
+
+This is automated DOM-level evidence only, not screen-reader acceptance, full keyboard-only acceptance, contrast sign-off, authenticated-flow acceptance or full accessibility conformance. Exact-head CI and Preview verification for these two commits remain pending.
