@@ -142,3 +142,16 @@ The earlier verification snapshots above are historical. The current state is:
 - PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production-data change, Auth setting change or migration-ledger repair has occurred.
 
 **Current decision:** automated engineering verification is green for the exact PR #8 head and its Preview is READY. Engineering handoff may be submitted with the remaining acceptance gates explicitly disclosed. **Production release is not approved.**
+
+
+## Latest exact-head verification — 2026-12-03 (8dbb58f)
+
+- Current PR #8 head: `8dbb58fbd86091ff8c6ffb41c68897e6428a6a60`.
+- GitHub Actions [run 47056160622](https://github.com/Bao992/MathsBridge/actions/runs/47056160622) completed successfully on this exact head. Both required jobs passed.
+- Application job: dependency audit summary, lint, TypeScript type-check, unit tests and production bundle build all passed.
+- Database/security job: isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, disposable published-fixture practice/caregiver-progress assertions and clean shutdown all passed.
+- Exact-head Vercel Preview is READY: https://mathsbridge-joyk4nokr-bao-kekana-s-projects.vercel.app (deployment `dpl_4SikymaN2Sa6toELpx96AGNH19sE`). Preview only; not Production.
+- The latest test-only change replaced three weak signup fixture passwords with values meeting the implemented 12-character mixed-character policy; no validation or security check was weakened.
+- Automated engineering verification is green. This does not resolve hosted leaked-password protection, which remains disabled on the current Supabase Free plan. Local config/client validation does not establish hosted server-side enforcement.
+- Remaining gates: authenticated visual/responsive comparison against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; hosted lesson/practice-to-caregiver-refresh acceptance using reviewed content; language-preference/translation-workflow decision; safeguarding/security sign-off; and controlled shared-development migration-provenance reconciliation.
+- PR #7 and PR #8 remain open, Draft and unmerged. No Production deployment, curriculum publication, production-data mutation, hosted Auth configuration/plan change, or migration-ledger repair has occurred.
