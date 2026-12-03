@@ -75,3 +75,19 @@ The synthetic CI fixture is test data only. It is not part of the learner curric
 - A source-level responsive/accessibility inspection is recorded in `docs/PHASE_3_RELEASE_READINESS.md`. It confirms responsive CSS patterns, focus-visible rules and reduced-motion support, but does not establish screenshot parity or assistive-technology acceptance.
 - Authenticated visual comparison against S2, S3, S10, S11, S12 and M1 remains outstanding. A full browser accessibility audit and hosted lesson → practice → caregiver-refresh journey also remain outstanding.
 - PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production data mutation or migration-ledger repair was performed.
+
+
+## Submission verification — supersedes earlier pending-CI notes (2026-12-03)
+
+The earlier verification snapshots above are historical. The current state is:
+
+- Current PR #8 head: `1a22bceb53c506de10e946cfdd6933ecbfd5f275`.
+- [GitHub Actions run 47036732178](https://github.com/Bao992/MathsBridge/actions/runs/47036732178) completed successfully on that exact head.
+- **Verify application: passed.**
+- **Verify database migrations and security: passed.**
+- Vercel preview for that exact head is **READY**: https://mathsbridge-9oum5oksb-bao-kekana-s-projects.vercel.app (deployment `dpl_6Ri529z3DXkJU9MuLxA22VscBDs1`). Preview only, not production.
+- PR #7 and PR #8 remain open, Draft and unmerged. PR #8 is stacked on PR #7.
+- This closes the pending automated-CI gate for the current PR #8 head. It does not close the manual visual, curriculum, hosted practice, safeguarding/security or migration-provenance gates listed above.
+- No production deployment, production data mutation, curriculum publication or migration-ledger repair has been performed.
+
+**Engineering submission status:** implementation and automated CI evidence are ready to submit with the outstanding acceptance gates explicitly disclosed. **Production release status:** not approved.
