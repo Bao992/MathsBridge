@@ -165,3 +165,67 @@ A regression assertion was added to `supabase/tests/security_assertions.sql` to 
 - [DBE National Circulars index](https://www.education.gov.za/Curriculum/NationalCirculars.aspx) was checked on 3 December 2026; it did not yet list Circular S19 of 2026. The [SAOU notice](https://www.saou.co.za/site/c0cc1c10/veranderinge-en-aankondigings-changes-and-announcements?preview=true) reports amendments to the 2027 Mathematics ATPs for Grades 6–8. The primary circular and amended Grade 6/7 ATP versions must still be obtained and archived.
 
 **Disposition:** demo isolation, current Draft state, browser access controls and the expanded exact-head CI checks are verified. The broad topic choices are plausible, but full page-by-page 2027 CAPS/ATP reconciliation and qualified Sepedi/Mathematics review remain outstanding. The database content remains Draft; no publication is authorised.
+
+
+## Publication-gate implementation — 2026-12-03
+
+The Phase 3 branch now contains migration `20261203020000_require_dual_curriculum_review.sql`:
+
+- Adds `private.lesson_review_approvals`, with one approval slot per lesson for `mathematics_caps` and one for `sepedi`.
+- Records reviewer name, role, review timestamp, source/version reference and an explicit approval flag.
+- Keeps reviewer evidence in the non-exposed `private` schema with RLS enabled; browser roles cannot read or write it. The trusted `service_role` records it.
+- The publication RPC now requires both approvals for every draft lesson and rejects the same reviewer identity approving both disciplines.
+- A database-side placeholder detector blocks known translation-pending, placeholder, TODO and unreviewed Sepedi marker phrases before publication.
+- The existing service-role-only execution boundary and empty `search_path` are retained.
+- All existing curriculum stays Draft. The migration is committed to the Phase 3 branch; it has not been applied to the hosted development database or production.
+
+Automated coverage was added in `supabase/tests/publication_gate_behavior.sql` and wired into `.github/workflows/ci.yml`. The disposable test proves rejection with no approvals, one approval, the same reviewer in both roles, and translation-placeholder text; it then proves a clean fixture can publish only after distinct Mathematics/CAPS and Sepedi approvals and replacement of the placeholder. The security assertions also verify private-table access and service-role-only publication.
+
+## Topic-to-ATP crosswalk — provisional 2026 baseline, not 2027 sign-off
+
+The following is the best-supported crosswalk from the accessible DBE 2026 ATPs/CAPS and the current lesson reviewer notes. It is deliberately labelled **provisional**: it must not be represented as a completed 2027 alignment until the exact amended 2027 Grade 6 and Grade 7 plans and the Circular S19 of 2026 annexures are available and reconciled.
+
+| Grade | MathsBridge topic | Accessible baseline placement | Time / scope evidence | Assessment requirements to plan against | 2027 status |
+|---|---|---|---|---|---|
+| 4 | Fractions | Term 3, Weeks 1–3 | 9 hours; compare/order common fractions, equivalent fractions, division/fractions, same-denominator addition, grouping and sharing | Term 3 project combining Terms 1–3, completed before term end; Term 3 test | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 4 | Whole Numbers: Division | Term 2, Weeks 1–3 | 15 hours; 2-digit ÷ 1-digit and 3-digit ÷ 1-digit; estimation, partitioning and inverse operations | Term 2 investigation on any one Term 2 topic before teaching; Term 1–2 test in Weeks 11–12 | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 4 | Geometric Patterns | Term 2, Week 4 | 6 hours; extend learner-created patterns, rules not limited to constant difference/ratio, input/output via flow diagrams | Same Term 2 investigation and Term 1–2 test | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 4 | Numeric Patterns | Term 2, Week 5 | 9 hours; constant difference or ratio, learner-created patterns and verbal rules | Same Term 2 investigation and Term 1–2 test | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 4 | 2D shapes | Term 2, Weeks 6–7 | 12 hours; triangles, squares, rectangles, quadrilaterals, pentagons, hexagons, heptagons and circles | Same Term 2 investigation and Term 1–2 test | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 5 | Fractions and equivalent fractions | Term 2, Weeks 4–5 | 9 hours; order to at least twelfths, same-denominator operations, mixed numbers, fractions of whole numbers and equivalence | Term 2 investigation before teaching one Term 2 topic; Term 1–2 test in Weeks 11–12 | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 5 | Measurement | Term 3, Week 6 (Length); Weeks 7–8 (Perimeter, Area and Volume) | 6 hours for Length; 9 hours for Perimeter/Area/Volume; unit conversion, perimeter, grid area and cube-packing volume | Term 3 project combining Terms 1–3 before term end; Term 3 test | 2027 PDF listed by WCED; exact 2027 page/week confirmation outstanding |
+| 6 | Decimals | Term 2 in the accessible 2026 plan | Decimal fractions: place value, ordering, comparison, calculations and equivalence; 2026 plan shows a 12-hour allocation | Term 2 investigation before teaching one Term 2 topic; Term 1–2 revision/test | **Blocked:** Grade 6 is affected by reported Circular S19 of 2026 amendments; amended 2027 term/week/hours/assessment not independently obtained |
+| 6 | Geometry | Term 3 in the accessible 2026 plan | 2-D shapes; polygons, side/angle properties, rectangles/parallelograms, informal angle comparison, grid drawings and circles; CAPS scope 8 hours | Term 3 project and formal assessment; exact amended ATP task/term-week mapping to be checked | **Blocked:** Grade 6 is affected by reported Circular S19 of 2026 amendments; amended 2027 term/week/hours/assessment not independently obtained |
+| 7 | Ratio and proportion | Term 1, within the Whole Numbers unit (Weeks 1–3) | 13.5 hours is the combined Whole Numbers allocation; ratio/rate and sharing are included in its problem-solving scope | In-class 2-hour Whole Numbers assignment in the assessment week; Term 1 test covers Term 1 topics | **Blocked:** Grade 7 is affected by reported Circular S19 of 2026 amendments; amended 2027 plan not independently obtained. The draft title also says “proportion” although the current lesson mainly covers ratio, rate and sharing; reviewer must confirm scope/title |
+| 7 | Exponents | Term 2, Weeks 1–2 | 6 hours; squares/roots to 12², cubes/roots to 6³, exponential notation and operations | Term 2 investigation on one topic before teaching; Term 1–2 test | **Blocked:** amended 2027 Grade 7 plan not independently obtained |
+| 7 | Integers | Term 2, Weeks 3–5 | 12.5 hours; count/order/compare, add/subtract, commutative and associative addition | Same Term 2 investigation and Term 1–2 test | **Blocked:** amended 2027 Grade 7 plan not independently obtained |
+| 7 | Numeric and Geometric Patterns | Term 2, Weeks 6–7 | 9 hours; physical/diagram/table patterns, not limited to constant difference/ratio, justify general rules | Same Term 2 investigation and Term 1–2 test | **Blocked:** amended 2027 Grade 7 plan not independently obtained |
+| 7 | Functions and Relationships | Term 2, Weeks 8–9 | 9 hours; input/output, flow diagrams, tables, formulae and equivalent forms | Same Term 2 investigation and Term 1–2 test | **Blocked:** amended 2027 Grade 7 plan not independently obtained |
+
+**Important assessment interpretation:** ATP assessment columns sometimes specify a formal task that is administered before teaching one selected topic (for example, an investigation). Do not treat this as a topic test or assume that the topic is taught before the task. Confirm the school’s actual Programme of Assessment and any provincial/district additions before scheduling learner assessments.
+
+### 2027 amendment retrieval result
+
+- The WCED ePortal lists DBE-authored 2027 Grade 6 and Grade 7 Mathematics ATP resources, revision date 17 November 2026: [Grade 6 English ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-6), [Grade 7 English ATP](https://wcedeportal.westerncape.gov.za/eresource/atp-mathematics-gr-7), [Grade 6 Afrikaans listing](https://wcedeportal.westerncape.gov.za/eresource/jop-wiskunde-gr-6), [Grade 7 Afrikaans listing](https://wcedeportal.westerncape.gov.za/eresource/jop-wiskunde-gr-7).
+- SAOU’s 1 December 2026 notice reports Circular S19 of 2026 amendments to Mathematics ATPs for Grades 6–8 and says the amended plans are available to members on SAOU-Online. The notice does not publish the Mathematics-specific amendment text or revised topic/week tables.
+- The DBE National Circulars index checked on 3 December 2026 still did not expose Circular S19 of 2026. It therefore was not possible to authenticate the actual circular or its Grade 6/7 annexures from the public DBE circular index during this session.
+- The existence of a 17 November 2026 ATP listing is not proof that it incorporates the subsequently reported Circular S19 changes. No exact amended Grade 6/7 term/week/hour/assessment changes are asserted here. This task remains blocked pending the actual circular and amended source PDFs from DBE/SAOU.
+- References: [SAOU notice on Circular S19 of 2026](https://www.saou.co.za/veranderinge-en-aankondigings-changes-and-announcements), [DBE National Circulars index](https://www.education.gov.za/Curriculum/NationalCirculars.aspx), [2026 Grade 4 ATP](https://www.education.gov.za/Portals/0/Documents/Recovery%20plan%20page/2026%20ATPs/2026_ATP_Mathematics_Grade%204.pdf?ver=2026-01-20-202040-057), [2026 Grade 5 ATP](https://www.education.gov.za/Portals/0/Documents/Recovery%20plan%20page/2026%20ATPs/2026_ATP_Mathematics_Grade%205.pdf?ver=2026-01-20-202040-100), [2026 Grade 7 ATP term 2 extract](https://www.theanswer.co.za/wp-content/uploads/2026/01/2026-Gr-7-Mathematics-ATP-Term-1-4.pdf), [DBE CAPS Intermediate Phase Mathematics](https://www.education.gov.za/Portals/0/CD/National%20Curriculum%20Statements%20and%20Vocational/CAPS%20IP%20%20MATHEMATICS%20GR%204-6%20web.pdf?ver=2015-01-27-161430-553), [DBE CAPS Senior Phase Mathematics](https://www.education.gov.za/Portals/0/Documents/MATHEMATICS%20Sen.pdf).
+
+## Full first-pass mathematical and content QA — 2026-12-03
+
+A read-only review of all 14 draft worked-example fields and all 91 stored practice questions was completed. Every question's configured correct answer was checked against its options and its explanation; all 91 answer keys were consistent with the stated calculation or concept. The arithmetic and relationships in the worked examples were checked across the 14 topics. No incorrect numerical answer key or arithmetic result was identified in this first-pass review.
+
+Two quality improvements were committed as migration `20261203021000_close_curriculum_review_gaps.sql` (both preserve Draft status):
+
+1. Grade 5 fractions now includes an explicit worked comparison of unlike denominators using equivalent fractions (2/3 = 8/12; 3/4 = 9/12) and examples of same-denominator mixed-number addition/subtraction. This closes a coverage gap between the previous lesson text and the draft’s own 2026 ATP reviewer note.
+2. The Grade 4 quadrilateral question now explicitly says “closed shape” so that four line segments that do not form a polygon cannot be mistaken for a quadrilateral.
+
+Other QA notes:
+- Grade 6 decimal-comma examples (0,37 × 100 = 37; 2,35 + 1,20 = 3,55; 4,80 − 1,25 = 3,55) are arithmetically correct and use South African decimal notation.
+- Grade 6 angle terminology (acute, right, obtuse, straight, reflex, revolution) is mathematically consistent with the Grade 6 CAPS list; no protractor/degrees requirement is introduced.
+- Grade 7 exponent examples and laws shown (same-base multiplication/division and power of a power) are mathematically correct; the exact 2027 scope still needs the amended ATP check.
+- Grade 4 division remainders are valid and smaller than the divisor; matchstick pattern totals (4, 7, 10, 13) are consistent when adjacent squares share one side.
+- Structural and arithmetic checks do not substitute for qualified teacher moderation of pedagogical level, distractor quality, terminology, CAPS scope, assessment design or Sepedi conceptual equivalence. No human reviewer approval is being claimed.
+
+**Current disposition:** publication-gate code and disposable regression coverage are committed; the full first-pass mathematics check found no remaining arithmetic/key error; the 14-topic crosswalk is recorded against accessible 2026 baselines. The requested 2027 Grade 6/7 amendment reconciliation is **not complete** because the reported Circular S19 of 2026 and its amended Mathematics ATP annexures could not be obtained from a public authoritative source in this session. Qualified Mathematics/CAPS and Sepedi reviewers must still record their approvals for the actual lesson content before anything is published.
