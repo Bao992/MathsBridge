@@ -83,7 +83,7 @@ export function SignUpPage() {
     <form className="account-form" onSubmit={submit}>
       <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={80} /></label>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={12} /><small>At least 12 characters, with lowercase and uppercase letters, a number and a symbol.</small></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" aria-label="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={12} /><small>At least 12 characters, with lowercase and uppercase letters, a number and a symbol.</small></label>
       <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={12} /></label>
       <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <label className="notice-read"><input type="checkbox" checked={adultGuardianAccepted} onChange={e=>setAdultGuardianAccepted(e.target.checked)} /> I am 18 or older and the parent or legal guardian responsible for this learner.</label>
@@ -170,7 +170,10 @@ export function ResetPasswordPage() {
   const [complete,setComplete]=useState(false);
   async function submit(event:FormEvent) {
     event.preventDefault(); setError("");
-    if(password.length<10) { setError("Use at least 10 characters for your new password."); return; }
+    if(password.length<12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      setError("Use at least 12 characters, including lowercase and uppercase letters, a number and a symbol.");
+      return;
+    }
     if(password!==confirm) { setError("The passwords do not match."); return; }
     setBusy(true);
     try { await updatePasswordFromRecovery(password); setComplete(true); }
@@ -180,8 +183,8 @@ export function ResetPasswordPage() {
   return <Shell title="Choose a new password" subtitle="Create a new password for your caregiver account.">
     {complete?<div className="account-success"><h2>Password updated</h2><p>You can now log in with your new password.</p><button className="account-button" onClick={()=>navigate("/login")}>Continue to log in</button></div>:
     <form className="account-form" onSubmit={submit}>
-      <label>New password<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
-      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={10} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
+      <label>New password<input type="password" autoComplete="new-password" aria-label="New password" minLength={12} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label>Confirm new password<input type="password" autoComplete="new-password" aria-label="Confirm new password" minLength={12} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
       <ErrorMessage message={error}/>
       <button className="account-button" disabled={busy}>{busy?"Updating…":"Update password"}</button>
     </form>}
