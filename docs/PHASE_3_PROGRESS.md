@@ -53,3 +53,40 @@
 - Leaked-password protection remains disabled in the development Auth settings and must be enabled and verified before production. The current security scan also reports the consent SECURITY DEFINER RPC as callable by authenticated users; this is intentional for the server-authoritative caregiver consent flow and must retain its validation and ownership checks.
 - Do not merge either PR, deploy production, or modify production data without explicit authorization.
 - Do not claim final visual acceptance or production readiness until the manual journeys and product gates above are complete.
+
+
+## Acceptance update — 2026-12-03 (supersedes earlier pending-authentication notes)
+
+### Confirmed manually in the hosted preview
+
+The user completed the previously outstanding caregiver and learner acceptance sequence on the preview deployment:
+
+- Caregiver account sign-in succeeded.
+- Caregiver dashboard and Profile/Settings were opened successfully.
+- Learner creation and pairing-code generation completed for a Grade 4 test learner.
+- Learner pairing and four-digit PIN sign-in succeeded.
+- Learner dashboard opened with the expected learner identity and grade.
+- Refreshing the learner dashboard retained the learner session.
+- Caregiver PIN reset succeeded and the learner's current session was revoked, with the confirmation message displayed.
+- The learner then signed in again and returned to the expected learner dashboard.
+- The learner overview correctly reports no lessons available for Grade 4. This is expected while Grade 4 lesson content remains Draft; the interface does not expose unpublished lessons.
+
+These steps verify the main caregiver-to-learner pairing lifecycle in the hosted preview. They do not yet verify an actual practice attempt or learner progress calculation from completed work.
+
+### Current automated and deployment verification
+
+- PR #8 head: `e6e9186ecb7d875c1046473bec8e925cf2319075`.
+- GitHub Actions run [46989415720](https://github.com/Bao992/MathsBridge/actions/runs/46989415720) passed both **Verify application** and **Verify database migrations and security** for that exact head.
+- The Vercel preview for that exact commit is READY: https://mathsbridge-n4ah0xcf2-bao-kekana-s-projects.vercel.app
+- Remote SPA route smoke checks returned HTTP 200 for `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`, and `/auth/callback`. These checks confirm route delivery, not complete UI or authentication behavior.
+- PR #8 remains open and draft. No merge, production deployment, or production database mutation has occurred.
+
+### Remaining release gates
+
+1. Complete visual comparison of S2, S3, S10, S11, S12 and M1 at the approved desktop and mobile reference sizes. The user screenshots confirm several real journeys, but do not constitute a full pixel-level responsive audit.
+2. Verify practice submission and caregiver progress reporting with reviewed, appropriately published test content. Do not publish current Draft content just to complete this test.
+3. Obtain qualified Mathematics/CAPS and Sepedi language review before curriculum publication.
+4. Enable and verify Supabase Auth leaked-password protection before production.
+5. Complete final security and safeguarding review. Account deletion/data-retention workflows remain out of scope until policy is approved.
+
+The earlier notes above describing caregiver sign-in and the pairing journey as still outstanding are superseded by this dated update. All production, merge, and curriculum-publication gates remain unchanged.
