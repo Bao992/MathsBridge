@@ -225,7 +225,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
   it("records guardian consent before mounting the caregiver dashboard after immediate signup", async () => {
     configureAuth();
     const requestOrder: string[] = [];
-    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       const target = String(url);
       if (target.includes("/auth/v1/signup")) {
         requestOrder.push("signup");
@@ -241,7 +241,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
         return new Response("{}", { status: 200 });
       }
       if (target.includes("/functions/v1/learner-api")) {
-        const body = JSON.parse(String((arguments as unknown as { [index: number]: { body?: string } })[1]?.body ?? "{}")) as { action?: string };
+        const body = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
         const action = body.action ?? "";
         if (action === "caregiver.consentStatus") requestOrder.push("consent-status");
         const data: Record<string, unknown> = {
