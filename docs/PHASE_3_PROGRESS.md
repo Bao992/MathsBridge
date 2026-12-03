@@ -161,3 +161,16 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - PR #7 and PR #8 remain open, draft and unmerged. PR #8 remains stacked on PR #7.
 - The successful automated run closes the previously pending CI gate. It does not close the remaining manual visual acceptance, approved-content practice/progress verification, qualified Sepedi and Mathematics/CAPS review, leaked-password protection, final safeguarding/security review, or development migration-provenance reconciliation.
 - No production deployment or production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
+
+
+
+## Latest exact-head verification and origin-policy fix — 2026-12-03
+
+- Current PR #8 head: `650c762fde67de9b217381b35106ef8fab216095`.
+- GitHub Actions run [47019938204](https://github.com/Bao992/MathsBridge/actions/runs/47019938204) completed successfully on that exact head.
+- Application verification passed dependency audit, lint, TypeScript type-check, unit tests (including learner API origin-policy regression tests), and production build.
+- Database verification passed isolated Supabase startup, clean application of every migration, database security assertions, Auth confirmation/recovery/secure email-change email checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, and clean database shutdown.
+- The learner API origin guard was corrected so response helpers are initialized before rejecting untrusted origins. The origin allowlist was extracted into a pure helper with regression tests. A follow-up integration correction passes the configured canonical `APP_ORIGIN` to the shared CORS-header builder so the same allowlist is enforced when constructing response headers.
+- PR #8 remains open and draft. The branch has not been merged. This CI result does not complete the manual release gates listed below.
+- Outstanding release work remains: screenshot comparison against approved design references; practice/progress verification using reviewed test content; qualified Sepedi and Mathematics/CAPS review; leaked-password protection availability and configuration before production; final safeguarding/security sign-off; and controlled reconciliation of shared development migration-history provenance.
+- No production deployment, production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
