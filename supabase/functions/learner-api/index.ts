@@ -39,7 +39,7 @@ if (
 // Keep the configured canonical origin and allow only this app's Vercel preview
 // hostnames. Do not use a broad *.vercel.app wildcard for credentialed API access.
 const corsHeadersFor = (origin: string | null) => ({
-  ...(origin && isAllowedOrigin(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
+  ...(origin && isAllowedOrigin(origin, appOrigin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-learner-session',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Vary': 'Origin',
