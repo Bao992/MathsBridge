@@ -369,3 +369,10 @@ A real Chromium session was opened against the current PR Preview using a tempor
 - Latest code head CI run [47062153536](https://github.com/Bao992/MathsBridge/actions/runs/47062153536) passed both application and database/security jobs. Preview for the CSS fix is READY: https://mathsbridge-rmewwkhsx-bao-kekana-s-projects.vercel.app.
 
 This does not constitute screen-reader acceptance or full visual design sign-off. Keep those human gates open, along with authenticated workflows and the existing security/curriculum/release gates.
+
+
+### Automated accessibility audit — 2026-12-03
+
+Ran axe-core 4.10.3 against the exact current Preview using Chromium at a 1280×900 viewport, covering all eight public SPA routes: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`. The route audit reported **zero axe violations on all eight routes**. The homepage returned one inconclusive/manual-review item: `.language-pill` used `aria-label` on a plain `span`, which is not a supported ARIA naming target. Removed the redundant label because the visible text `Sepedi + English` already provides its accessible name, and added a component test asserting that visible label. Fix commit `6f7296b11e1f8f0ad599db0c2dc448ea151677dc`; test commit `44c776db75f252f3dfe4c56e454877b50eb1a098`.
+
+The axe audit is an automated DOM-level check only; it does not replace screen-reader testing, keyboard-only acceptance, contrast assessment in context, authenticated workflow review, or human accessibility sign-off. The latest two commits require fresh exact-head CI and Preview verification.
