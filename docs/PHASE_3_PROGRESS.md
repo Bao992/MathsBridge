@@ -128,3 +128,12 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - Read-only MathsBridge-Dev curriculum inventory: 14 Draft topics, 14 lessons, 91 practice questions and 14 home activities across Grades 4–7. No queried topic is Published. Do not expose or publish these drafts until qualified Sepedi and Mathematics/CAPS review.
 - Supabase security scan still reports leaked-password protection disabled and the authenticated `public.mb_accept_privacy_notice(text, boolean)` SECURITY DEFINER function. The latter is intentionally used for server-authoritative caregiver consent and must retain its current identity/version/guardian-attestation checks. The leaked-password setting remains unavailable on the current plan and must be resolved before production.
 - PR #8 remains open and draft, stacked on PR #7. No merge, production deployment, production database mutation, Auth setting change or curriculum publication has occurred.
+
+
+## Follow-up CI and preview confirmation — 2026-12-03
+
+- The documentation-only PR head `4c250f732999e68b09475e428b9a1137cdebd473` completed GitHub Actions run [47016420706](https://github.com/Bao992/MathsBridge/actions/runs/47016420706) successfully. Both application and database migration/security jobs passed.
+- The application job passed dependency audit, lint, TypeScript type-check, unit tests and production build. The isolated database job started a clean Supabase instance, applied every migration, passed database security assertions, verified Auth confirmation/recovery/secure email-change messages, and passed concurrent idempotent submission and topic archive/learner-read checks.
+- The exact documentation-head Vercel preview is READY: https://mathsbridge-3p6k2i4p0-bao-kekana-s-projects.vercel.app. All nine SPA entry routes returned HTTP 200 across the current preview and its immediately preceding code-identical preview; the root, caregiver and learner routes were checked on the current deployment, and the other six routes were also checked on that same deployment.
+- These HTTP checks establish static SPA entry delivery only. They do not replace an authenticated browser journey, runtime interaction testing, or screenshot-based design comparison.
+- PR #8 remains open, draft and unmerged, and remains stacked on PR #7. No production deployment or database mutation, curriculum publication, or migration-ledger repair was performed.
