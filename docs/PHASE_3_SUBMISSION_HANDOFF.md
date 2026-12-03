@@ -118,3 +118,14 @@ The earlier verification snapshots above are historical. The current state is:
 - PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production-data change or migration-ledger repair has been performed.
 
 **Current decision:** the exact PR #8 head has green automated engineering verification and a READY Preview. Engineering handoff may be submitted with the above acceptance gates disclosed. **Production release is not approved.**
+
+## Current exact-head handoff — 2026-12-03 (supersedes earlier snapshots)
+
+- PR #8 head: `683e7a073dc7ce7e6413d04bde35444909dce93a`.
+- [GitHub Actions run 47051820901](https://github.com/Bao992/MathsBridge/actions/runs/47051820901) completed successfully on this exact head. Both **Verify application** and **Verify database migrations and security** passed. The application checks include lint, TypeScript, unit tests and production bundle build. Database checks include clean migration replay, security assertions, Auth email flows, concurrency checks and the disposable practice-to-caregiver progress fixture.
+- The exact-head Vercel Preview is **READY**: https://mathsbridge-fwn2wys1i-bao-kekana-s-projects.vercel.app (deployment `dpl_A5FawTV1FPFtaAhiGBJn2nAYyc2t`). Preview only; not Production.
+- Non-authenticated HTTP requests to /, /login, /caregiver and /learner returned the Vite SPA shell with HTTP 200. This verifies route fallback and static entry response only; it does not verify authenticated page rendering, interactions, or visual parity.
+- PR #7 and PR #8 remain open, Draft and unmerged. No merge, production deployment, curriculum publication, production data change or migration-ledger repair has occurred.
+- Remaining acceptance gates: authenticated screenshot comparison against S2, S3, S10, S11, S12 and M1; qualified Sepedi and Mathematics/CAPS review; hosted learner lesson-to-practice-to-caregiver-refresh acceptance using approved content; safeguarding/security sign-off (Supabase leaked-password protection remains disabled); controlled development migration-provenance review; and product-owner decision on persisted language preference/translation workflow.
+
+**Engineering submission:** automated verification and exact-head Preview evidence are ready to present with the outstanding acceptance gates disclosed. **Production release remains not approved.**
