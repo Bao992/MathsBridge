@@ -119,3 +119,15 @@ No migration-history repair has been performed.
 ### Release gate clarification
 
 The new learner-to-caregiver progress test is an automated component integration test using mocked API responses and state. It verifies the UI hand-off and displayed metrics, but it is not a real authenticated hosted practice attempt. The practice/progress acceptance protocol in section A remains open and must be completed using reviewed test content; do not publish the current Draft curriculum merely to run this test.
+
+
+## Latest exact-head verification — 2026-12-03 (ac1efd1)
+
+- Current PR #8 head: `ac1efd1f36ebd9f8e75371b317920ffcb7eef630`.
+- GitHub Actions run [47022861278](https://github.com/Bao992/MathsBridge/actions/runs/47022861278) completed successfully on that exact head. Both application and database migration/security jobs passed.
+- The exact-head Vercel preview is READY: https://mathsbridge-565c51oz9-bao-kekana-s-projects.vercel.app (deployment `dpl_21VFwujHihDxXm2kq5Qw4RrGNdDa`).
+- Hosted delivery checks returned HTTP 200 for `/`, `/login`, `/learner`, `/caregiver`, `/settings`, and `/auth/callback`. The JavaScript bundle (274,504 bytes) and CSS bundle (30,513 bytes) also returned HTTP 200 with the expected content types.
+- Vercel reported no runtime error clusters in the preceding 24 hours and no unresolved toolbar feedback threads for this branch.
+- These checks establish deployment readiness, SPA entry delivery and asset delivery only. They do not establish authenticated browser acceptance, a real hosted practice submission, caregiver progress recalculation, or screenshot-based visual acceptance.
+- PR #7 and PR #8 remain open, draft and unmerged. No production deployment or database mutation, curriculum publication, migration-ledger repair, or PR merge occurred.
+- Remaining release gates: authenticated practice-to-caregiver progress acceptance using approved test content; screenshot comparison against S2, S3, S10, S11, S12 and M1; qualified Sepedi and Mathematics/CAPS review; leaked-password protection resolution; final safeguarding/security sign-off; and controlled development migration-provenance reconciliation.
