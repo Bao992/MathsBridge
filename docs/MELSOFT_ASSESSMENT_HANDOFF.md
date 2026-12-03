@@ -3,7 +3,7 @@
 **Prepared:** 3 December 2026  
 **Repository:** https://github.com/Bao992/MathsBridge  
 **Implementation branch:** `phase3/learner-overview-acceptance`  
-**Current implementation commit:** `b052c0c38adb1ff869ba7b2cbabc8766d097c46c`
+**Current implementation commit:** `d2d657f08b301abb00e3313b37870fbe78303ce9`
 
 ## Project summary
 
@@ -46,10 +46,14 @@ This validates the database functions and progress aggregation with disposable p
 
 ## Latest CI verification
 
-The current implementation commit `b052c0c38adb1ff869ba7b2cbabc8766d097c46c` passed both required GitHub Actions jobs in [CI run 47074486931](https://github.com/Bao992/MathsBridge/actions/runs/47074486931):
+The current implementation commit `d2d657f08b301abb00e3313b37870fbe78303ce9` passed both required GitHub Actions jobs in [CI run 47076194608](https://github.com/Bao992/MathsBridge/actions/runs/47076194608):
 
-- **Verify application:** dependency audit summary, ESLint, TypeScript type-check, unit tests (including the new learner-to-caregiver demonstration tests) and production build all passed.
-- **Verify database migrations and security:** isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, published-fixture catalogue reads, answer submission, learner progress and caregiver progress checks, and clean shutdown all passed.
+- **Verify application:** npm audit reported zero vulnerabilities; ESLint, TypeScript type-check, all 87 tests across 14 test files, and the production build passed.
+- **Verify database migrations and security:** isolated Supabase startup, clean replay of every migration, database security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent answer submissions, concurrent topic archive/learner reads, published-fixture topic/lesson/question retrieval, correct and incorrect answer submissions, learner progress and linked-caregiver progress checks, and clean shutdown all passed.
+- The frontend demo suite has three lifecycle tests, including a correct answer followed by an incorrect answer and verification that caregiver progress reports 2 attempts, 1 correct and 50% accuracy. Incorrect-answer feedback is rendered once; correct feedback retains the Sepedi success message.
+- The database acceptance fixture printed: `PASS: disposable published fixture accepted correct and incorrect attempts; learner and linked-caregiver topic progress both report 2 attempts, 1 correct, 50% accuracy.`
+
+**Preview status:** Vercel returned a deployment rate-limit failure for this head (`retry in 24 hours`). CI is green, but no new Preview deployment was produced for commit `d2d657f`; do not treat this commit as newly deployed or claim a new Preview URL.
 
 ## Other implemented workflows
 
