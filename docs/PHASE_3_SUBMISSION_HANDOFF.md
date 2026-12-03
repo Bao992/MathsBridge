@@ -241,3 +241,17 @@ This is automated DOM-level evidence only, not screen-reader acceptance, full ke
 - The homepage language badge's redundant `aria-label` was removed; visible text supplies its accessible name. The component test checks the header badge specifically.
 
 This automated audit is not screen-reader or full keyboard-only acceptance, authenticated flow acceptance, approved-design sign-off or Production approval. Outstanding content, security, safeguarding, authenticated workflow and migration-provenance gates remain open.
+
+
+## Current authoritative status — 2026-12-03 (supersedes earlier pending-CI snapshots)
+
+- Current PR #8 head: `589dee533eb41e244433a29c2139e69d969076fe`.
+- Exact-head GitHub Actions [run 47064567275](https://github.com/Bao992/MathsBridge/actions/runs/47064567275) completed successfully. Both **Verify application** and **Verify database migrations and security** passed.
+- Exact-head Vercel Preview is READY: https://mathsbridge-ugvnvxboq-bao-kekana-s-projects.vercel.app. Preview only; not Production.
+- Chromium verification on that Preview: all eight routes (`/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`) returned HTTP 200, rendered a main landmark and primary H1, and axe-core 4.10.3 reported zero violations and zero incomplete checks on every route.
+- Responsive matrix: all eight routes at 320, 375, 768, 1024 and 1280 CSS-pixel widths passed (40/40); no horizontal overflow.
+- A Chromium Tab-navigation smoke check on six public routes found no hidden focus targets. This is limited smoke evidence, not full keyboard-only or screen-reader acceptance. Authenticated logout-dialog interaction remains unverified in a live session.
+- PR #7 remains open/Draft at `8046eaa24da9553bd7fb2a105f3bf808220d4ab8`; PR #8 remains open/Draft at `589dee533eb41e244433a29c2139e69d969076fe`. Both are unmerged. No reviewer approval or merge is implied.
+- Remaining gates: authenticated caregiver/learner walkthrough and practice-to-caregiver refresh using reviewed content; full keyboard-only and screen-reader acceptance; visual/design sign-off against S2/S3/S10/S11/S12/M1; qualified Sepedi and Mathematics/CAPS review; final safeguarding/security sign-off including the hosted password-policy/leaked-password-protection limitation; product-owner language-preference decision; and controlled development migration-provenance reconciliation.
+
+**Engineering verification:** automated CI, public-route browser smoke, axe audit and responsive matrix are green for the current documented Preview. **Production release remains not approved.** Keep curriculum Draft and PRs open/Draft. No Production deployment, hosted Auth setting/plan change, production-data mutation, curriculum publication or migration-ledger repair has occurred.
