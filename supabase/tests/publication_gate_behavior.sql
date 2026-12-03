@@ -38,8 +38,8 @@ begin
   execute 'reset role';
   if not v_unapproved_rejected then raise exception 'Unapproved lesson was not rejected'; end if;
 
-  insert into private.lesson_review_approvals(lesson_id,review_type,reviewer_name,reviewer_role,reviewed_at,source_reference,approved)
-  values (v_lesson,'mathematics_caps','Maths Reviewer','Qualified Mathematics/CAPS teacher',now(),'CAPS + ATP reference; CI fixture',true);
+  insert into private.lesson_review_approvals(lesson_id,review_type,reviewer_name,reviewer_role,reviewed_at,source_reference,content_sha256,approved)
+  values (v_lesson,'mathematics_caps','Maths Reviewer','Qualified Mathematics/CAPS teacher',now(),'CAPS + ATP reference; CI fixture',private.mb_lesson_content_sha256(v_lesson),true);
 
   execute 'set local role service_role';
   begin
@@ -53,8 +53,8 @@ begin
   execute 'reset role';
   if not v_single_review_rejected then raise exception 'Single-review approval was not rejected'; end if;
 
-  insert into private.lesson_review_approvals(lesson_id,review_type,reviewer_name,reviewer_role,reviewed_at,source_reference,approved)
-  values (v_lesson,'sepedi','Maths Reviewer','Qualified Sepedi mathematics-language reviewer',now(),'Sepedi terminology reference; CI fixture',true);
+  insert into private.lesson_review_approvals(lesson_id,review_type,reviewer_name,reviewer_role,reviewed_at,source_reference,content_sha256,approved)
+  values (v_lesson,'sepedi','Maths Reviewer','Qualified Sepedi mathematics-language reviewer',now(),'Sepedi terminology reference; CI fixture',private.mb_lesson_content_sha256(v_lesson),true);
 
   execute 'set local role service_role';
   begin
@@ -72,6 +72,22 @@ begin
   set reviewer_name='Sepedi Reviewer', reviewer_role='Qualified Sepedi mathematics-language reviewer'
   where lesson_id=v_lesson and review_type='sepedi';
 
+
+  -- Any edit after approval must invalidate the review snapshot.
+  update public.lessons set reviewer_note=reviewer_note || ' revised' where id=v_lesson;
+  execute 'set local role service_role';
+  begin
+    perform public.mb_publish_topic(v_topic);
+    raise exception 'TEST_SENTINEL: edited content retained stale approval';
+  exception when raise_exception then
+    if sqlerrm = 'TEST_SENTINEL: edited content retained stale approval' then raise; end if;
+    if position('separate approved Mathematics/CAPS and Sepedi reviewers' in sqlerrm)=0 then raise; end if;
+  end;
+  execute 'reset role';
+  update private.lesson_review_approvals
+  set content_sha256=private.mb_lesson_content_sha256(v_lesson)
+  where lesson_id=v_lesson;
+
   execute 'set local role service_role';
   begin
     perform public.mb_publish_topic(v_topic);
@@ -87,6 +103,9 @@ begin
   update public.lessons
   set sepedi_explanation='Dikarolwana di bontšha dikarolo tše di lekanago tša selo ka moka.'
   where id=v_lesson;
+  update private.lesson_review_approvals
+  set content_sha256=private.mb_lesson_content_sha256(v_lesson)
+  where lesson_id=v_lesson;
 
   execute 'set local role service_role';
   v_published := public.mb_publish_topic(v_topic);
