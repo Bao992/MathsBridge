@@ -487,8 +487,10 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     const learnerView = render(<App />);
     expect(await screen.findByRole("heading", { name: "Dumela, Lerato!" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
-    fireEvent.click(await screen.findByText("1/2"));
+    const lessonsSection = (await screen.findByRole("heading", { name: "Lessons • Dithuto" })).closest("section");
+    expect(lessonsSection).toBeTruthy();
+    fireEvent.click(within(lessonsSection as HTMLElement).getByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByLabelText("1/2"));
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Correct. Well done!");
     await waitFor(() => expect(screen.getByText("1 correct")).toBeTruthy());
