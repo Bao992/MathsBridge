@@ -158,3 +158,11 @@ The new learner-to-caregiver progress test is an automated component integration
 - Do not interpret the CI database test as proof of the complete hosted UI practice flow. A real hosted practice attempt and subsequent caregiver UI refresh remain outstanding until reviewed test content is approved for a safe non-production environment.
 - Current owner-opened preview: https://mathsbridge-gtwdhf1rg-bao-kekana-s-projects.vercel.app
 - PR #7 and PR #8 remain open, draft and unmerged. This acceptance record does not authorise production deployment, publication of curriculum, production data changes, migration-history edits, or PR merge.
+
+
+## Submission execution update — 2026-12-03
+
+- The previous PR #8 head `a312968cd86fd8641780b6e754f46b3fbb30ac42` passed [GitHub Actions run 47031820093](https://github.com/Bao992/MathsBridge/actions/runs/47031820093), with both required jobs successful.
+- The engineering handoff and Phase 3 progress record have been updated to reflect that verified result and to distinguish engineering submission from production release.
+- Subsequent documentation-only commits are being validated separately. Do not assume their CI is green until the relevant run completes.
+- No release gates in this document are waived by the successful CI. Production remains not ready pending the outstanding acceptance, content, security/safeguarding and migration-provenance work described above.
