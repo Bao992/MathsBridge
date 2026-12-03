@@ -379,9 +379,15 @@ describe("Phase 3 caregiver authentication acceptance", () => {
   it("keeps keyboard focus inside the logout dialog and restores it when Escape cancels", async () => {
     configureAuth();
     seedCaregiverSession();
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ accepted: true }), {
-      status: 200, headers: { "Content-Type": "application/json" },
-    })));
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload=JSON.parse(String(init?.body??"{}")) as { action?: string };
+      const data=payload.action==="caregiver.consentStatus" ? { accepted:true }
+        : payload.action==="caregiver.learners" ? { learners:[] }
+        : payload.action==="caregiver.progress" ? { learners:[] }
+        : payload.action==="caregiver.topicProgress" ? { topics:[] }
+        : payload.action==="caregiver.homeActivities" ? { activities:[] } : {};
+      return new Response(JSON.stringify(data), { status:200, headers:{ "Content-Type":"application/json" } });
+    }));
 
     render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
     const trigger=await screen.findByRole("button", { name: "Log out" });
