@@ -209,3 +209,74 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Published-content boundary: browser roles must never read Draft curriculum.
+DO $$
+DECLARE
+  item record;
+  v_policy_qual text;
+BEGIN
+  FOR item IN
+    SELECT * FROM (VALUES
+      ('topics', 'topics_read_published'),
+      ('lessons', 'lessons_read_published'),
+      ('practice_questions', 'questions_read_published'),
+      ('home_activities', 'home_activities_read_published')
+    ) AS expected(table_name, policy_name)
+  LOOP
+    IF NOT (
+      SELECT c.relrowsecurity
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = item.table_name
+    ) THEN
+      RAISE EXCEPTION 'RLS is not enabled on public.%', item.table_name;
+    END IF;
+
+    IF has_table_privilege('anon', format('public.%I', item.table_name), 'SELECT') THEN
+      RAISE EXCEPTION 'anon can directly read public.%', item.table_name;
+    END IF;
+
+    SELECT qual INTO v_policy_qual
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = item.table_name
+      AND policyname = item.policy_name
+      AND cmd = 'SELECT';
+
+    IF v_policy_qual IS NULL OR position('Published' in v_policy_qual) = 0 THEN
+      RAISE EXCEPTION 'Missing published-only SELECT policy for public.%', item.table_name;
+    END IF;
+
+    IF item.table_name <> 'topics'
+      AND position('topics' in lower(v_policy_qual)) = 0 THEN
+      RAISE EXCEPTION 'Child content policy does not require a Published parent topic: %', item.table_name;
+    END IF;
+
+    IF item.table_name = 'practice_questions'
+      AND position('lessons' in lower(v_policy_qual)) = 0 THEN
+      RAISE EXCEPTION 'Practice question policy does not require a Published parent lesson';
+    END IF;
+  END LOOP;
+
+  IF NOT has_table_privilege('authenticated', 'public.topics', 'SELECT')
+    OR NOT has_table_privilege('authenticated', 'public.lessons', 'SELECT')
+    OR NOT has_table_privilege('authenticated', 'public.home_activities', 'SELECT') THEN
+    RAISE EXCEPTION 'Authenticated learner catalogue is missing required published-content SELECT grants';
+  END IF;
+
+  IF has_table_privilege('authenticated', 'public.practice_questions', 'SELECT') THEN
+    RAISE EXCEPTION 'Browser role can bypass the trusted learner-question API';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    WHERE p.oid = 'public.mb_publish_topic(uuid)'::regprocedure
+      AND p.prosecdef
+      AND coalesce(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'Topic publication gate must remain SECURITY DEFINER with an empty search_path';
+  END IF;
+END;
+$$;
