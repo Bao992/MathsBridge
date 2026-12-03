@@ -316,3 +316,23 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Approval records must be bound to a SHA-256 snapshot of reviewed curriculum.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='private' AND table_name='lesson_review_approvals'
+      AND column_name='content_sha256' AND data_type='text'
+  ) THEN
+    RAISE EXCEPTION 'Curriculum approval content fingerprint is missing';
+  END IF;
+
+  IF has_function_privilege('anon','private.mb_lesson_content_sha256(uuid)','EXECUTE')
+    OR has_function_privilege('authenticated','private.mb_lesson_content_sha256(uuid)','EXECUTE')
+    OR NOT has_function_privilege('service_role','private.mb_lesson_content_sha256(uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Curriculum fingerprint helper privileges are not restricted to trusted service code';
+  END IF;
+END;
+$$;
