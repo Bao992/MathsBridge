@@ -63,6 +63,7 @@ jobs:
           --file supabase/tests/phase2_final_security_invariants.sql
           --file supabase/tests/pairing_atomicity_assertions.sql
           --file supabase/tests/learner_auth_lifecycle_assertions.sql
+          --file supabase/tests/bilingual_content_contract.sql
 
       - name: Verify Supabase Auth confirmation, recovery and secure email-change emails
         run: |
