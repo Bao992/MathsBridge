@@ -183,3 +183,23 @@ A read-only check of the active MathsBridge-Dev Supabase project confirmed the c
 The Supabase security check still reports leaked-password protection disabled. This remains an open security readiness item. It also reports the authenticated SECURITY DEFINER consent RPC; this is an intentional, narrowly scoped browser-callable endpoint, with dedicated SQL assertions for caller identity, notice version, guardian attestation, private receipt storage and pinned empty search_path. Do not remove it without replacing the consent flow. The performance check returned no warning-level findings.
 
 The shared development migration ledger still contains duplicate logical entries for `seed_grade4_division_draft` and `seed_grade4_patterns_draft`. Their provenance requires a controlled reconciliation plan. No migration ledger or history was changed during this audit.
+
+
+## Static responsive and accessibility evidence review — 2026-12-03
+
+Reviewed the current branch source for the caregiver/account experience and welcome screen. This is a source-level inspection only; it is not a substitute for rendered visual comparison against S2, S3, S10, S11, S12 and M1.
+
+Source evidence observed:
+- Account layouts use fluid card widths and clamped padding; desktop-specific caregiver layout begins at 760px and the narrow-screen layout at 560px.
+- At narrow widths, caregiver toolbar stacks vertically, learner creation becomes one column, learner controls and inputs expand to available width, and confirmation-dialog actions can wrap.
+- Pairing identifiers use overflow wrapping; learner context cards use responsive auto-fit columns and switch to two columns on narrow screens.
+- Keyboard focus-visible outlines are defined for primary account controls and learner creation controls; practice answer controls also expose focus-visible styling.
+- Reduced-motion preferences are respected in both account and welcome page styles.
+- Component tests cover account navigation, caregiver consent, learner practice, retries, invalid sessions, and progress refresh. The test suite does not establish screenshot-level pixel parity or a full assistive-technology audit.
+
+Open visual/accessibility gates:
+- Render and compare all six approved references at the intended desktop/mobile viewport sizes.
+- Verify actual keyboard traversal, focus order, screen-reader names/announcements, zoom/reflow, and contrast in a browser.
+- Record screenshots and any discrepancies before claiming visual acceptance.
+
+No CSS or application behavior was changed as part of this source review. No visual acceptance sign-off is claimed.
