@@ -148,3 +148,16 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - A fresh local checkout of that exact branch head was built successfully. Chromium browser smoke checks rendered the home and caregiver login screens at desktop size and the login screen at a 390px mobile screenshot width. Additional layout probes showed no horizontal overflow at 560, 768, 1024 and 1280 CSS-pixel viewports; this local unauthenticated check is not a substitute for authenticated learner/caregiver journey testing or pixel-level comparison to the approved design references. The headless browser's minimum layout viewport clamped the 360/390 probe run to 500px, so those two widths are not counted as measured overflow passes.
 - The hosted Vercel preview is protected by Vercel Authentication and redirected the browser to Vercel login. No credentials or protection bypass were attempted. Browser-level acceptance against the hosted preview therefore remains dependent on an authorised reviewer session.
 - Current Supabase advisor warnings remain: leaked-password protection disabled on the current plan, and the intentional authenticated consent SECURITY DEFINER RPC. No Auth setting change, production mutation, merge, curriculum publication, or migration-ledger repair was performed.
+
+
+## Latest exact-head verification — 2026-12-03
+
+- Current PR #8 head at the time of this verification: `983afdd747dbebc89474c8828718b1f6f63865b9`.
+- GitHub Actions run [47017707878](https://github.com/Bao992/MathsBridge/actions/runs/47017707878) passed both required jobs on that exact commit.
+- Application verification passed dependency audit summary, lint, TypeScript type-check, unit tests and production build.
+- Database verification passed clean isolated Supabase startup, application of every migration, database security assertions (including body-specific caregiver-consent RPC checks), Auth confirmation/recovery/secure email-change email tests, concurrent idempotent answer-submission tests, concurrent topic archive/learner-read tests, and database shutdown.
+- The exact-head Vercel preview is READY: https://mathsbridge-fzc8qdx20-bao-kekana-s-projects.vercel.app. All nine SPA routes and the current JS/CSS assets were previously checked for successful HTTP delivery. The hosted preview remains protected by Vercel Authentication; route delivery does not establish authenticated UI acceptance.
+- No unresolved Vercel toolbar feedback threads were found for the Phase 3 branch.
+- PR #7 and PR #8 remain open, draft and unmerged. PR #8 remains stacked on PR #7.
+- The successful automated run closes the previously pending CI gate. It does not close the remaining manual visual acceptance, approved-content practice/progress verification, qualified Sepedi and Mathematics/CAPS review, leaked-password protection, final safeguarding/security review, or development migration-provenance reconciliation.
+- No production deployment or production database mutation, curriculum publication, migration-ledger repair, or PR merge was performed.
