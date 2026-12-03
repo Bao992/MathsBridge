@@ -110,3 +110,10 @@ Therefore:
 **Full 2027 ATP reconciliation:** not complete.  
 **Professional Mathematics/CAPS and Sepedi certification:** not complete.  
 **Publication:** not authorised; all content remains Draft.
+
+
+## Final Sepedi draft copy verification — 2026-12-03
+
+Two final copy-cleanup migrations were applied to MathsBridge-Dev after re-reading the persisted fields: 20261203141246_polish_ai_review_copy and 20261203141500_final_sepedi_copy_cleanup. These corrected the last Grade 7 below-zero phrase, standardized the Grade 4 remainder wording in the affected question, replaced the final non-core Grade 4 distractor with a plain shape description, and converted literal escaped newline sequences in Sepedi worked examples to actual line breaks.
+
+A post-migration read-only check confirmed: zero literal backslash-n sequences remain in the Sepedi worked-example fields; zero positive/negative “good/bad” wording matches remain in the Grade 7 integer lesson; all 14 topics remain Draft; zero topics are Published; and zero reviewer approval records exist. This remains an AI-assisted draft review, not professional language certification.

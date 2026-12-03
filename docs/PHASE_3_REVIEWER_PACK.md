@@ -160,3 +160,10 @@ The project owner delegated ChatGPT to conduct the available AI review. The revi
 - CAPS_ATP_ALIGNMENT_CHECKLIST.md
 
 The AI review corrected clear Grade 4 shapes/division and Grade 7 integers/ratio terminology issues, but it is not professional Sepedi or Mathematics/CAPS certification. Grade 7 content gaps and exact 2027 ATP reconciliation remain open. No approval record has been created and no content is Published. The two independent qualified reviewer identities and content-fingerprint approvals remain required by the database publication gate.
+
+
+## Final Sepedi draft copy verification — 2026-12-03
+
+Two final copy-cleanup migrations were applied to MathsBridge-Dev after re-reading the persisted fields: 20261203141246_polish_ai_review_copy and 20261203141500_final_sepedi_copy_cleanup. These corrected the last Grade 7 below-zero phrase, standardized the Grade 4 remainder wording in the affected question, replaced the final non-core Grade 4 distractor with a plain shape description, and converted literal escaped newline sequences in Sepedi worked examples to actual line breaks.
+
+A post-migration read-only check confirmed: zero literal backslash-n sequences remain in the Sepedi worked-example fields; zero positive/negative “good/bad” wording matches remain in the Grade 7 integer lesson; all 14 topics remain Draft; zero topics are Published; and zero reviewer approval records exist. This remains an AI-assisted draft review, not professional language certification.

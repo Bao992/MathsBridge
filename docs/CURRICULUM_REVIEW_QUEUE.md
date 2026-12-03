@@ -337,3 +337,10 @@ Corrections are recorded in migrations 20261203140758_ai_reviewed_sepedi_and_sco
 The CAPS first-pass review identifies partial Grade 7 coverage in Integers, Ratio and proportion, Numeric/Geometric Patterns and Exponents. See CAPS_ATP_ALIGNMENT_CHECKLIST.md. Exact 2027 ATP PDFs and Circular S19 amendments have not been obtained for page-by-page reconciliation.
 
 The owner delegated ChatGPT to act as AI review lead. This is not professional qualification or independent human certification. No Mathematics/CAPS or Sepedi approval records have been created. All 14 topics, 14 lessons, 91 questions and 14 home activities remain Draft; zero are Published.
+
+
+## Final Sepedi draft copy verification — 2026-12-03
+
+Two final copy-cleanup migrations were applied to MathsBridge-Dev after re-reading the persisted fields: 20261203141246_polish_ai_review_copy and 20261203141500_final_sepedi_copy_cleanup. These corrected the last Grade 7 below-zero phrase, standardized the Grade 4 remainder wording in the affected question, replaced the final non-core Grade 4 distractor with a plain shape description, and converted literal escaped newline sequences in Sepedi worked examples to actual line breaks.
+
+A post-migration read-only check confirmed: zero literal backslash-n sequences remain in the Sepedi worked-example fields; zero positive/negative “good/bad” wording matches remain in the Grade 7 integer lesson; all 14 topics remain Draft; zero topics are Published; and zero reviewer approval records exist. This remains an AI-assisted draft review, not professional language certification.
