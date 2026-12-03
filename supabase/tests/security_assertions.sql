@@ -109,22 +109,22 @@ BEGIN
     RAISE EXCEPTION 'Caregiver consent RPC must remain SECURITY DEFINER with an empty search_path';
   END IF;
 
-  IF position('auth.uid()' in lower(pg_get_functiondef(
+  IF position('v_caregiver uuid := auth.uid()' in lower(pg_get_functiondef(
       'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
     ))) = 0
-    OR position('p_notice_version' in lower(pg_get_functiondef(
+    OR position('if p_notice_version is distinct from v_version then' in lower(pg_get_functiondef(
       'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
     ))) = 0
-    OR position('p_guardian_attested' in lower(pg_get_functiondef(
+    OR position('if p_guardian_attested is distinct from true then' in lower(pg_get_functiondef(
       'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
     ))) = 0
     OR position('where id = v_caregiver' in lower(pg_get_functiondef(
       'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
     ))) = 0
-    OR position('guardian_attested' in lower(pg_get_functiondef(
+    OR position('insert into private.caregiver_consent_receipts' in lower(pg_get_functiondef(
       'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
     ))) = 0 THEN
-    RAISE EXCEPTION 'Caregiver consent RPC lost caller identity, notice-version, guardian-attestation or caregiver-ownership validation';
+    RAISE EXCEPTION 'Caregiver consent RPC lost caller identity, exact notice-version, guardian-attestation, caregiver-ownership or private-receipt enforcement';
   END IF;
 
   IF to_regprocedure('public.mb_accept_privacy_notice(text)') IS NOT NULL THEN
