@@ -342,3 +342,18 @@ No production deployment, merge, hosted Auth change, curriculum publication, pro
 ### Initial document metadata fallback — 2026-12-03
 
 The HTML shell now provides the descriptive default title `MathsBridge | Understand Mathematics` and a concise page description before the React application hydrates. This avoids exposing only the generic `MathsBridge` title during initial load or when client-side startup fails. Route-specific React titles continue to replace the default after each screen mounts. The change is source-level metadata hardening; it does not replace browser, visual or screen-reader acceptance.
+
+
+### Interactive Preview browser smoke check — 2026-12-03
+
+A real Chromium session was opened against the current PR Preview using a temporary Vercel share link (the share token is not recorded here). Results:
+
+- Browser loaded the home page successfully with HTTP 200 and title `MathsBridge | Understand Mathematics`; the visible desktop homepage was inspected at 1280×800.
+- All eight routes returned HTTP 200: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver` and `/settings`.
+- The account routes rendered their expected route-specific titles and main headings. `/caregiver` and `/settings` correctly resolved to the unauthenticated caregiver login screen (`Welcome back | MathsBridge`) in the absence of a session.
+- Mobile layout check at 375×812 found no horizontal document overflow on any of the eight routes (`scrollWidth` matched viewport width).
+- The signup, login, recovery, password-reset and learner-access screens each exposed a main landmark and one primary H1. The inspected interactive controls in those main regions had accessible names; no unnamed controls were detected.
+- Keyboard Tab smoke check on login followed the home link, email field, password field, show-password checkbox, login button, forgot-password link and create-account link in that order.
+- No application page errors or console errors were observed during the authenticated-by-share-link route sweep.
+
+**Scope limits:** this was a limited unauthenticated browser smoke check, not full keyboard-only acceptance, screen-reader testing, visual comparison against approved design references, authenticated learner/caregiver workflows, or verification of logout-dialog focus behavior in a live session. Those gates remain open. Do not mark full accessibility acceptance complete.
