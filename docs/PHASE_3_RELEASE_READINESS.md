@@ -337,3 +337,8 @@ This is a source change and test addition, not yet a verified acceptance result.
 - These checks confirm build/CI and SPA route availability, not authenticated browser behavior, page-title announcement in a screen reader, visual parity or full accessibility conformance.
 
 No production deployment, merge, hosted Auth change, curriculum publication, production data mutation, billing change or migration-ledger repair occurred. PR #7 and PR #8 remain open, Draft and unmerged.
+
+
+### Initial document metadata fallback — 2026-12-03
+
+The HTML shell now provides the descriptive default title `MathsBridge | Understand Mathematics` and a concise page description before the React application hydrates. This avoids exposing only the generic `MathsBridge` title during initial load or when client-side startup fails. Route-specific React titles continue to replace the default after each screen mounts. The change is source-level metadata hardening; it does not replace browser, visual or screen-reader acceptance.
