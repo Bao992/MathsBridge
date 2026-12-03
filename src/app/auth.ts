@@ -68,14 +68,22 @@ export async function signUp(email: string, password: string, fullName: string) 
 }
 
 export async function signIn(email: string, password: string) {
-  let result: { access_token: string; refresh_token: string; expires_at?: number; user: AuthSession["user"] };
+  let result: { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number; user: AuthSession["user"] };
   try {
     result = await authRequest("token?grant_type=password", { email, password });
   } catch (error) {
     if (error instanceof Error && (error.message.includes("not configured") || error.message.includes("offline"))) throw error;
     throw new Error("Email or password is incorrect.", { cause: error });
   }
-  saveSession({ access_token: result.access_token, refresh_token: result.refresh_token, expires_at: result.expires_at, user: result.user });
+  // GoTrue token responses may provide expires_in without an absolute expires_at.
+  // Persist a calculated expiry so freshSession refreshes the access token before
+  // it expires instead of treating a missing timestamp as valid indefinitely.
+  saveSession({
+    access_token: result.access_token,
+    refresh_token: result.refresh_token,
+    expires_at: result.expires_at ?? Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600),
+    user: result.user,
+  });
 }
 
 async function freshSession() {

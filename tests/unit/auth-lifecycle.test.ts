@@ -152,6 +152,24 @@ describe("caregiver authentication lifecycle", () => {
     expect(getSession()?.user.id).toBe("caregiver-1");
   });
 
+  it("calculates an absolute expiry when password sign-in returns expires_in only", async () => {
+    configure();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      access_token: "short-lived-access",
+      refresh_token: "refresh-for-short-lived-access",
+      expires_in: 1800,
+      user: { id: "caregiver-1", email: "guardian@example.test" },
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const before = Math.floor(Date.now() / 1000);
+    await signIn("guardian@example.test", "correct-password");
+    const after = Math.floor(Date.now() / 1000);
+
+    expect(getSession()?.expires_at).toBeGreaterThanOrEqual(before + 1800);
+    expect(getSession()?.expires_at).toBeLessThanOrEqual(after + 1800);
+  });
+
   it("does not retain a session after a failed refresh", async () => {
     configure();
     saveSession({ ...session, expires_at: Math.floor(Date.now() / 1000) - 60 });

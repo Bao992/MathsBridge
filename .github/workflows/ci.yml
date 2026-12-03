@@ -12,6 +12,7 @@ on:
       - main
       - security/remediation
       - proposal/phase2-consent-transition-hardening
+      - phase3/caregiver-auth-profile-shell
 
 permissions:
   contents: read
@@ -56,11 +57,13 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
           --set ON_ERROR_STOP=1
           --file supabase/tests/security_assertions.sql
+          --file supabase/tests/publication_gate_behavior.sql
           --file supabase/tests/guardian_consent_behavior.sql
           --file supabase/tests/learner_update_acl_assertions.sql
           --file supabase/tests/phase2_final_security_invariants.sql
           --file supabase/tests/pairing_atomicity_assertions.sql
           --file supabase/tests/learner_auth_lifecycle_assertions.sql
+          --file supabase/tests/bilingual_content_contract.sql
 
       - name: Verify Supabase Auth confirmation, recovery and secure email-change emails
         run: |
@@ -82,10 +85,39 @@ jobs:
           PGPASSWORD: postgres
         run: bash supabase/tests/concurrent_topic_archive_read.sh
 
+      - name: Verify published test fixture practice and caregiver progress
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          PGPASSWORD: postgres
+        run: bash supabase/tests/practice_progress_acceptance.sh
+
       - name: Stop isolated Supabase database
         if: always()
         run: npx supabase stop --no-backup
 
+
+  browser-acceptance:
+    name: Verify learner and caregiver browser journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run learner and caregiver browser acceptance
+        run: npm run test:e2e
 
   verify:
     name: Verify application

@@ -88,8 +88,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
@@ -121,6 +121,50 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     expect(sessionStorage.getItem("mathsbridge-learner-session")).toBe("l".repeat(64));
     expect(actions).toContain("caregiver.createLearner");
     expect(actions).toContain("learner.redeemPairing");
+  });
+
+  it("shows each linked learner's latest topic and last activity with a primary learner sign-in action", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url).includes("/functions/v1/learner-api")) {
+        const payload = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: true },
+          "caregiver.learners": { learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5 }] },
+          "caregiver.progress": { learners: [{
+            learner_id: "learner-42", display_name: "Lerato", grade: 5,
+            total_attempts: 8, correct_attempts: 6, accuracy_percent: 75,
+            last_activity: "2026-12-01T10:30:00.000Z",
+          }] },
+          "caregiver.topicProgress": { topics: [{
+            learner_id: "learner-42", topic_id: "topic-1", topic_title: "Fractions",
+            total_attempts: 4, correct_attempts: 3, accuracy_percent: 75,
+            topic_status: "In progress", last_attempt_at: "2026-12-01T10:30:00.000Z",
+          }] },
+          "caregiver.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[payload.action ?? ""] ?? {}), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("{}", { status: 200 });
+    }));
+
+    window.history.replaceState({}, "", "/caregiver");
+    render(<App />);
+
+    expect(await screen.findByText("Last topic")).toBeTruthy();
+    const linkedLearnerSection = screen.getByRole("heading", { name: "Linked learners" }).closest("section");
+    expect(linkedLearnerSection).toBeTruthy();
+    const card = within(linkedLearnerSection as HTMLElement);
+    expect(card.getByText("Fractions")).toBeTruthy();
+    expect(card.getByText("Last activity")).toBeTruthy();
+    expect(card.getByText("Practice accuracy")).toBeTruthy();
+    const learnerCard = card.getByText("Open learner sign-in").closest("article");
+    expect(learnerCard).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
+    expect(within(learnerCard as HTMLElement).getByText("Manage learner access")).toBeTruthy();
   });
 
   it("opens the selected learner sign-in with the learner profile prefilled and still requires a PIN", async () => {
@@ -181,7 +225,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
   it("records guardian consent before mounting the caregiver dashboard after immediate signup", async () => {
     configureAuth();
     const requestOrder: string[] = [];
-    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       const target = String(url);
       if (target.includes("/auth/v1/signup")) {
         requestOrder.push("signup");
@@ -197,8 +241,17 @@ describe("Phase 3 caregiver authentication acceptance", () => {
         return new Response("{}", { status: 200 });
       }
       if (target.includes("/functions/v1/learner-api")) {
-        requestOrder.push("consent-status");
-        return new Response(JSON.stringify({ accepted: true }), {
+        const body = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+        const action = body.action ?? "";
+        if (action === "caregiver.consentStatus") requestOrder.push("consent-status");
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: true },
+          "caregiver.learners": { learners: [] },
+          "caregiver.progress": { learners: [] },
+          "caregiver.topicProgress": { topics: [] },
+          "caregiver.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[action] ?? {}), {
           status: 200, headers: { "Content-Type": "application/json" },
         });
       }
@@ -209,8 +262,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
@@ -218,7 +271,7 @@ describe("Phase 3 caregiver authentication acceptance", () => {
 
     await waitFor(() => expect(window.location.pathname).toBe("/caregiver"));
     expect(requestOrder.slice(0, 2)).toEqual(["signup", "consent"]);
-    expect(requestOrder).toContain("consent-status");
+    await waitFor(() => expect(requestOrder).toContain("consent-status"));
     expect(await screen.findByRole("heading", { name: "Add a learner" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Privacy Notice acceptance required" })).toBeNull();
   });
@@ -232,8 +285,8 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     render(<BrowserRouter><SignUpPage /></BrowserRouter>);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
@@ -321,6 +374,39 @@ describe("Phase 3 caregiver authentication acceptance", () => {
       expect.stringContaining("/auth/v1/recover?redirect_to="),
       expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "caregiver@example.test" }) }),
     );
+  });
+
+  it("keeps keyboard focus inside the logout dialog and restores it when Escape cancels", async () => {
+    configureAuth();
+    seedCaregiverSession();
+    vi.stubGlobal("fetch", vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const payload=JSON.parse(String(init?.body??"{}")) as { action?: string };
+      const data=payload.action==="caregiver.consentStatus" ? { accepted:true }
+        : payload.action==="caregiver.learners" ? { learners:[] }
+        : payload.action==="caregiver.progress" ? { learners:[] }
+        : payload.action==="caregiver.topicProgress" ? { topics:[] }
+        : payload.action==="caregiver.homeActivities" ? { activities:[] } : {};
+      return new Response(JSON.stringify(data), { status:200, headers:{ "Content-Type":"application/json" } });
+    }));
+
+    render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
+    const trigger=await screen.findByRole("button", { name: "Log out" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog=screen.getByRole("dialog", { name: "Log out?" });
+    const cancel=within(dialog).getByRole("button", { name: "Cancel" });
+    const confirm=within(dialog).getByRole("button", { name: "Log out" });
+    expect(document.activeElement).toBe(cancel);
+
+    // Forward and reverse Tab navigation must wrap at both dialog boundaries.
+    confirm.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(confirm);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("T-M1-1 allows a caregiver to cancel logout and remain signed in", async () => {
@@ -411,4 +497,58 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
   });
+
+  it("updates caregiver overall and topic progress after a learner submits practice", async () => {
+    configureAuth();
+    const topicId = "11111111-1111-4111-8111-111111111111";
+    const lessonId = "22222222-2222-4222-8222-222222222222";
+    const questionId = "33333333-3333-4333-8333-333333333333";
+    let attempts = 0;
+    let correct = 0;
+    sessionStorage.setItem("mathsbridge-learner-session", "l".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({ learner_id: "learner-42", display_name: "Lerato", grade: 5 }));
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(url).includes("/functions/v1/learner-api")) return new Response("{}", { status: 200 });
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      const action = String(body.action ?? "");
+      const json = (data: unknown) => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (action === "learner.topics") return json({ topics: [{ id: topicId, grade: 5, title: "Fractions", description: "Fractions", topic_order: 1 }] });
+      if (action === "learner.progress") return json({ topics: [{ topic_id: topicId, topic_title: "Fractions", total_attempts: attempts, correct_attempts: correct, accuracy_percent: attempts ? correct / attempts * 100 : 0, topic_status: attempts ? "In progress" : "Not started", last_attempt_at: attempts ? "2026-12-03T10:30:00.000Z" : null }] });
+      if (action === "learner.homeActivities" || action === "caregiver.homeActivities") return json({ activities: [] });
+      if (action === "learner.lessons") return json({ lessons: [{ id: lessonId, topic_id: topicId, sepedi_explanation: "A fraction is part of a whole.", english_terms: "Fractions", worked_example: "One half is 1/2." }] });
+      if (action === "learner.questions") return json({ questions: [{ id: questionId, lesson_id: lessonId, question_text: "Which fraction means one half?", options: ["1/2", "1/3"] }] });
+      if (action === "learner.submitAnswer") { attempts++; if (body.selectedOption === "1/2") correct++; return json({ result: { attempt_id: "attempt-1", is_correct: body.selectedOption === "1/2", explanation: "One of two equal parts is one half." } }); }
+      if (action === "caregiver.consentStatus") return json({ accepted: true });
+      if (action === "caregiver.learners") return json({ learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5, status: "Active" }] });
+      if (action === "caregiver.progress") return json({ learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5, total_attempts: attempts, correct_attempts: correct, accuracy_percent: attempts ? correct / attempts * 100 : 0, last_activity: attempts ? "2026-12-03T10:30:00.000Z" : null }] });
+      if (action === "caregiver.topicProgress") return json({ topics: attempts ? [{ learner_id: "learner-42", topic_id: topicId, topic_title: "Fractions", total_attempts: attempts, correct_attempts: correct, accuracy_percent: correct / attempts * 100, topic_status: "In progress", last_attempt_at: "2026-12-03T10:30:00.000Z" }] : [] });
+      return json({});
+    }));
+
+    window.history.replaceState({}, "", "/learner");
+    const learnerView = render(<App />);
+    expect(await screen.findByRole("heading", { name: "Dumela, Lerato!" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    const lessonsSection = (await screen.findByRole("heading", { name: "Lessons • Dithuto" })).closest("section");
+    expect(lessonsSection).toBeTruthy();
+    fireEvent.click(within(lessonsSection as HTMLElement).getByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByLabelText("1/2"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect((await screen.findByRole("status")).textContent).toContain("Correct. Well done!");
+    await waitFor(() => expect(screen.getByText("1 correct")).toBeTruthy());
+    expect(attempts).toBe(1);
+
+    learnerView.unmount();
+    sessionStorage.removeItem("mathsbridge-learner-session");
+    sessionStorage.removeItem("mathsbridge-learner-profile");
+    seedCaregiverSession();
+    window.history.replaceState({}, "", "/caregiver");
+    render(<App />);
+    expect(await screen.findByText(/1 practice attempt/)).toBeTruthy();
+    expect(screen.getAllByText("100.0%")).toHaveLength(2);
+    const topicSection = screen.getByRole("heading", { name: "Progress by topic" }).closest("section");
+    expect(topicSection).toBeTruthy();
+    expect(within(topicSection as HTMLElement).getByText("1/1 correct")).toBeTruthy();
+  });
+
 });

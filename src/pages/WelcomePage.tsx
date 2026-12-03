@@ -82,6 +82,7 @@ function useOfflineStatus(): boolean {
 
 export function WelcomePage({ startupError = false }: WelcomePageProps) {
   const offline = useOfflineStatus();
+  useEffect(() => { document.title = "MathsBridge | Understand Mathematics"; }, []);
 
   return (
     <main className="welcome-page">
@@ -93,8 +94,8 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
             <span>Sepedi &amp; English Companion</span>
           </span>
         </Link>
-        <span className="language-pill" aria-label="Sepedi and English">
-          <WelcomeIcon name="language" /> Sep / Eng
+        <span className="language-pill">
+          <WelcomeIcon name="language" /> Sepedi + English
         </span>
       </header>
 
@@ -115,6 +116,11 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
           Sepedi explanations, English Mathematics terms, worked examples and practice.
         </p>
 
+        <aside className="prototype-status" role="note" aria-label="Prototype review status">
+          <strong>Educational prototype — content review in progress</strong>
+          <span>Curriculum explanations include AI-assisted Sepedi drafts. They have not yet received independent Mathematics/CAPS and Sepedi moderation. Learning content remains unpublished; do not use this prototype as an independently approved classroom resource.</span>
+        </aside>
+
         <ul className="welcome-badges" aria-label="Learning details">
           <li><WelcomeIcon name="grades" /> Grades 4–7</li>
           <li><WelcomeIcon name="math" /> Mathematics</li>
@@ -130,6 +136,9 @@ export function WelcomePage({ startupError = false }: WelcomePageProps) {
         </Button>
         <Button href="/login" variant="secondary" className="welcome-action">
           <WelcomeIcon name="login" /> Log in
+        </Button>
+        <Button href="/demo" variant="secondary" className="welcome-action">
+          <WelcomeIcon name="math" /> Try interactive demonstration
         </Button>
         <Button href="/learner" variant="secondary" className="welcome-action">
           <WelcomeIcon name="grades" /> Learner access

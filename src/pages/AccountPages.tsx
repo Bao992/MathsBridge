@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "../app/Router";
 import { acceptPrivacyNotice, completeEmailConfirmation, getSession, learnerApi, requestCaregiverEmailChange, requestPasswordReset, signIn, signOut, signUp, updatePasswordFromRecovery } from "../app/auth";
 import "./AccountPages.css";
@@ -6,6 +6,7 @@ import "./AccountPages.css";
 const NOTICE_VERSION = "mathsbridge-privacy-notice-v1";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  useEffect(() => { document.title = `${title} | MathsBridge`; }, [title]);
   const [offline,setOffline]=useState(()=>typeof navigator!=="undefined"&&!navigator.onLine);
   useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
@@ -13,11 +14,12 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
     window.addEventListener("offline",update);
     return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
   },[]);
-  return <main className="account-page">
+  const authScreen = ["Create your caregiver account", "Welcome back", "Forgot password?", "Choose a new password"].includes(title);
+  return <main className={`account-page${authScreen ? " account-page--auth" : ""}`}>
     <header className="account-header"><Link to="/" className="account-brand">MathsBridge <span>Sepedi • English</span></Link><span className="account-grade">Grades 4–7</span></header>
     {offline&&<p className="account-offline-banner" role="status">You’re offline. Reconnect before changing account details or submitting learning activity.</p>}
     <section className="account-card">
-      <p className="account-eyebrow">MATHSBRIDGE CAREGIVER</p>
+      <p className="account-eyebrow">{title === "Learner access" ? "MATHSBRIDGE LEARNER" : "MATHSBRIDGE CAREGIVER"}</p>
       <h1>{title}</h1><p className="account-subtitle">{subtitle}</p>
       {children}
     </section>
@@ -46,7 +48,10 @@ export function SignUpPage() {
   async function submit(event: FormEvent) {
     event.preventDefault(); setError("");
     if (!adultGuardianAccepted) { setError("Confirm that you are an adult parent or guardian to continue."); return; }
-    if (password.length < 10) { setError("Use at least 10 characters for your password."); return; }
+    if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      setError("Use at least 12 characters, including lowercase and uppercase letters, a number and a symbol.");
+      return;
+    }
     if (password !== confirmPassword) { setError("Passwords do not match."); return; }
     if (!noticeRead || !accepted) { setError("Please read the Privacy Notice and explicitly accept it to continue."); return; }
     setBusy(true);
@@ -79,8 +84,8 @@ export function SignUpPage() {
     <form className="account-form" onSubmit={submit}>
       <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={80} /></label>
       <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={10} /></label>
-      <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={10} /></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="new-password" aria-label="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={12} /><small>At least 12 characters, with lowercase and uppercase letters, a number and a symbol.</small></label>
+      <label>Confirm password<input type={showPassword?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required minLength={12} /></label>
       <label className="notice-read"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)} /> Show password</label>
       <label className="notice-read"><input type="checkbox" checked={adultGuardianAccepted} onChange={e=>setAdultGuardianAccepted(e.target.checked)} /> I am 18 or older and the parent or legal guardian responsible for this learner.</label>
       <section className="notice-panel">
@@ -166,7 +171,10 @@ export function ResetPasswordPage() {
   const [complete,setComplete]=useState(false);
   async function submit(event:FormEvent) {
     event.preventDefault(); setError("");
-    if(password.length<10) { setError("Use at least 10 characters for your new password."); return; }
+    if(password.length<12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      setError("Use at least 12 characters, including lowercase and uppercase letters, a number and a symbol.");
+      return;
+    }
     if(password!==confirm) { setError("The passwords do not match."); return; }
     setBusy(true);
     try { await updatePasswordFromRecovery(password); setComplete(true); }
@@ -176,8 +184,8 @@ export function ResetPasswordPage() {
   return <Shell title="Choose a new password" subtitle="Create a new password for your caregiver account.">
     {complete?<div className="account-success"><h2>Password updated</h2><p>You can now log in with your new password.</p><button className="account-button" onClick={()=>navigate("/login")}>Continue to log in</button></div>:
     <form className="account-form" onSubmit={submit}>
-      <label>New password<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
-      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={10} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
+      <label>New password<input type="password" autoComplete="new-password" aria-label="New password" minLength={12} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+      <label>Confirm new password<input type="password" autoComplete="new-password" aria-label="Confirm new password" minLength={12} value={confirm} onChange={e=>setConfirm(e.target.value)} required /></label>
       <ErrorMessage message={error}/>
       <button className="account-button" disabled={busy}>{busy?"Updating…":"Update password"}</button>
     </form>}
@@ -189,11 +197,7 @@ export function EmailConfirmationPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [emailChangePending, setEmailChangePending] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    async function complete() {
-      try {
+  useEffect(() => {    let active = true;    async function complete() {      try {
         const result = await completeEmailConfirmation();
         if (!active) return;
         if (result === "email_change_pending") {
@@ -317,14 +321,43 @@ export function CaregiverPage() {
   const [topicProgress,setTopicProgress]=useState<CaregiverTopicProgress[]>([]);
   const [homeActivities,setHomeActivities]=useState<CaregiverHomeActivity[]>([]);
   const [resetPins,setResetPins]=useState<Record<string,string>>({});
-  const [controlMessage,setControlMessage]=useState("");
+  const [controlMessage,setControlMessage]=useState(""); const [controlError,setControlError]=useState("");
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
+  const logoutTriggerRef=useRef<HTMLButtonElement|null>(null);
+  const logoutDialogRef=useRef<HTMLElement|null>(null);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   // Server consent status is authoritative; never trust a cached browser flag.
   const [consentAccepted,setConsentAccepted]=useState(false);
   const [consentChecked,setConsentChecked]=useState(false);
   const [consentLoadError,setConsentLoadError]=useState("");
   const [guardianAttested,setGuardianAttested]=useState(false);
+  useEffect(()=>{
+    if(!showLogoutConfirm) return;
+    const dialog=logoutDialogRef.current;
+    const trigger=logoutTriggerRef.current;
+    const getFocusable=()=>Array.from(dialog?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )??[]).filter(element=>element.getAttribute("aria-hidden")!=="true");
+    getFocusable()[0]?.focus();
+    function handleDialogKeyDown(event:KeyboardEvent) {
+      if(event.key==="Escape") { event.preventDefault(); setShowLogoutConfirm(false); return; }
+      if(event.key!=="Tab") return;
+      const focusable=getFocusable();
+      if(focusable.length===0) { event.preventDefault(); return; }
+      const first=focusable[0];
+      const last=focusable[focusable.length-1];
+      if(event.shiftKey && (document.activeElement===first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if(!event.shiftKey && (document.activeElement===last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    }
+    document.addEventListener("keydown",handleDialogKeyDown);
+    return ()=>{
+      document.removeEventListener("keydown",handleDialogKeyDown);
+      trigger?.focus();
+    };
+  },[showLogoutConfirm]);
   const signedIn = Boolean(session?.access_token);
   useEffect(()=>{ if(!signedIn) navigate("/login"); },[signedIn,navigate]);
   useEffect(()=>{ if(signedIn && !consentChecked) {
@@ -360,14 +393,10 @@ export function CaregiverPage() {
       const topicsResult=await learnerApi<{topics:CaregiverTopicProgress[]}>({action:"caregiver.topicProgress"});
       setTopicProgress(topicsResult.topics);
       const activitiesResult=await learnerApi<{activities:CaregiverHomeActivity[]}>({action:"caregiver.homeActivities"});
-      setHomeActivities(activitiesResult.activities);
-    } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
-    finally { setBusy(false); }
-  }
-  async function resetLearnerPin(learnerId:string) {
-    const pin=resetPins[learnerId] ?? "";
-    if(!/^[0-9]{4}$/.test(pin)) { setError("Enter a new four-digit learner PIN."); return; }
-    setBusy(true); setError(""); setControlMessage("");
+      setHomeActivities(activitiesResult.activities);    } catch(e) { setError(e instanceof Error ? e.message : "Could not create learner."); }
+    finally { setBusy(false); }  }
+  async function resetLearnerPin(learnerId:string) {    const pin=resetPins[learnerId] ?? "";
+    if(!/^[0-9]{4}$/.test(pin)) { setControlError("Enter a new four-digit learner PIN."); return; }    setBusy(true); setError(""); setControlError(""); setControlMessage("");
     try {
       await learnerApi({action:"caregiver.resetLearnerPin",learnerId,pin});
       setResetPins(current=>({...current,[learnerId]:""}));
@@ -390,8 +419,8 @@ export function CaregiverPage() {
   }
   async function logout() { await signOut(); navigate("/"); }
   return <Shell title="Your learning dashboard" subtitle="Create a learner profile and securely pair their device.">
-    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><div><button className="account-link" onClick={()=>navigate("/settings")}>Settings</button><button className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div></div>
-    {showLogoutConfirm&&<div className="dialog-backdrop"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+    <div className="caregiver-toolbar"><span>Signed in as {session.user.email}</span><div><button className="account-link" onClick={()=>navigate("/settings")}>Settings</button><button ref={logoutTriggerRef} className="account-link" onClick={()=>setShowLogoutConfirm(true)}>Log out</button></div></div>
+    {showLogoutConfirm&&<div className="dialog-backdrop"><section ref={logoutDialogRef} className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title" tabIndex={-1}>
       <h2 id="logout-title">Log out?</h2><p>You’ll need to sign in again to manage this learner.</p>
       <div><button type="button" className="small-action" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="small-action danger-action" onClick={logout}>Log out</button></div>
     </section></div>}
@@ -422,16 +451,37 @@ export function CaregiverPage() {
     {pairing && <section className="pairing-result"><h2>Pairing code created</h2><p>Enter this code and the pairing ID on the learner’s device. Choose a four-digit learner PIN there.</p><dl><dt>Pairing code</dt><dd>{pairing.pairingCode}</dd><dt>Pairing ID</dt><dd className="pairing-id">{pairing.pairingId}</dd><dt>Expires</dt><dd>{new Date(pairing.expiresAt).toLocaleString()}</dd></dl><button className="account-button account-button--light" onClick={()=>navigator.clipboard?.writeText(`Pairing code: ${pairing.pairingCode}\nPairing ID: ${pairing.pairingId}`)}>Copy pairing details</button></section>}
     {learners.length>0 && <section className="learner-list"><h2>Linked learners</h2>
       <ErrorMessage message={error}/>{controlMessage&&<p className="account-success" role="status">{controlMessage}</p>}
-      {learners.map(l=><article key={l.learner_id} className="linked-learner-card">
-        <div className="linked-learner-heading"><strong>{l.display_name}</strong><span>Grade {l.grade}</span></div>
-        <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
-        <button type="button" className="small-action" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
-        <div className="learner-controls">
-          <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>setResetPins(current=>({...current,[l.learner_id]:e.target.value}))}/></label>
-          <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
-          <button type="button" className="small-action danger-action" disabled={busy} onClick={()=>unlinkLearner(l.learner_id)}>Unlink learner</button>
-        </div>
-      </article>)}
+      {learners.map(l=>{
+        const learnerProgress = progress.find(item=>item.learner_id===l.learner_id);
+        const latestTopic = topicProgress
+          .filter(item=>item.learner_id===l.learner_id && item.last_attempt_at)
+          .sort((a,b)=>new Date(b.last_attempt_at as string).getTime()-new Date(a.last_attempt_at as string).getTime())[0];
+        const lastActivity = learnerProgress?.last_activity ? new Date(learnerProgress.last_activity) : null;
+        const lastActivityLabel = lastActivity && !Number.isNaN(lastActivity.getTime())
+          ? lastActivity.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})
+          : "No practice yet";
+        const latestTopicLabel = latestTopic?.topic_title ?? "No topic activity yet";
+        const latestTopicStatus = latestTopic?.topic_status ?? "Ready to begin";
+        return <article key={l.learner_id} className="linked-learner-card">
+          <div className="linked-learner-heading"><div><strong>{l.display_name}</strong><p className="learner-card-grade">Grade {l.grade}</p></div><span className="learner-status">{latestTopicStatus}</span></div>
+          <div className="learner-card-context">
+            <div><span className="learner-context-label">Last topic</span><strong>{latestTopicLabel}</strong></div>
+            <div><span className="learner-context-label">Last activity</span><strong>{lastActivityLabel}</strong></div>
+            {learnerProgress&&<div><span className="learner-context-label">Practice accuracy</span><strong>{Number(learnerProgress.accuracy_percent).toFixed(1)}%</strong></div>}
+          </div>
+          <button type="button" className="account-button learner-card-primary" onClick={()=>navigate(`/learner?learnerId=${encodeURIComponent(l.learner_id)}`)}>Open learner sign-in</button>
+          <details className="learner-card-controls">
+            <summary>Manage learner access</summary>
+            <ErrorMessage message={controlError}/>
+            <div className="learner-profile-id"><span>Profile ID: <code>{l.learner_id}</code></span><button type="button" className="small-action" onClick={()=>navigator.clipboard?.writeText(l.learner_id)}>Copy ID</button></div>
+            <div className="learner-controls">
+              <label>Reset PIN<input aria-label={`New PIN for ${l.display_name}`} inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} placeholder="4 digits" value={resetPins[l.learner_id]??""} onChange={e=>{setResetPins(current=>({...current,[l.learner_id]:e.target.value}));setControlError("");}}/></label>
+              <button type="button" className="small-action" disabled={busy} onClick={()=>resetLearnerPin(l.learner_id)}>Reset PIN</button>
+              <button type="button" className="small-action danger-action" disabled={busy} onClick={()=>unlinkLearner(l.learner_id)}>Unlink learner</button>
+            </div>
+          </details>
+        </article>;
+      })}
     </section>}
     {consentAccepted && <section className="learner-list caregiver-progress"><h2>Learning progress</h2>
       {progress.length===0 ? <p>No practice activity has been recorded yet. Progress will appear after learners complete practice questions.</p> : progress.map(item=><article key={item.learner_id} className="progress-row">
@@ -497,19 +547,21 @@ export function CaregiverSettingsPage() {
   </Shell>;
 }
 
-interface Topic { id: string; grade: number; title: string; description: string; topic_order: number; }
-interface Lesson { id: string; topic_id: string; sepedi_explanation: string; english_terms: string; worked_example: string; }
-interface Question { id: string; lesson_id: string; question_text: string; options: string[]; }
+interface Topic { id: string; grade: number; title: string; description: string; title_sepedi?: string | null; description_sepedi?: string | null; topic_order: number; }
+interface Lesson { id: string; topic_id: string; sepedi_explanation: string; english_terms: string; worked_example: string; worked_example_sepedi?: string | null; title_sepedi?: string | null; description_sepedi?: string | null; }
+interface Question { id: string; lesson_id: string; question_text: string; options: string[]; question_text_sepedi?: string | null; options_sepedi?: string[] | null; explanation?: string; explanation_sepedi?: string | null; }
 
 export function LearnerAccessPage() {
   const [mode,setMode]=useState<"pair"|"login">(()=>new URLSearchParams(window.location.search).has("learnerId")?"login":"pair");
+  const [language,setLanguage]=useState<"en"|"nso">(()=>{try{return localStorage.getItem("mathsbridge-language")==="nso"?"nso":"en";}catch{return "en";}});
+  function changeLanguage(next:"en"|"nso"){setLanguage(next);try{localStorage.setItem("mathsbridge-language",next);}catch{/* preference storage may be unavailable */}}
   const [pairingId,setPairingId]=useState(""); const [code,setCode]=useState(""); const [pin,setPin]=useState(""); const [learnerId,setLearnerId]=useState(()=>new URLSearchParams(window.location.search).get("learnerId")??"");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [success,setSuccess]=useState("");
   const [learner,setLearner]=useState<{learner_id:string;display_name:string;grade:number}|null>(()=> {
     try { const raw=sessionStorage.getItem("mathsbridge-learner-profile"); return raw ? JSON.parse(raw) : null; } catch { return null; }
   });
   const [topics,setTopics]=useState<Topic[]>([]); const [lessons,setLessons]=useState<Lesson[]>([]);
-  const [questions,setQuestions]=useState<Question[]>([]); const [answerResult,setAnswerResult]=useState("");
+  const [questions,setQuestions]=useState<Question[]>([]); const [answerResult,setAnswerResult]=useState(""); const [answerResultSepedi,setAnswerResultSepedi]=useState("");
   const [currentQuestionIndex,setCurrentQuestionIndex]=useState(0);
   const [selectedAnswer,setSelectedAnswer]=useState("");
   const [hasAnswered,setHasAnswered]=useState(false);
@@ -517,7 +569,7 @@ export function LearnerAccessPage() {
   const [submissionKeys,setSubmissionKeys]=useState<Record<string,string>>({});
   const [feedbackSubmitting,setFeedbackSubmitting]=useState(false);
   const [learnerProgress,setLearnerProgress]=useState<Array<{topic_id:string;topic_title:string;total_attempts:number;correct_attempts:number;accuracy_percent:number;topic_status:string;last_attempt_at:string|null}>>([]);
-  const [homeActivities,setHomeActivities]=useState<Array<{topic_id:string;topic_title:string;title:string;materials:string;steps:string}>>([]);
+  const [homeActivities,setHomeActivities]=useState<Array<{topic_id:string;topic_title:string;title:string;materials:string;steps:string;topic_title_sepedi?:string|null;title_sepedi?:string|null;materials_sepedi?:string|null;steps_sepedi?:string|null}>>([]);
   const [feedbackCategory,setFeedbackCategory]=useState("Sepedi wording"); const [feedbackNote,setFeedbackNote]=useState(""); const [feedbackMessage,setFeedbackMessage]=useState("");
   const [selectedTopic,setSelectedTopic]=useState(""); const [selectedLesson,setSelectedLesson]=useState("");
 
@@ -539,14 +591,10 @@ export function LearnerAccessPage() {
       learnerApi<{learner:{id:string;display_name:string;grade:number}}>({action:"learner.me"})
         .then(result=>setLearner({learner_id:result.learner.id,display_name:result.learner.display_name,grade:result.learner.grade}))
         .catch(e=>handleLearnerAccessError(e,"Could not restore learner session."));
-    }
-  },[learner,handleLearnerAccessError]);
-  useEffect(()=>{ if(learner) {
+    }  },[learner,handleLearnerAccessError]);  useEffect(()=>{ if(learner) {
     learnerApi<{topics:Topic[]}>({action:"learner.topics"}).then(result=>setTopics(result.topics)).catch(e=>handleLearnerAccessError(e,"Could not load topics."));
-    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });
-    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load home activities."); });
+    learnerApi<{topics:typeof learnerProgress}>({action:"learner.progress"}).then(result=>setLearnerProgress(result.topics)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load progress."); });    learnerApi<{activities:typeof homeActivities}>({action:"learner.homeActivities"}).then(result=>setHomeActivities(result.activities)).catch(e=>{ if(e instanceof Error && (e.message==="CAREGIVER_UNLINKED" || e.message.includes("Learner session expired"))) handleLearnerAccessError(e,"Could not load home activities."); });
   } },[learner,handleLearnerAccessError]);
-
   async function submit(event:FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     try {
@@ -563,12 +611,12 @@ export function LearnerAccessPage() {
   }
 
   async function openTopic(topicId:string) {
-    setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedTopic(topicId); setSelectedLesson(""); setQuestions([]);
+    setError(""); setAnswerResult(""); setAnswerResultSepedi(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedTopic(topicId); setSelectedLesson(""); setQuestions([]);
     try { const result=await learnerApi<{lessons:Lesson[]}>({action:"learner.lessons",topicId}); setLessons(result.lessons); }
     catch(e) { handleLearnerAccessError(e,"Could not load lessons."); }
   }
   async function openLesson(lessonId:string) {
-    setError(""); setAnswerResult(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
+    setError(""); setAnswerResult(""); setAnswerResultSepedi(""); setSelectedAnswer(""); setHasAnswered(false); setCurrentQuestionIndex(0); setSelectedLesson(lessonId);
     try {
       const result=await learnerApi<{questions:Question[]}>({action:"learner.questions",lessonId});
       if(result.questions.length===0) {
@@ -595,10 +643,11 @@ export function LearnerAccessPage() {
     const submissionKey = submissionKeys[questionId];
     if (!submissionKey) { setError("Could not prepare this answer. Please reopen the lesson and try again."); return; }
     if (learner) savePendingSubmissionOption(learner.learner_id, questionId, option);
-    setAnswerSubmitting(true); setError(""); setAnswerResult("");
+    setAnswerSubmitting(true); setError(""); setAnswerResult(""); setAnswerResultSepedi("");
     try {
-      const result=await learnerApi<{result:{is_correct:boolean;explanation:string}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
+      const result=await learnerApi<{result:{is_correct:boolean;explanation:string;explanation_sepedi?:string|null}}>({action:"learner.submitAnswer",questionId,selectedOption:option,submissionKey});
       setAnswerResult(`${result.result.is_correct?"Correct. Well done!":"Not quite. Review the explanation and try another question."} ${result.result.explanation}`);
+      setAnswerResultSepedi(`${result.result.is_correct?"O nepagetše. Šoma gabotse!":"Ga se yona. Lebelela tlhaloso gomme o leke potšišo ye nngwe."} ${result.result.explanation_sepedi??result.result.explanation}`);
       if (learner) {
         clearPendingSubmissionKey(learner.learner_id, questionId);
         try { sessionStorage.removeItem(pendingSubmissionOptionStorageKey(learner.learner_id, questionId)); } catch { /* storage may be unavailable */ }
@@ -634,27 +683,27 @@ export function LearnerAccessPage() {
   }
 
   if(learner) return <Shell title={`Dumela, ${learner.display_name}!`} subtitle={`Grade ${learner.grade} Mathematics • Kgetha sehlogo sa gago sa go ithuta.`}>
-    <div className="caregiver-toolbar"><span>Your learning space</span><button className="account-link" onClick={learnerLogout}>Log out</button></div>
+    <div className="caregiver-toolbar"><span>{language==="nso"?"Lefelo la gago la go ithuta":"Your learning space"}</span><div className="language-switch" role="group" aria-label="Learning language"><button type="button" className={language==="en"?"active":""} aria-pressed={language==="en"} onClick={()=>changeLanguage("en")}>English</button><button type="button" className={language==="nso"?"active":""} aria-pressed={language==="nso"} onClick={()=>changeLanguage("nso")}>Sepedi</button><button className="account-link" onClick={learnerLogout}>{language==="nso"?"Etšwa":"Log out"}</button></div></div>
     <ErrorMessage message={error}/>
-    <section className="learner-list learner-progress"><h2>My progress • Kgatelopele ya ka</h2>
-      {learnerProgress.length===0?<p>Complete practice questions to see your progress here.</p>:learnerProgress.slice(0,5).map(item=><article key={item.topic_id}>
-        <div><strong>{item.topic_title}</strong><span>{item.topic_status} · {item.total_attempts} attempts</span></div>
+    <section className="learner-list learner-progress"><h2>{language==="nso"?"Kgatelopele ya ka":"My progress"}</h2>
+      {learnerProgress.length===0?<p>{language==="nso"?"Araba dipotšišo tša boitlwaetšo go bona kgatelopele ya gago mo.":"Complete practice questions to see your progress here."}</p>:learnerProgress.slice(0,5).map(item=><article key={item.topic_id}>
+        <div><strong>{item.topic_title}</strong><span>{item.topic_status} · {item.total_attempts} {language==="nso"?"dikarabo":"attempts"}</span></div>
         <div className="progress-metric"><strong>{item.accuracy_percent}%</strong><span>{item.correct_attempts} correct</span></div>
       </article>)}
     </section>
-    {homeActivities.length>0&&<section className="learner-list"><h2>Try it at home • Itlwaetše gae</h2>{homeActivities.map(activity=><article key={activity.topic_id} className="home-activity"><strong>{activity.title}</strong><span>{activity.topic_title}</span><p><b>Materials:</b> {activity.materials}</p><p><b>Steps:</b> {activity.steps}</p></article>)}</section>}
-    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later.</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{topic.title}</strong><span>{topic.description}</span></button>)}</section>
-    {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>No published lessons are available in this topic yet.</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{lesson.english_terms}</strong><span>{lesson.sepedi_explanation.slice(0,180)}</span></button>)}</section>}
-    {selectedLesson && <section className="learner-lesson"><h2>Let’s learn • A re ithuteng</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}><h3>Sepedi explanation</h3><p>{lesson.sepedi_explanation}</p><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></article>)}<h2>Practice • Itlwaetše</h2>
-      {questions.length===0?<div><p>Practice questions are not available for this lesson yet.</p><button type="button" className="small-action" onClick={()=>{setSelectedLesson("");setQuestions([]);setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}>Back to lessons</button></div>:<article className="practice-question">
-        <p className="question-count">Question {currentQuestionIndex+1} of {questions.length}</p>
-        <h3>{questions[currentQuestionIndex]?.question_text}</h3>
-        <div className="answer-choices">{questions[currentQuestionIndex]?.options.map(option=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
-          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{option}
+    {homeActivities.length>0&&<section className="learner-list"><h2>{language==="nso"?"Itlwaetše gae":"Try it at home"}</h2>{homeActivities.map(activity=><article key={activity.topic_id} className="home-activity"><strong>{language==="nso"?(activity.title_sepedi??activity.title):activity.title}</strong><span>{language==="nso"?(activity.topic_title_sepedi??activity.topic_title):activity.topic_title}</span><p><b>{language==="nso"?"Didirišwa:":"Materials:"}</b> {language==="nso"?(activity.materials_sepedi??activity.materials):activity.materials}</p><p><b>{language==="nso"?"Dikgato:":"Steps:"}</b> {language==="nso"?(activity.steps_sepedi??activity.steps):activity.steps}</p></article>)}</section>}
+    <section className="learner-list"><h2>Topics • Dihlogo</h2>{topics.length===0?<p>{language==="nso"?"Ga go na dithuto tša mphato wo mo nakong ye.":"No lessons are available for this grade yet. Ask your caregiver to check the learner’s grade or try again later."}</p>:topics.map(topic=><button key={topic.id} className={`topic-choice ${selectedTopic===topic.id?"selected":""}`} onClick={()=>openTopic(topic.id)}><strong>{language==="nso"?(topic.title_sepedi??topic.title):topic.title}</strong><span>{language==="nso"?(topic.description_sepedi??topic.description):topic.description}</span></button>)}</section>
+    {selectedTopic && <section className="learner-list"><h2>Lessons • Dithuto</h2>{lessons.length===0?<p>{language==="nso"?"Ga go na thuto ye e phatlaladitšwego mo sehlogong se.":"No published lessons are available in this topic yet."}</p>:lessons.map(lesson=><button key={lesson.id} className={`topic-choice ${selectedLesson===lesson.id?"selected":""}`} onClick={()=>openLesson(lesson.id)}><strong>{language==="nso"?(lesson.title_sepedi??lesson.english_terms):lesson.english_terms}</strong><span>{lesson.sepedi_explanation}</span></button>)}</section>}
+    {selectedLesson && <section className="learner-lesson"><h2>{language==="nso"?"A re ithuteng":"Let’s learn"}</h2>{lessons.filter(l=>l.id===selectedLesson).map(lesson=><article key={lesson.id}>{language==="nso"?<><h3>Tlhaloso ya Sepedi</h3><p>{lesson.sepedi_explanation}</p><h3>Mohlala wa go šoma</h3><p>{lesson.worked_example_sepedi??lesson.worked_example}</p></>:<><h3>English Mathematics terms</h3><p>{lesson.english_terms}</p><h3>Worked example</h3><p>{lesson.worked_example}</p></>}</article>)}<h2>{language==="nso"?"Boitlwaetšo":"Practice"}</h2>
+      {questions.length===0?<div><p>Practice questions are not available for this lesson yet.</p><button type="button" className="small-action" onClick={()=>{setSelectedLesson("");setQuestions([]);setSelectedAnswer("");setAnswerResult(""); setAnswerResultSepedi("");setHasAnswered(false);}}>Back to lessons</button></div>:<article className="practice-question">
+        <p className="question-count">{language==="nso"?"Potšišo":"Question"} {currentQuestionIndex+1} {language==="nso"?"go tše":"of"} {questions.length}</p>
+        <h3>{language==="nso"?(questions[currentQuestionIndex]?.question_text_sepedi??questions[currentQuestionIndex]?.question_text):questions[currentQuestionIndex]?.question_text}</h3>
+        <div className="answer-choices">{questions[currentQuestionIndex]?.options.map((option,optionIndex)=><label key={option} className={`answer-choice ${selectedAnswer===option?"selected":""}`}>
+          <input type="radio" name="practice-answer" value={option} checked={selectedAnswer===option} disabled={hasAnswered || Boolean(learner && getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex].id))} onChange={()=>setSelectedAnswer(option)}/>{language==="nso"?(questions[currentQuestionIndex]?.options_sepedi?.[optionIndex]??option):option}
         </label>)}</div>
-        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?"Checking…":"Check answer"}</button>:<>
-          <p className="account-success" role="status">{answerResult}</p>
-          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?"Next question":"View progress"}</button>
+        {!hasAnswered?<button type="button" className="account-button practice-submit" disabled={!selectedAnswer||answerSubmitting} onClick={()=>answer(questions[currentQuestionIndex].id,selectedAnswer)}>{answerSubmitting?(language==="nso"?"E a hlahloba…":"Checking…"):(language==="nso"?"Lekola karabo":"Check answer")}</button>:<>
+          <p className="account-success" role="status">{language==="nso"?(answerResultSepedi||answerResult):answerResult}</p>
+          <button type="button" className="account-button practice-submit" onClick={()=>{if(currentQuestionIndex<questions.length-1){setCurrentQuestionIndex(index=>index+1);setSelectedAnswer(learner ? getPendingSubmissionOption(learner.learner_id, questions[currentQuestionIndex+1].id) : "");setAnswerResult(""); setAnswerResultSepedi("");setHasAnswered(false);}else{setSelectedLesson("");setSelectedAnswer("");setAnswerResult(""); setAnswerResultSepedi("");setHasAnswered(false);}}}>{currentQuestionIndex<questions.length-1?(language==="nso"?"Potšišo ye e latelago":"Next question"):(language==="nso"?"Bona kgatelopele":"View progress")}</button>
         </>}
       </article>}
       <section className="lesson-feedback"><h3>Help us improve this lesson</h3>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "../../src/app/Router";
 import { CaregiverPage, CaregiverSettingsPage, ForgotPasswordPage, LearnerAccessPage, LoginPage, ResetPasswordPage, SignUpPage } from "../../src/pages/AccountPages";
@@ -7,10 +7,13 @@ import { CaregiverPage, CaregiverSettingsPage, ForgotPasswordPage, LearnerAccess
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
     render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    expect(document.title).toBe("Create your caregiver account | MathsBridge");
     expect(screen.getByRole("heading", { name: "Create your caregiver account" })).toBeTruthy();
     expect(screen.getByLabelText("Full name")).toBeTruthy();
     expect(screen.getByLabelText("Email address")).toBeTruthy();
+    expect(screen.getByLabelText("Password")).toBeTruthy();
     expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByText("At least 12 characters, with lowercase and uppercase letters, a number and a symbol.")).toBeTruthy();
     expect(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner.")).toBeTruthy();
     expect(screen.getByText("mathsbridge-privacy-notice-v1")).toBeTruthy();
     expect(screen.getByLabelText("I have read the Privacy Notice.")).toBeTruthy();
@@ -50,6 +53,8 @@ describe("Account access screens", () => {
   it("shows learner pairing and learner login modes", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     expect(screen.getByRole("heading", { name: "Learner access" })).toBeTruthy();
+    expect(screen.getByText("MATHSBRIDGE LEARNER")).toBeTruthy();
+    expect(screen.queryByText("MATHSBRIDGE CAREGIVER")).toBeNull();
     expect(screen.getByRole("button", { name: "Pair this device" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Learner log in" })).toBeTruthy();
   });
@@ -107,11 +112,18 @@ describe("Caregiver learner management", () => {
 
     render(<BrowserRouter><CaregiverPage /></BrowserRouter>);
     expect((await screen.findAllByText("Test learner")).length).toBeGreaterThan(0);
-    expect(await screen.findByText("80.0%")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
+    expect((await screen.findAllByText("80.0%")).length).toBeGreaterThan(0);
+    const linkedLearners = screen.getByRole("heading", { name: "Linked learners" }).closest("section");
+    expect(linkedLearners).toBeTruthy();
+    const learnerCard = within(linkedLearners as HTMLElement).getByText("Test learner").closest("article");
+    expect(learnerCard).toBeTruthy();
+    const card = within(learnerCard as HTMLElement);
+    expect(card.getByRole("button", { name: "Open learner sign-in" })).toBeTruthy();
+    fireEvent.click(card.getByText("Manage learner access"));
+    expect(card.getByRole("button", { name: "Reset PIN" })).toBeTruthy();
+    expect(card.getByRole("button", { name: "Unlink learner" })).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
+    fireEvent.change(card.getByLabelText("New PIN for Test learner"), { target: { value: "1234" } });
     fireEvent.click(screen.getByRole("button", { name: "Reset PIN" }));
     await waitFor(() => expect(requests.some(item => item.action === "caregiver.resetLearnerPin" && item.pin === "1234")).toBe(true));
     expect(await screen.findByRole("status")).toBeTruthy();
@@ -451,23 +463,23 @@ describe("Password recovery", () => {
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "123456789" } });
     fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "123456789" } });
     fireEvent.click(screen.getByRole("button", { name: "Update password" }));
-    expect(await screen.findByText("Use at least 10 characters for your new password.")).toBeTruthy();
+    expect(await screen.findByText("Use at least 12 characters, including lowercase and uppercase letters, a number and a symbol.")).toBeTruthy();
   });
 
-  it("updates a password of at least ten characters using a recovery token", async () => {
+  it("updates a password meeting the full password policy using a recovery token", async () => {
     vi.stubEnv("VITE_SUPABASE_URL", "https://mathsbridge-test.supabase.co");
     vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
     window.location.hash = "#access_token=recovery-access-token&type=recovery";
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     render(<BrowserRouter><ResetPasswordPage /></BrowserRouter>);
-    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "1234567890" } });
-    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "1234567890" } });
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "Correct-Horse-9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "Correct-Horse-9!" } });
     fireEvent.click(screen.getByRole("button", { name: "Update password" }));
     expect(await screen.findByRole("heading", { name: "Password updated" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "https://mathsbridge-test.supabase.co/auth/v1/user",
-      expect.objectContaining({ method: "PUT", body: JSON.stringify({ password: "1234567890" }) }),
+      expect.objectContaining({ method: "PUT", body: JSON.stringify({ password: "Correct-Horse-9!" }) }),
     );
   });
 });
@@ -484,8 +496,8 @@ describe("Caregiver signup consent lifecycle", () => {
   function completeCaregiverForm() {
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test caregiver" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "caregiver@example.test" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
-    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Correct-Horse-Battery9!" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Correct-Horse-Battery9!" } });
     fireEvent.click(screen.getByLabelText("I am 18 or older and the parent or legal guardian responsible for this learner."));
     fireEvent.click(screen.getByLabelText("I have read the Privacy Notice."));
     fireEvent.click(screen.getByLabelText("I explicitly accept this Privacy Notice on behalf of my caregiver account."));
