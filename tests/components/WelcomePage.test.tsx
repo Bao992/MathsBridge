@@ -8,7 +8,7 @@ describe("S1 Welcome", () => {
   it("T-S1-1 shows the exact PRD heading, body and both route actions", () => {
     render(<BrowserRouter><WelcomePage /></BrowserRouter>);
     expect(document.title).toBe("MathsBridge | Understand Mathematics");
-    expect(screen.getByText("Sepedi + English")).toBeTruthy();
+    expect(screen.getByText("Sepedi + English", { selector: ".language-pill" })).toBeTruthy();
 
     expect(
       screen.getByRole("heading", {
