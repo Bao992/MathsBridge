@@ -91,3 +91,16 @@ The earlier verification snapshots above are historical. The current state is:
 - No production deployment, production data mutation, curriculum publication or migration-ledger repair has been performed.
 
 **Engineering submission status:** implementation and automated CI evidence are ready to submit with the outstanding acceptance gates explicitly disclosed. **Production release status:** not approved.
+
+
+## Latest exact-head verification — 2026-12-03 (commit 0203b0b)
+
+- Current PR #8 head: `0203b0bc9a0a905960f4ff2ba62515abc9880434`.
+- GitHub Actions run [47037509574](https://github.com/Bao992/MathsBridge/actions/runs/47037509574) completed successfully on this exact commit. **Verify application** and **Verify database migrations and security** both passed.
+- The Vercel Preview deployment for this exact commit is READY: https://mathsbridge-mwb49zlr2-bao-kekana-s-projects.vercel.app (deployment `dpl_2ne6cEoswYbLDc9n4bT3ZVNKTYkg`). This is not Production.
+- PR #8 remains open, Draft and unmerged, stacked on PR #7. The PR description has been refreshed with this exact evidence and outstanding gates.
+- This closes the automated CI gate for this exact commit. It does not close authenticated screenshot comparison, qualified Sepedi and Mathematics/CAPS review, hosted browser practice-to-caregiver refresh using approved content, final safeguarding/security sign-off, or controlled development migration-provenance reconciliation.
+- Curriculum remains Draft; leaked-password protection remains disabled; the shared development migration ledger requires controlled provenance review. No curriculum was published and no migration history was changed.
+- No PR merge, production deployment, production-data mutation, curriculum publication, or migration-ledger repair was performed.
+
+**Current decision:** engineering verification evidence is suitable for submission with the open acceptance gates explicitly disclosed. **Production release remains not approved.**
