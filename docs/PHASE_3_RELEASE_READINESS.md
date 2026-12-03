@@ -174,3 +174,12 @@ The new learner-to-caregiver progress test is an automated component integration
 - The immediate-signup caregiver acceptance test now waits for the asynchronous server consent-status check. The test still requires signup to precede the server-recorded consent write; the production consent gate was not relaxed.
 - This closes the CI regression introduced by the earlier test's timing assumption. It does not close the separate hosted lesson/practice acceptance gate, because all development curriculum topics remain Draft pending qualified review.
 - PR #7 and PR #8 remain open, draft and unmerged. No production release, curriculum publication, migration-ledger repair or production data change was performed.
+
+
+## Development environment security and content audit — 2026-12-03
+
+A read-only check of the active MathsBridge-Dev Supabase project confirmed the current curriculum inventory: 14 Draft topics, 14 Draft lessons, 91 Draft practice questions and 14 Draft home activities. No content was published or modified.
+
+The Supabase security check still reports leaked-password protection disabled. This remains an open security readiness item. It also reports the authenticated SECURITY DEFINER consent RPC; this is an intentional, narrowly scoped browser-callable endpoint, with dedicated SQL assertions for caller identity, notice version, guardian attestation, private receipt storage and pinned empty search_path. Do not remove it without replacing the consent flow. The performance check returned no warning-level findings.
+
+The shared development migration ledger still contains duplicate logical entries for `seed_grade4_division_draft` and `seed_grade4_patterns_draft`. Their provenance requires a controlled reconciliation plan. No migration ledger or history was changed during this audit.
