@@ -19,5 +19,9 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      VITE_SUPABASE_URL: "https://mathsbridge-e2e.supabase.co",
+      VITE_SUPABASE_ANON_KEY: "playwright-public-test-key",
+    },
   },
 });
