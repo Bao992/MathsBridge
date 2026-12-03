@@ -43,7 +43,7 @@ describe("isolated learner demonstration", () => {
     expect(screen.getByText("Five equal groups of 3 make 15.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Caregiver view" }));
-    expect(screen.getByText(/1\\s+of\\s+2\\s+correct ·\\s+50\\s*%\\s+accuracy/)).toBeTruthy();
+    expect(screen.getByText(/1\s+of\s+2\s+correct ·\s+50\s*%\s+accuracy/)).toBeTruthy();
     expect(screen.getByText("50%", { selector: ".demo-progress-summary strong" })).toBeTruthy();
     expect(screen.getByText("2 · Incorrect")).toBeTruthy();
   });
