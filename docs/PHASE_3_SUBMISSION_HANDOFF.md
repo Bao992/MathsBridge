@@ -208,3 +208,10 @@ Outstanding owner/reviewer gates: authenticated browser walkthrough and visual/r
 ### Initial document metadata fallback — 2026-12-03
 
 The static HTML shell now includes a descriptive default document title (`MathsBridge | Understand Mathematics`) and a short page description, rather than exposing only the generic brand title before React hydration. Route-specific titles continue to be set by the mounted screens. Exact-head CI and Preview verification are pending for this follow-up commit; this change does not establish browser or screen-reader acceptance.
+
+
+### Interactive Preview browser smoke check — 2026-12-03
+
+A real Chromium browser session checked the PR Preview using a temporary Vercel share link (token intentionally omitted). The home page loaded with HTTP 200 and the expected default title; the desktop homepage was visually inspected at 1280×800. All eight application routes returned HTTP 200. Signup, login, recovery, reset-password and learner-access screens rendered one primary H1 and a main landmark, with accessible names detected for all inspected interactive controls. At 375×812, none of the eight routes had horizontal document overflow. The login keyboard Tab smoke check reached the home link, email, password, show-password checkbox, login button, forgot-password link and create-account link in sequence. No app page errors or console errors were observed during this sweep. `/caregiver` and `/settings` resolved to the expected unauthenticated caregiver login screen.
+
+This is limited unauthenticated browser smoke evidence only. It does not complete authenticated workflows, full keyboard-only acceptance, screen-reader verification, approved-design screenshot comparison, or live logout-dialog focus verification. Keep those acceptance gates open; this is not full accessibility sign-off or production approval.
