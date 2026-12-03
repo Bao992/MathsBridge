@@ -63,7 +63,7 @@ describe("bilingual learner practice", () => {
     await waitFor(() => expect(requests.some(item => item.action === "learner.submitAnswer")).toBe(true));
     const submission = requests.find(item => item.action === "learner.submitAnswer");
     expect(submission?.body.selectedOption).toBe("4");
-    expect(await screen.findByText(/Kopanya dinomoro tše pedi/)).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toContain("Kopanya dinomoro tše pedi.");
     expect(localStorage.getItem("mathsbridge-language")).toBe("nso");
   });
 });
