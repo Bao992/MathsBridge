@@ -199,3 +199,15 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - Vercel reported no runtime error clusters in the preceding 24 hours and no unresolved toolbar feedback threads for this branch.
 - This is delivery-level verification, not an authenticated browser journey or real hosted practice/progress acceptance. Screenshot-based comparison against S2, S3, S10, S11, S12 and M1 remains outstanding.
 - PR #7 and PR #8 remain open, draft and unmerged. No production deployment, production database mutation, curriculum publication, migration-ledger repair or PR merge occurred.
+
+
+## Latest Phase 3 owner acceptance and practice/progress verification — 2026-12-03
+
+- Current branch head before this evidence update: `4d5c5c290a32927d4668112d6f856b02c13bffab`.
+- GitHub Actions run [47030513056](https://github.com/Bao992/MathsBridge/actions/runs/47030513056) completed successfully on that exact PR #8 head. Application verification and database migration/security verification both passed.
+- The database job now runs `supabase/tests/practice_progress_acceptance.sh` against the disposable CI Supabase database. It creates a synthetic, CI-only published fixture, submits one correct and one incorrect answer through `mb_submit_answer`, and asserts that both learner and linked-caregiver topic progress report 2 attempts, 1 correct, and 50% accuracy. The fixture is cleaned up automatically and is not deployed to learner-facing environments.
+- Owner browser acceptance on the Vercel preview: caregiver dashboard loads with the linked Grade 4 learner; learner sign-in succeeds; learner dashboard renders and remains available after refresh; caregiver dashboard shows linked learner progress at zero attempts.
+- The learner catalogue currently says no lessons are available for this grade because all Grade 4 topics remain Draft. Therefore a real hosted learner UI practice attempt and resulting caregiver dashboard refresh remain blocked by the intentional curriculum review/publication gate.
+- This separates the evidence accurately: database RPC and learner/caregiver progress calculation are now exercised end-to-end in isolated CI; the browser-level lesson/practice journey against reviewed hosted content is not yet verified.
+- Current exact-head preview opened by the owner: `https://mathsbridge-gtwdhf1rg-bao-kekana-s-projects.vercel.app`. The owner provided screenshots of the welcome page, learner pairing/login, learner dashboard and caregiver dashboard.
+- PR #7 and PR #8 remain open and draft. No merge, production deployment, production data mutation, curriculum publication, or migration-ledger repair was performed.
