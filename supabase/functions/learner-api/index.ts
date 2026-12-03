@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { argon2id, argon2Verify } from 'npm:hash-wasm@4.12.0';
 import { pairingFailure } from './pairing-error.ts';
+import { isAllowedOrigin } from './origin.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -37,10 +38,6 @@ if (
 
 // Keep the configured canonical origin and allow only this app's Vercel preview
 // hostnames. Do not use a broad *.vercel.app wildcard for credentialed API access.
-const isAllowedOrigin = (origin: string | null) =>
-  !origin ||
-  origin === appOrigin ||
-  /^https:\/\/mathsbridge-[a-z0-9-]+-bao-kekana-s-projects\.vercel\.app$/.test(origin);
 const corsHeadersFor = (origin: string | null) => ({
   ...(origin && isAllowedOrigin(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-learner-session',
@@ -138,7 +135,7 @@ Deno.serve(async (req) => {
   // Reject untrusted browser origins before processing any request. Keep the
   // rejection helper initialized before this guard so disallowed origins get
   // a deliberate 403 rather than a runtime ReferenceError.
-  if (origin && !isAllowedOrigin(origin)) return reject('Origin not allowed', 403);
+  if (origin && !isAllowedOrigin(origin, appOrigin)) return reject('Origin not allowed', 403);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeadersFor(origin) });
   if (req.method !== 'POST') return reject('Method not allowed', 405);
   let parsed: unknown;
