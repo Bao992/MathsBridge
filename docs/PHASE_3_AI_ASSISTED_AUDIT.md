@@ -163,3 +163,12 @@ The final AI review added Grade 7 integer properties, integer patterns and integ
 The seven review/content migrations are 20261203140758_ai_reviewed_sepedi_and_scope_corrections, 20261203140826_correct_ai_review_findings, 20261203141246_polish_ai_review_copy, 20261203141351_final_sepedi_copy_cleanup, 20261203142214_grade7_scope_alignment_and_grade4_shape_language, 20261203142410_complete_grade7_caps_scope_alignment and 20261203142541_complete_grade6_decimal_assessment_coverage.
 
 A post-migration read-only check confirms all 14 topics, 14 lessons, 93 questions and 14 activities remain Draft; zero topics are Published; zero reviewer approval records exist; and no literal escaped newline sequences remain in the English or Sepedi worked-example fields. The AI review is not professional certification. Exact 2027 ATP reconciliation and genuine qualified approvals remain outstanding.
+
+
+## Final Sepedi glossary and source update — 2026-12-03
+
+The current review used the official DBE 2025 Sepedi Grade 4 Mathematics ATP and the DBE Sepedi Grade 4/5 Mathematics terminology list as language references only. They are not substitutes for the 2027 ATPs or professional Sepedi moderation. Selected terminology has been standardized in the Grade 4 patterns, Grade 7 functions and Grade 7 integers content: folootšekeramo (flow diagram), tsenyo (input), setšweletšwa (output) and mothalopalo (number line), alongside the existing ratio/rate and division terms. See PHASE_3_AI_REVIEW_REPORT.md for the source links and full glossary.
+
+The final database inventory is 14 topics, 14 lessons, 93 practice questions and 14 home activities. All Sepedi fields are populated; all 93 Sepedi option arrays have four choices; all 93 correct answers appear in their English option arrays. All content remains Draft, zero topics are Published and zero reviewer approval records exist. No literal escaped newline sequences remain in lesson worked examples or home-activity steps.
+
+The final three terminology/formatting migrations are 20261203143401_standardize_sepedi_math_terms, 20261203143446_standardize_sepedi_functions_and_numberline_terms and 20261203143532_finalize_sepedi_glossary_and_formatting. The AI review is not professional certification. Exact 2027 ATP reconciliation and genuine qualified approvals remain outstanding.
