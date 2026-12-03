@@ -241,8 +241,17 @@ describe("Phase 3 caregiver authentication acceptance", () => {
         return new Response("{}", { status: 200 });
       }
       if (target.includes("/functions/v1/learner-api")) {
-        requestOrder.push("consent-status");
-        return new Response(JSON.stringify({ accepted: true }), {
+        const body = JSON.parse(String((arguments as unknown as { [index: number]: { body?: string } })[1]?.body ?? "{}")) as { action?: string };
+        const action = body.action ?? "";
+        if (action === "caregiver.consentStatus") requestOrder.push("consent-status");
+        const data: Record<string, unknown> = {
+          "caregiver.consentStatus": { accepted: true },
+          "caregiver.learners": { learners: [] },
+          "caregiver.progress": { learners: [] },
+          "caregiver.topicProgress": { topics: [] },
+          "caregiver.homeActivities": { activities: [] },
+        };
+        return new Response(JSON.stringify(data[action] ?? {}), {
           status: 200, headers: { "Content-Type": "application/json" },
         });
       }
