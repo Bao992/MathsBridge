@@ -211,3 +211,12 @@ No production changes, PR merge, draft publication, Auth configuration change, o
 - This separates the evidence accurately: database RPC and learner/caregiver progress calculation are now exercised end-to-end in isolated CI; the browser-level lesson/practice journey against reviewed hosted content is not yet verified.
 - Current exact-head preview opened by the owner: `https://mathsbridge-gtwdhf1rg-bao-kekana-s-projects.vercel.app`. The owner provided screenshots of the welcome page, learner pairing/login, learner dashboard and caregiver dashboard.
 - PR #7 and PR #8 remain open and draft. No merge, production deployment, production data mutation, curriculum publication, or migration-ledger repair was performed.
+
+
+## Submission execution update — 2026-12-03
+
+- The latest PR #8 implementation/documentation head before this update, `a312968cd86fd8641780b6e754f46b3fbb30ac42`, passed GitHub Actions run [47031820093](https://github.com/Bao992/MathsBridge/actions/runs/47031820093). Both application verification and database migrations/security verification completed successfully.
+- The engineering handoff at `docs/PHASE_3_SUBMISSION_HANDOFF.md` was corrected to record that exact successful run and no longer describes its CI as pending.
+- This progress-document update is a documentation-only commit. Its own CI run is [47033301492](https://github.com/Bao992/MathsBridge/actions/runs/47033301492) and was queued when recorded; verify its final result before treating this newest documentation head as CI-verified.
+- This update does not close the remaining product/release gates listed above. In particular, visual reference comparison, qualified Sepedi and Mathematics/CAPS review, hosted practice-to-caregiver progress acceptance using reviewed test content, final safeguarding/security sign-off and controlled development migration-provenance reconciliation remain open.
+- PR #7 and PR #8 remain open, draft and unmerged. No production deployment, production data mutation, curriculum publication or migration-ledger repair was performed.
