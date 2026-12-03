@@ -231,3 +231,13 @@ Exact CSS-fix-head CI [run 47062153536](https://github.com/Bao992/MathsBridge/ac
 Ran axe-core 4.10.3 in Chromium at 1280×900 on all eight public SPA routes (`/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`). The audit reported zero axe violations on all eight routes. One homepage inconclusive item identified an `aria-label` on a plain language-pill `span`; because the visible `Sepedi + English` text already names the badge, the redundant attribute was removed and a component test now asserts the visible text. Fix commit `6f7296b11e1f8f0ad599db0c2dc448ea151677dc`; test commit `44c776db75f252f3dfe4c56e454877b50eb1a098`.
 
 This is automated DOM-level evidence only, not screen-reader acceptance, full keyboard-only acceptance, contrast sign-off, authenticated-flow acceptance or full accessibility conformance. Exact-head CI and Preview verification for these two commits remain pending.
+
+
+## Latest exact-head accessibility audit and CI — 2026-12-03
+
+- Exact PR #8 head `86f52df4136b229857c13ca0d6dbdfee8c392bc7` passed both required GitHub Actions jobs in [run 47064158543](https://github.com/Bao992/MathsBridge/actions/runs/47064158543): application verification and database migration/security verification.
+- Exact-head Vercel Preview is READY: https://mathsbridge-er11lz3cp-bao-kekana-s-projects.vercel.app (deployment `dpl_78fBc3B51NUWY27dXFNbudSPrsK6`).
+- axe-core 4.10.3 in Chromium at 1280×900 reported zero violations and zero incomplete checks on all eight routes: `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings`.
+- The homepage language badge's redundant `aria-label` was removed; visible text supplies its accessible name. The component test checks the header badge specifically.
+
+This automated audit is not screen-reader or full keyboard-only acceptance, authenticated flow acceptance, approved-design sign-off or Production approval. Outstanding content, security, safeguarding, authenticated workflow and migration-provenance gates remain open.
