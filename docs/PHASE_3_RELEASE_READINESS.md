@@ -103,3 +103,19 @@ No migration-history repair has been performed.
 ## Release decision
 
 **Not ready for production release.** Release remains blocked on practice-to-progress acceptance, qualified Sepedi/CAPS review, safeguarding/security sign-off, authenticated visual acceptance, and controlled migration-provenance reconciliation. Curriculum publication, production changes, PR merges and production deployment require their own explicit approvals.
+
+
+## Latest exact-head evidence — 2026-12-03
+
+- Current PR #8 head: `769b1bcaeccb26a2177699f27f60a98943eb257d`.
+- GitHub Actions run [47022233361](https://github.com/Bao992/MathsBridge/actions/runs/47022233361) completed successfully on that exact head. Both application and database migration/security jobs passed.
+- Application verification passed dependency audit summary, lint, TypeScript, unit tests (including the learner-practice-to-caregiver-progress acceptance test), and production build.
+- Database verification passed clean isolated migration replay, security assertions, Auth confirmation/recovery/secure email-change checks, concurrent idempotent submissions, concurrent topic archive/learner-read checks, and isolated database shutdown.
+- Exact-head Vercel preview is READY: https://mathsbridge-ha3n2fdn1-bao-kekana-s-projects.vercel.app.
+- Hosted delivery checks returned HTTP 200 for the root, login, learner and caregiver SPA routes, plus the JavaScript and CSS bundles. This is not authenticated browser acceptance, practice execution against hosted data, or visual sign-off.
+- No unresolved Vercel toolbar feedback threads were found for the Phase 3 branch.
+- PR #7 and PR #8 remain open, draft and unmerged. No production deployment, production database mutation, curriculum publication, migration-ledger repair or PR merge occurred.
+
+### Release gate clarification
+
+The new learner-to-caregiver progress test is an automated component integration test using mocked API responses and state. It verifies the UI hand-off and displayed metrics, but it is not a real authenticated hosted practice attempt. The practice/progress acceptance protocol in section A remains open and must be completed using reviewed test content; do not publish the current Draft curriculum merely to run this test.
