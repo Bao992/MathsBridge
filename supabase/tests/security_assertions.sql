@@ -96,6 +96,37 @@ BEGIN
     RAISE EXCEPTION 'Authenticated caregiver cannot record consent';
   END IF;
 
+  -- This is the one intentional browser-callable SECURITY DEFINER endpoint:
+  -- it writes only the current caregiver's consent after validating the exact
+  -- notice version and explicit adult/legal-guardian attestation.
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    WHERE p.oid = 'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+      AND p.prosecdef
+      AND coalesce(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'Caregiver consent RPC must remain SECURITY DEFINER with an empty search_path';
+  END IF;
+
+  IF position('auth.uid()' in lower(pg_get_functiondef(
+      'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+    ))) = 0
+    OR position('p_notice_version' in lower(pg_get_functiondef(
+      'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+    ))) = 0
+    OR position('p_guardian_attested' in lower(pg_get_functiondef(
+      'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+    ))) = 0
+    OR position('where id = v_caregiver' in lower(pg_get_functiondef(
+      'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+    ))) = 0
+    OR position('guardian_attested' in lower(pg_get_functiondef(
+      'public.mb_accept_privacy_notice(text,boolean)'::regprocedure
+    ))) = 0 THEN
+    RAISE EXCEPTION 'Caregiver consent RPC lost caller identity, notice-version, guardian-attestation or caregiver-ownership validation';
+  END IF;
+
   IF to_regprocedure('public.mb_accept_privacy_notice(text)') IS NOT NULL THEN
     RAISE EXCEPTION 'Legacy consent RPC without guardian attestation must not exist';
   END IF;
