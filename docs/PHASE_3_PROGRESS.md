@@ -115,3 +115,16 @@ No migration history was rewritten and no seed migration was replayed against th
 ### Current boundary
 
 No production changes, PR merge, draft publication, Auth configuration change, or migration-ledger repair was performed. Continue to require authenticated visual acceptance, approved curriculum review, practice/progress verification using approved content, and final security/safeguarding sign-off.
+
+
+## Follow-up verification and caregiver session-expiry fix — 2026-12-03
+
+- Updated the README to reflect the manually verified hosted-preview caregiver-to-learner lifecycle and the current draft/release boundaries.
+- Code review found that password sign-in stored `expires_at` without calculating a fallback when the Supabase GoTrue response supplied only `expires_in`. The session refresh helper treats a missing expiry as indefinitely valid, which could leave an expired caregiver access token unrefreshed.
+- Fixed `src/app/auth.ts` to calculate an absolute expiry from `expires_in` (with a one-hour fallback), matching the signup token handling. Added a regression test in `tests/unit/auth-lifecycle.test.ts` for the `expires_in`-only response.
+- Latest exact-head commit: `f1125e4af40bba620b32d363d0bdeeae412b4de5`.
+- GitHub Actions run [47016084510](https://github.com/Bao992/MathsBridge/actions/runs/47016084510) passed both jobs: application verification and database migration/security verification. This includes dependency audit, lint, TypeScript, unit tests (including the new expiry regression test), production build, clean migration application, security assertions, Auth email-flow tests and database concurrency tests.
+- Exact-head Vercel preview is READY: https://mathsbridge-phjax6tl4-bao-kekana-s-projects.vercel.app. The nine SPA routes `/`, `/sign-up`, `/login`, `/forgot-password`, `/reset-password`, `/learner`, `/caregiver`, `/settings` and `/auth/callback` all returned HTTP 200. The current JS and CSS bundle assets also returned HTTP 200 with their expected content types.
+- Read-only MathsBridge-Dev curriculum inventory: 14 Draft topics, 14 lessons, 91 practice questions and 14 home activities across Grades 4–7. No queried topic is Published. Do not expose or publish these drafts until qualified Sepedi and Mathematics/CAPS review.
+- Supabase security scan still reports leaked-password protection disabled and the authenticated `public.mb_accept_privacy_notice(text, boolean)` SECURITY DEFINER function. The latter is intentionally used for server-authoritative caregiver consent and must retain its current identity/version/guardian-attestation checks. The leaked-password setting remains unavailable on the current plan and must be resolved before production.
+- PR #8 remains open and draft, stacked on PR #7. No merge, production deployment, production database mutation, Auth setting change or curriculum publication has occurred.
