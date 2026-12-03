@@ -7,6 +7,7 @@ import { CaregiverPage, CaregiverSettingsPage, ForgotPasswordPage, LearnerAccess
 describe("Account access screens", () => {
   it("shows the caregiver signup form and explicit notice acceptance", () => {
     render(<BrowserRouter><SignUpPage /></BrowserRouter>);
+    expect(document.title).toBe("Create your caregiver account | MathsBridge");
     expect(screen.getByRole("heading", { name: "Create your caregiver account" })).toBeTruthy();
     expect(screen.getByLabelText("Full name")).toBeTruthy();
     expect(screen.getByLabelText("Email address")).toBeTruthy();
