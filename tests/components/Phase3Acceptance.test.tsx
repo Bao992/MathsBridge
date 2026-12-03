@@ -455,4 +455,56 @@ describe("Phase 3 caregiver authentication acceptance", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeTruthy();
   });
+
+  it("updates caregiver overall and topic progress after a learner submits practice", async () => {
+    configureAuth();
+    const topicId = "11111111-1111-4111-8111-111111111111";
+    const lessonId = "22222222-2222-4222-8222-222222222222";
+    const questionId = "33333333-3333-4333-8333-333333333333";
+    let attempts = 0;
+    let correct = 0;
+    sessionStorage.setItem("mathsbridge-learner-session", "l".repeat(64));
+    sessionStorage.setItem("mathsbridge-learner-profile", JSON.stringify({ learner_id: "learner-42", display_name: "Lerato", grade: 5 }));
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(url).includes("/functions/v1/learner-api")) return new Response("{}", { status: 200 });
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      const action = String(body.action ?? "");
+      const json = (data: unknown) => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (action === "learner.topics") return json({ topics: [{ id: topicId, grade: 5, title: "Fractions", description: "Fractions", topic_order: 1 }] });
+      if (action === "learner.progress") return json({ topics: [{ topic_id: topicId, topic_title: "Fractions", total_attempts: attempts, correct_attempts: correct, accuracy_percent: attempts ? correct / attempts * 100 : 0, topic_status: attempts ? "In progress" : "Not started", last_attempt_at: attempts ? "2026-12-03T10:30:00.000Z" : null }] });
+      if (action === "learner.homeActivities" || action === "caregiver.homeActivities") return json({ activities: [] });
+      if (action === "learner.lessons") return json({ lessons: [{ id: lessonId, topic_id: topicId, sepedi_explanation: "A fraction is part of a whole.", english_terms: "Fractions", worked_example: "One half is 1/2." }] });
+      if (action === "learner.questions") return json({ questions: [{ id: questionId, lesson_id: lessonId, question_text: "Which fraction means one half?", options: ["1/2", "1/3"] }] });
+      if (action === "learner.submitAnswer") { attempts++; if (body.selectedOption === "1/2") correct++; return json({ result: { attempt_id: "attempt-1", is_correct: body.selectedOption === "1/2", explanation: "One of two equal parts is one half." } }); }
+      if (action === "caregiver.consentStatus") return json({ accepted: true });
+      if (action === "caregiver.learners") return json({ learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5, status: "Active" }] });
+      if (action === "caregiver.progress") return json({ learners: [{ learner_id: "learner-42", display_name: "Lerato", grade: 5, total_attempts: attempts, correct_attempts: correct, accuracy_percent: attempts ? correct / attempts * 100 : 0, last_activity: attempts ? "2026-12-03T10:30:00.000Z" : null }] });
+      if (action === "caregiver.topicProgress") return json({ topics: attempts ? [{ learner_id: "learner-42", topic_id: topicId, topic_title: "Fractions", total_attempts: attempts, correct_attempts: correct, accuracy_percent: correct / attempts * 100, topic_status: "In progress", last_attempt_at: "2026-12-03T10:30:00.000Z" }] : [] });
+      return json({});
+    }));
+
+    window.history.replaceState({}, "", "/learner");
+    const learnerView = render(<App />);
+    expect(await screen.findByRole("heading", { name: "Dumela, Lerato!" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Fractions/ }));
+    fireEvent.click(await screen.findByText("1/2"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Correct. Well done!");
+    await waitFor(() => expect(screen.getByText("1 correct")).toBeTruthy());
+    expect(attempts).toBe(1);
+
+    learnerView.unmount();
+    sessionStorage.removeItem("mathsbridge-learner-session");
+    sessionStorage.removeItem("mathsbridge-learner-profile");
+    seedCaregiverSession();
+    window.history.replaceState({}, "", "/caregiver");
+    render(<App />);
+    expect(await screen.findByText("1 practice attempts")).toBeTruthy();
+    expect(screen.getByText("100.0%")).toBeTruthy();
+    const topicSection = screen.getByRole("heading", { name: "Progress by topic" }).closest("section");
+    expect(topicSection).toBeTruthy();
+    expect(within(topicSection as HTMLElement).getByText("1/1 correct")).toBeTruthy();
+  });
+
 });
