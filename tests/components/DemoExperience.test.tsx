@@ -28,6 +28,26 @@ describe("isolated learner demonstration", () => {
     expect(screen.getByText("2 of 2 correct · 100% accuracy")).toBeTruthy();
   });
 
+
+  it("shows incorrect submissions accurately in caregiver progress", () => {
+    render(<BrowserRouter><DemoExperiencePage /></BrowserRouter>);
+
+    fireEvent.click(screen.getByRole("button", { name: /Division/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Sharing equally/ }));
+    fireEvent.click(screen.getByLabelText("4"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByLabelText("2"));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByText("Five equal groups of 3 make 15.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Caregiver view" }));
+    expect(screen.getByText("2 of 2 correct · 50% accuracy")).toBeTruthy();
+    expect(screen.getByText("50%", { selector: ".demo-progress-summary strong" })).toBeTruthy();
+    expect(screen.getByText("2 · Incorrect")).toBeTruthy();
+  });
+
   it("keeps the demonstration state in memory and can reset it", () => {
     render(<BrowserRouter><DemoExperiencePage /></BrowserRouter>);
     fireEvent.click(screen.getByRole("button", { name: /Division/ }));
