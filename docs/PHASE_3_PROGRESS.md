@@ -297,3 +297,16 @@ The owner authorised all Phase 3 tasks that do not require their personal partic
 The remaining items are not software tasks that can be truthfully completed by an AI agent. No reviewer identities or approvals were fabricated, and no content was published.
 
 **Current Phase 3 status:** the Dev technical publication gate and content-gap migration are deployed and verified; the automated structural QA and reviewer handoff are prepared. Phase 3 curriculum readiness remains blocked by the authoritative 2027 source files and independent qualified human moderation. Production release remains unapproved.
+
+
+## AI-assisted curriculum audit and prototype-status disclosure — 2026-12-03
+
+- Added [AI-assisted curriculum audit](PHASE_3_AI_ASSISTED_AUDIT.md), covering all 14 topics and 91 question records, arithmetic/key checks, grade-scope cautions, glossary and the 2027 ATP source limitations.
+- Added development migrations `20261203030000_add_ai_assisted_sepedi_drafts.sql` and `20261203031000_remove_grade4_shape_scope_overreach.sql`. Both were applied to MathsBridge-Dev only. All 14 Sepedi lesson-explanation fields now contain AI-assisted, explicitly unverified drafts. The Grade 4 2-D-shapes worked example no longer introduces regular/irregular polygon classification beyond the stated scope.
+- Added a visible prototype-status notice to the welcome page and a component test asserting that the unverified content and moderation limitations are disclosed.
+- Hosted recheck: 14 Draft topics, 14 Draft lessons, 91 Draft questions, 14 Draft activities, 14 AI-assisted Sepedi explanation drafts, zero remaining translation placeholders, zero approvals and zero Published topics. All 91 questions have four options and contain their configured correct answer; no question or activity has missing required fields.
+- Re-ran `supabase/tests/publication_gate_behavior.sql` and `supabase/tests/security_assertions.sql` against MathsBridge-Dev; both completed without assertion errors. The disposable publication fixture rolled back. The dual-review publication gate remains intact.
+- The latest security advisor still reports the known private approval-table RLS-without-policy informational finding (intentional service-role-only access), the authenticated caregiver-consent SECURITY DEFINER warning (intentional endpoint with identity/version/guardian-attestation checks), and leaked-password protection disabled. The last item remains a pre-production configuration action; no Auth setting was changed.
+- 2027 ATP page listings are public for Grades 4–7, but the embedded ATP PDFs and the amended Grade 6/7 documents under Circular S19 of 2026 were not retrievable page-by-page in this session. Exact 2027 term/week/hour/assessment reconciliation therefore remains incomplete and is not claimed as complete.
+- The current schema has one Sepedi lesson-explanation field. Worked examples and practice question stems/options/feedback remain English-only; complete bilingual assessment coverage would require a separate schema/UI change.
+- All content remains Draft. No qualified Mathematics/CAPS or Sepedi approvals were created. No Production database, deployment or content changes were made. PR #8 remains open and unmerged.
