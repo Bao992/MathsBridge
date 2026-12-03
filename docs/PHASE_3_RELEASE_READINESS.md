@@ -139,3 +139,12 @@ The new learner-to-caregiver progress test is an automated component integration
 - The learner dashboard displayed: no lessons are available for this grade yet. This is expected while Grade 4 curriculum topics remain Draft; it is a content publication gate, not a learner-authentication failure.
 - No lesson/practice submission or caregiver progress update was verified in this browser session. Do not publish Draft content solely to force this acceptance test. Continue only after qualified Mathematics/CAPS and Sepedi review, followed by approval of a controlled test-content publication or a safe non-production test fixture.
 - CI retry [47023561215](https://github.com/Bao992/MathsBridge/actions/runs/47023561215) completed successfully on commit `da245f75c2472f503297068f4a24a449690ec94f`; both application and database migration/security jobs passed.
+
+
+## Caregiver dashboard browser acceptance — 2026-12-03
+
+- The owner reopened the exact-head preview caregiver route after authenticating the Grade 4 test learner. The caregiver dashboard loaded in the existing caregiver session and showed the linked learner `Pairing Acceptance Test` with status `Ready to begin`.
+- The caregiver dashboard showed no topic activity and no practice yet for that learner. This is consistent with the learner dashboard's empty topic state while Grade 4 topics remain Draft.
+- Combined browser evidence: caregiver session visible; learner sign-in succeeds; learner dashboard renders; learner session survives refresh; caregiver dashboard continues to display the linked test learner. Real lesson access, practice submission, and caregiver progress updates after a real attempt remain unverified because there are no published Grade 4 lessons.
+- CI for the documentation commit containing the learner acceptance record passed on exact head `398a648a05b57b905daf79ca6680c67ec6f8cd8f`: run [47027319179](https://github.com/Bao992/MathsBridge/actions/runs/47027319179), with both application and database migration/security jobs successful.
+- PR #8 remains open and draft, stacked on PR #7. No PR merge, production deployment, curriculum publication, or production database mutation was performed.
