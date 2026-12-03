@@ -46,11 +46,9 @@ describe("bilingual learner practice", () => {
     render(<BrowserRouter><LearnerAccessPage /></BrowserRouter>);
     expect(await screen.findByRole("heading", { name: "Dumela, Lerato!" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Go kopanya Kopanya dinomoro" }));
-    fireEvent.click(await screen.findByRole("button", { name: /addition/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /addition/ }).catch(() => screen.getByRole("button", { name: /Kopanya/ })));
+    fireEvent.click(screen.getByRole("button", { name: /Go kopanya/ }));
     // The selected topic exposes its published lesson.
-    const lessonChoice = await screen.findByRole("button", { name: /addition/i });
+    const lessonChoice = await screen.findByRole("button", { name: /addition; sum/i });
     fireEvent.click(lessonChoice);
 
     const question = await screen.findByText("What is 2 + 2?");
