@@ -1,15 +1,12 @@
 -- Final formatting and terminology pass for AI-assisted Sepedi draft fields.
 -- Converts literal escaped newline sequences to actual newlines and keeps all content Draft.
-
 UPDATE public.lessons
 SET worked_example_sepedi=replace(worked_example_sepedi,chr(92)||'n',chr(10))
 WHERE position(chr(92)||'n' in worked_example_sepedi)>0;
-
 UPDATE public.lessons l
 SET sepedi_explanation=replace(sepedi_explanation,'go oketša palo ye mpe','go oketša palo yeo e lego ka tlase ga lefela')
 FROM public.topics t
 WHERE l.topic_id=t.id AND t.grade=7 AND t.title='Integers';
-
 UPDATE public.practice_questions q
 SET
   options_sepedi=(

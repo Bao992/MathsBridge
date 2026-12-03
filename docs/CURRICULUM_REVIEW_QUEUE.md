@@ -349,3 +349,14 @@ A post-migration read-only check confirmed: zero literal backslash-n sequences r
 ## Final persisted-copy verification — 2026-12-03
 
 Follow-up migrations 20261203141246_polish_ai_review_copy and 20261203141500_final_sepedi_copy_cleanup completed the last draft-only wording and formatting corrections. The final read-only checks confirm zero literal backslash-n sequences remain in Sepedi worked-example fields, zero positive/negative good/bad wording matches remain in the Grade 7 integer lesson, all 14 topics remain Draft, zero topics are Published and zero reviewer approval records exist. These checks verify storage consistency, not professional Sepedi certification.
+
+
+## Final CAPS scope and content-count update — 2026-12-03
+
+The current MathsBridge-Dev inventory is 14 topics, 14 lessons, 93 practice questions and 14 home activities. Sepedi fields are populated for every topic title/description, lesson explanation/worked example, question stem/four-option array/explanation and home-activity title/materials/steps. All 93 Sepedi option arrays contain four choices and all 93 configured correct answers appear among their English options.
+
+The final AI review added Grade 7 integer properties, integer patterns and integer function inputs/outputs; removed later-grade same-base exponent laws from the Grade 7 core; renamed the Grade 7 topic to Ratio and rate and kept its examples within Grade 7 ratio/rate/sharing scope; added a Grade 6 decimal-subtraction question; and removed the formal polygon name and heptagon from Grade 4 shape content. The Grade 7 ratio-scaling example was removed after checking the CAPS progression; it belongs to a later grade.
+
+The seven review/content migrations are 20261203140758_ai_reviewed_sepedi_and_scope_corrections, 20261203140826_correct_ai_review_findings, 20261203141246_polish_ai_review_copy, 20261203141351_final_sepedi_copy_cleanup, 20261203142214_grade7_scope_alignment_and_grade4_shape_language, 20261203142410_complete_grade7_caps_scope_alignment and 20261203142541_complete_grade6_decimal_assessment_coverage.
+
+A post-migration read-only check confirms all 14 topics, 14 lessons, 93 questions and 14 activities remain Draft; zero topics are Published; zero reviewer approval records exist; and no literal escaped newline sequences remain in the English or Sepedi worked-example fields. The AI review is not professional certification. Exact 2027 ATP reconciliation and genuine qualified approvals remain outstanding.
